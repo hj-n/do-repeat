@@ -155,6 +155,28 @@ type AppState = {
 const without = (list: string[], id: string) => list.filter((x) => x !== id);
 const withId = (list: string[], id: string) => (list.includes(id) ? list : [...list, id]);
 
+/**
+ * Web preview photos are data URLs (shrunk when picked, see lib/shrink-photo.web.ts).
+ * Browser storage is small (about 5MB), so keep only the newest few; blob URLs never survive a reload.
+ */
+const WEB_PHOTOS_KEPT = 12;
+const WEB_PHOTO_MAX = 400_000;
+
+function keepablePhotos(checkIns: CheckIn[]): CheckIn[] {
+  const kept = new Set(
+    checkIns
+      .filter((c) => c.photoUri?.startsWith('data:') && c.photoUri.length <= WEB_PHOTO_MAX)
+      .sort((a, b) => b.at.localeCompare(a.at))
+      .slice(0, WEB_PHOTOS_KEPT)
+      .map((c) => c.id),
+  );
+  return checkIns.map(({ photoUri, ...rest }) => {
+    if (!photoUri || photoUri.startsWith('blob:')) return rest;
+    if (photoUri.startsWith('data:') && !kept.has(rest.id)) return rest;
+    return { ...rest, photoUri };
+  });
+}
+
 const newId = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
 
 export const useAppStore = create<AppState>()(
@@ -378,10 +400,7 @@ export const useAppStore = create<AppState>()(
         social: s.social,
         comments: s.comments,
         likes: s.likes,
-        // Web photos are temporary blob/data URLs; don't fill browser storage with them.
-        checkIns: s.checkIns.map(({ photoUri, ...rest }) =>
-          photoUri && !/^(blob|data):/.test(photoUri) ? { ...rest, photoUri } : rest,
-        ),
+        checkIns: keepablePhotos(s.checkIns),
       }),
     },
   ),

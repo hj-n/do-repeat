@@ -1,6 +1,12 @@
 import * as ImagePicker from 'expo-image-picker';
 import { Platform } from 'react-native';
 
+import { shrinkPhoto } from './shrink-photo';
+
+/** 웹 미리보기에서 저장해 둘 사진 크기 (긴 변, px) */
+const CHECK_IN_SIDE = 720;
+const PROFILE_SIDE = 400;
+
 export type PhotoResult =
   | { ok: true; uri: string }
   | { ok: false; reason: 'canceled' | 'denied' | 'error' };
@@ -14,7 +20,8 @@ export async function pickProfilePhoto(): Promise<PhotoResult> {
       aspect: [1, 1],
       quality: 0.6,
     });
-    return result.canceled ? { ok: false, reason: 'canceled' } : { ok: true, uri: result.assets[0].uri };
+    if (result.canceled) return { ok: false, reason: 'canceled' };
+    return { ok: true, uri: await shrinkPhoto(result.assets[0].uri, PROFILE_SIDE) };
   } catch {
     return { ok: false, reason: 'error' };
   }
@@ -31,7 +38,8 @@ export async function takeCheckInPhoto(): Promise<PhotoResult> {
   try {
     if (usesFilePicker) {
       const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: 'images', quality: 0.7 });
-      return result.canceled ? { ok: false, reason: 'canceled' } : { ok: true, uri: result.assets[0].uri };
+      if (result.canceled) return { ok: false, reason: 'canceled' };
+      return { ok: true, uri: await shrinkPhoto(result.assets[0].uri, CHECK_IN_SIDE) };
     }
     const permission = await ImagePicker.requestCameraPermissionsAsync();
     if (!permission.granted) return { ok: false, reason: 'denied' };
