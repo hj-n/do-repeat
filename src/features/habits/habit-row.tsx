@@ -12,7 +12,7 @@ import { useCheckInDays, useStreak, type Habit } from '@/store/app-store';
 
 import { WeekLetters } from './week-letters';
 
-/** 홈의 반복 한 줄: 이름 · 이번 주 · N일째 · 체크 버튼 */
+/** 홈의 반복 한 줄: 이름 · 이번 주 · N일 연속 · 체크 버튼 */
 export function HabitRow({ habit }: { habit: Habit }) {
   const { t } = useTranslation();
   const days = useCheckInDays(habit.id);
@@ -39,7 +39,11 @@ export function HabitRow({ habit }: { habit: Habit }) {
       </Pressable>
 
       {streak.current > 0 ? (
-        <Text className="text-primary text-2xl font-bold tabular-nums">{t('streak.day', { count: streak.current })}</Text>
+        // 큰 숫자 + 작은 "일 연속": "N일째"는 오늘 아직 안 했을 때 헷갈려서 연속 일수로 보여줘요
+        <View accessible accessibilityLabel={t('streak.day', { count: streak.current })} className="items-center">
+          <Text className="text-primary text-2xl leading-7 font-bold tabular-nums">{streak.current}</Text>
+          <Text className="text-muted-foreground text-xs font-medium">{t('streak.unit')}</Text>
+        </View>
       ) : (
         <Text className="text-muted-foreground text-sm font-semibold">{t('streak.start')}</Text>
       )}

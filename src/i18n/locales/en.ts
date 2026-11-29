@@ -88,7 +88,9 @@ const en = {
     alreadyTitle: 'Already done today',
   },
   streak: {
-    day: 'Day {{count}}',
+    day: '{{count}}-day streak',
+    /** Home: small text under the big number */
+    unit: 'day streak',
     start: 'Start today',
   },
   note: {
@@ -116,7 +118,7 @@ const en = {
     emptyFollowingTitle: 'Nothing here yet',
     emptyFollowing: 'Follow people to see their check-ins.',
     emptyExplore: 'Nothing yet.',
-    streakCaption: '{{habit}} · Day {{days}}',
+    streakCaption: '{{habit}} · {{days}}-day streak',
     milestone: '{{days}} days of {{habit}}',
     onlyMe: 'Only you',
     sampleNote: 'Sample people',
@@ -211,6 +213,9 @@ const en = {
     version: 'Do Repeat {{version}}',
   },
   habit: {
+    current: 'Streak',
+    best: 'Best',
+    total: 'Total',
     place: 'Place',
     questions: 'Daily questions',
     questionsHint: 'Answer them quickly each time you check in.',

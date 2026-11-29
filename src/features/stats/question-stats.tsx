@@ -11,6 +11,7 @@ import { lastDays, type DateKey } from '@/lib/streak';
 import { useAppStore, type AnswerValue, type Habit, type Question } from '@/store/app-store';
 
 import { DailyBarChart } from './daily-bar-chart';
+import { Figure } from './figure';
 
 /** 통계를 보는 기간 */
 export const STATS_DAYS = 14;
@@ -125,11 +126,3 @@ function YesNoStat({ question, values }: { question: Question; values: (AnswerVa
 }
 
 /** 숫자 하나: 작은 이름표 위에 값 */
-function Figure({ label, value }: { label: string; value: string }) {
-  return (
-    <View className="gap-0.5">
-      <Text className="text-muted-foreground text-xs">{label}</Text>
-      <Text className="text-lg font-semibold">{value}</Text>
-    </View>
-  );
-}

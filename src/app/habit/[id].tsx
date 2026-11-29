@@ -9,11 +9,12 @@ import { Separator } from '@/components/ui/separator';
 import { Text } from '@/components/ui/text';
 import { photoSource } from '@/data/sample-photos';
 import { QuestionEditor } from '@/features/questions/question-editor';
+import { Figure } from '@/features/stats/figure';
 import { QuestionStats } from '@/features/stats/question-stats';
 import { formatClock, formatShortDay } from '@/lib/dates';
 import { habitTitle } from '@/lib/habits';
 import { formatAnswer } from '@/lib/questions';
-import { useAppStore, useHabit } from '@/store/app-store';
+import { useAppStore, useHabit, useStreak } from '@/store/app-store';
 
 const RECENT_COUNT = 7;
 
@@ -23,6 +24,7 @@ export default function HabitScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const habit = useHabit(id);
   const checkIns = useAppStore((s) => s.checkIns);
+  const streak = useStreak(id ?? '');
   if (!habit) return <Redirect href="/home" />;
 
   const recent = checkIns
@@ -34,6 +36,13 @@ export default function HabitScreen() {
   return (
     <Screen>
       <TopBar title={habitTitle(habit, t)} subtitle={t(`method.${habit.method}`)} />
+
+      {/* 지금 연속 · 가장 길었던 연속 · 지금까지 한 날 */}
+      <View className="flex-row gap-x-6">
+        <Figure label={t('habit.current')} value={t('stats.loggedDays', { count: streak.current })} />
+        <Figure label={t('habit.best')} value={t('stats.loggedDays', { count: streak.best })} />
+        <Figure label={t('habit.total')} value={t('stats.loggedDays', { count: streak.total })} />
+      </View>
 
       {habit.place ? (
         <Section title={t('habit.place')}>

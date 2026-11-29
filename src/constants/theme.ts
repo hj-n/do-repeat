@@ -27,7 +27,7 @@ export const Colors = {
     text: '#000000',
     /** 보조 글자 (Gray, 고대비) */
     textMuted: '#6C6C70',
-    /** 대표 색: 주요 버튼, N일째, 이번 주에 한 날 */
+    /** 대표 색: 주요 버튼, 연속 일수, 이번 주에 한 날 */
     accent: '#2F49D1',
     /** 대표 색 위에 올라가는 글자 */
     onAccent: '#FFFFFF',

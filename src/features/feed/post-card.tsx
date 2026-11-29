@@ -16,7 +16,7 @@ import { cn } from '@/lib/utils';
 
 import { useComments, useLike } from './use-reactions';
 
-/** 피드 게시물 한 개 (상자 없이): 누가 · 무엇 · N일째 · 한마디 · 좋아요/댓글 */
+/** 피드 게시물 한 개 (상자 없이): 누가 · 무엇 · N일 연속 · 한마디 · 좋아요/댓글 */
 export function PostCard({ post, linkComments = true }: { post: Post; linkComments?: boolean }) {
   const { t, i18n } = useTranslation();
   const habit = habitTitle(post.habit, t);
@@ -47,7 +47,7 @@ export function PostCard({ post, linkComments = true }: { post: Post; linkCommen
         </View>
       ) : (
         <>
-          {/* 순서: 운동 N일째 (장소) → 사진 → 한마디 → 내 답 */}
+          {/* 순서: 운동 · N일 연속 (장소) → 사진 → 한마디 → 내 답 */}
           <View className="gap-1">
             <Text className="text-[17px] font-semibold">{t('feed.streakCaption', { habit, days: post.days })}</Text>
             {post.method === 'location' && post.placeName ? (

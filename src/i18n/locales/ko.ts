@@ -87,7 +87,9 @@ const ko: Translation = {
     alreadyTitle: '오늘은 이미 했어요',
   },
   streak: {
-    day: '{{count}}일째',
+    day: '{{count}}일 연속',
+    /** 홈: 큰 숫자 아래 작은 글자 */
+    unit: '일 연속',
     start: '오늘부터',
   },
   note: {
@@ -115,8 +117,8 @@ const ko: Translation = {
     emptyFollowingTitle: '아직 없어요',
     emptyFollowing: '팔로우하면 여기에 보여요.',
     emptyExplore: '아직 없어요.',
-    streakCaption: '{{habit}} {{days}}일째',
-    milestone: '{{habit}} {{days}}일 연속',
+    streakCaption: '{{habit}} · {{days}}일 연속',
+    milestone: '{{habit}} {{days}}일 연속 달성',
     onlyMe: '나만 보기',
     sampleNote: '예시 사용자예요',
   },
@@ -210,6 +212,9 @@ const ko: Translation = {
     version: 'Do Repeat {{version}}',
   },
   habit: {
+    current: '연속',
+    best: '최고',
+    total: '전체',
     place: '장소',
     questions: '매일 질문',
     questionsHint: '인증할 때마다 간단히 답해요.',

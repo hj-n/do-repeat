@@ -29,7 +29,7 @@ type SuccessViewProps = {
   photoOptional?: boolean;
 };
 
-/** 인증 성공: N일째 도장이 찍히는 화면 */
+/** 인증 성공: N일 연속 도장이 찍히는 화면 */
 export function SuccessView({ habitId, habitName, streak, already, checkInId, photoOptional }: SuccessViewProps) {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -71,8 +71,12 @@ export function SuccessView({ habitId, habitName, streak, already, checkInId, ph
             <Text style={[styles.stampLabel, { color: theme.accent }]} numberOfLines={1}>
               {habitName}
             </Text>
+            {/* 큰 숫자 + 작은 "일 연속" (홈과 같은 모양, 영어 "day streak"도 잘리지 않게) */}
             <Text style={[styles.stampCount, { color: theme.accent }]} numberOfLines={1} adjustsFontSizeToFit>
-              {t('streak.day', { count: streak })}
+              {streak}
+            </Text>
+            <Text style={[styles.stampUnit, { color: theme.accent }]} numberOfLines={1}>
+              {t('streak.unit')}
             </Text>
             <View style={[styles.stampRule, { backgroundColor: theme.accent }]} />
             <Text style={[styles.stampDate, { color: theme.accent }]}>{toDateKey().replaceAll('-', '.')}</Text>
@@ -198,7 +202,8 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   stampLabel: { fontSize: 13, lineHeight: 16, fontWeight: '700', letterSpacing: 1.5, maxWidth: 120 },
-  stampCount: { fontSize: 36, lineHeight: 42, fontWeight: '900', fontVariant: ['tabular-nums'] },
+  stampCount: { fontSize: 44, lineHeight: 48, fontWeight: '900', fontVariant: ['tabular-nums'] },
+  stampUnit: { fontSize: 13, lineHeight: 16, fontWeight: '800', letterSpacing: 0.5 },
   stampRule: { width: 44, height: 1.5, marginVertical: 4, opacity: 0.8 },
   stampDate: { fontSize: 11, lineHeight: 14, fontWeight: '700', letterSpacing: 1, fontVariant: ['tabular-nums'] },
 });
