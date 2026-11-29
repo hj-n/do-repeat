@@ -1,12 +1,13 @@
 import { Redirect, useLocalSearchParams } from 'expo-router';
 import { Fragment, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
+import { Image, View } from 'react-native';
 
 import { Screen } from '@/components/screen';
 import { TopBar } from '@/components/top-bar';
 import { Separator } from '@/components/ui/separator';
 import { Text } from '@/components/ui/text';
+import { photoSource } from '@/data/sample-photos';
 import { QuestionEditor } from '@/features/questions/question-editor';
 import { QuestionStats } from '@/features/stats/question-stats';
 import { formatClock, formatShortDay } from '@/lib/dates';
@@ -58,18 +59,28 @@ export default function HabitScreen() {
           return (
             <Fragment key={c.id}>
               {i > 0 ? <Separator /> : null}
-              <View className="gap-1 py-3">
-                <View className="flex-row items-baseline gap-2">
-                  <Text className="text-sm font-semibold">{formatShortDay(c.day, i18n.language)}</Text>
-                  <Text className="text-muted-foreground text-sm tabular-nums">{formatClock(c.at, i18n.language)}</Text>
-                </View>
-                {answered.map((q) => (
-                  <View key={q.id} className="flex-row gap-2">
-                    <Text className="text-muted-foreground flex-1 text-sm">{q.text}</Text>
-                    <Text className="text-sm font-semibold">{formatAnswer(q, c.answers![q.id], t)}</Text>
+              <View className="flex-row gap-3 py-3">
+                <View className="flex-1 gap-1">
+                  <View className="flex-row items-baseline gap-2">
+                    <Text className="text-sm font-semibold">{formatShortDay(c.day, i18n.language)}</Text>
+                    <Text className="text-muted-foreground text-sm tabular-nums">{formatClock(c.at, i18n.language)}</Text>
                   </View>
-                ))}
-                {c.note ? <Text className="text-sm">{c.note}</Text> : null}
+                  {answered.map((q) => (
+                    <View key={q.id} className="flex-row gap-2">
+                      <Text className="text-muted-foreground flex-1 text-sm">{q.text}</Text>
+                      <Text className="text-sm font-semibold">{formatAnswer(q, c.answers![q.id], t)}</Text>
+                    </View>
+                  ))}
+                  {c.note ? <Text className="text-sm">{c.note}</Text> : null}
+                </View>
+                {c.photoUri ? (
+                  <Image
+                    source={photoSource(c.photoUri)}
+                    className="size-14 rounded-md"
+                    resizeMode="cover"
+                    accessibilityLabel={t('method.photo')}
+                  />
+                ) : null}
               </View>
             </Fragment>
           );

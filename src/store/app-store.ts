@@ -9,6 +9,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
 import { buildSampleData } from '@/data/sample-history';
+import { samplePhotoFor, samplePhotoUri } from '@/data/sample-photos';
 import type { AppLanguage, LanguageSetting } from '@/i18n';
 import type { PresetId, VerifyMethod } from '@/lib/habits';
 import type { Visibility } from '@/lib/posts';
@@ -145,7 +146,7 @@ type AppState = {
   acceptOutgoingRequests: () => void;
   /** Developer tool: sample people follow me (or ask to, if I'm private) */
   receiveSampleFollows: (personIds: string[]) => void;
-  /** Developer tool: add check-ins for the `days` days before today */
+  /** Developer tool: add check-ins (with sample photos) for the `days` days before today */
   fillSampleHistory: (days: number) => void;
   /** Developer tool: replace my habits and check-ins with sample ones (streaks, answers, photos) */
   loadSampleData: (language: AppLanguage) => void;
@@ -347,7 +348,9 @@ export const useAppStore = create<AppState>()(
                 q.type === 'yesno' ? (i + n) % 4 !== 0 : Math.round((4 + ((i * 7 + n * 3) % 9) * 0.5) * 10) / 10,
               ]),
             );
-            added.push({ id: newId(), habitId: habit.id, day, at: `${day}T19:00:00`, answers });
+            // 사진 인증은 매일, 위치 인증은 가끔 예시 그림을 붙여요
+            const photo = habit.method === 'photo' || i % 4 === 1 ? samplePhotoUri(samplePhotoFor(habit.preset)) : undefined;
+            added.push({ id: newId(), habitId: habit.id, day, at: `${day}T19:00:00`, answers, photoUri: photo });
           }
         }
         set({ checkIns: [...checkIns, ...added] });

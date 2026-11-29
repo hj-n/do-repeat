@@ -4,6 +4,8 @@
  */
 import type { ImageSourcePropType } from 'react-native';
 
+import type { PresetId } from '@/lib/habits';
+
 export const SAMPLE_PHOTOS = {
   books: require('@/assets/sample/books.png'),
   dumbbell: require('@/assets/sample/dumbbell.png'),
@@ -16,6 +18,21 @@ export type SamplePhotoName = keyof typeof SAMPLE_PHOTOS;
 const PREFIX = 'sample:';
 
 export const samplePhotoUri = (name: SamplePhotoName) => `${PREFIX}${name}`;
+
+/** 예시 기록에 붙일 그림: 반복 종류에 맞는 것 (직접 쓴 반복은 노트) */
+export function samplePhotoFor(preset: PresetId | undefined): SamplePhotoName {
+  switch (preset) {
+    case 'reading':
+      return 'books';
+    case 'water':
+      return 'water';
+    case 'exercise':
+    case 'walk':
+      return 'dumbbell';
+    default:
+      return 'notebook';
+  }
+}
 
 /** A check-in photo for <Image source>: a real file/URL, or a bundled sample */
 export function photoSource(uri: string): ImageSourcePropType {
