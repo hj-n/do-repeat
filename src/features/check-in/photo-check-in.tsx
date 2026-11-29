@@ -46,11 +46,12 @@ export function PhotoCheckIn({ habit }: { habit: Habit }) {
   };
 
   if (alreadyDone) {
-    return <SuccessView habitName={habitTitle(habit, t)} streak={streak.current} already />;
+    return <SuccessView habitId={habit.id} habitName={habitTitle(habit, t)} streak={streak.current} already />;
   }
   if (done !== null) {
     return (
       <SuccessView
+        habitId={habit.id}
         habitName={habitTitle(habit, t)}
         streak={done.streak}
         checkInId={done.checkInId}

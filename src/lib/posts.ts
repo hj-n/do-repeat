@@ -5,6 +5,8 @@
  */
 import type { ImageSourcePropType } from 'react-native';
 
+import type { AnswerValue, Question } from '@/store/app-store';
+
 import type { PresetId, VerifyMethod } from './habits';
 import { addDays, type DateKey } from './streak';
 
@@ -36,6 +38,8 @@ export type CheckInPost = PostBase & {
   photo?: ImageSourcePropType;
   /** 인증과 함께 남긴 한마디 */
   note?: string;
+  /** 매일 질문의 답 (내 게시물에서만, 나만 봐요) */
+  answers?: (Question & { value: AnswerValue })[];
 };
 
 export type MilestonePost = PostBase & { kind: 'milestone' };
@@ -47,8 +51,16 @@ export function isMilestone(days: number): boolean {
   return [7, 30, 50, 100, 200, 365].includes(days) || (days > 365 && days % 100 === 0);
 }
 
-type MyHabit = HabitRef & { id: string; method: VerifyMethod; place?: { name: string } };
-type MyCheckIn = { id: string; habitId: string; day: DateKey; at: string; photoUri?: string; note?: string };
+type MyHabit = HabitRef & { id: string; method: VerifyMethod; place?: { name: string }; questions?: Question[] };
+type MyCheckIn = {
+  id: string;
+  habitId: string;
+  day: DateKey;
+  at: string;
+  photoUri?: string;
+  note?: string;
+  answers?: Record<string, AnswerValue>;
+};
 
 /** Builds my posts from my check-ins: one per check-in, plus milestones. */
 export function myPosts(
@@ -78,6 +90,9 @@ export function myPosts(
         placeName: habit.place?.name,
         photo: c.photoUri ? { uri: c.photoUri } : undefined,
         note: c.note,
+        answers: (habit.questions ?? [])
+          .filter((q) => c.answers?.[q.id] !== undefined)
+          .map((q) => ({ ...q, value: c.answers![q.id] })),
       });
       if (isMilestone(run)) {
         posts.push({

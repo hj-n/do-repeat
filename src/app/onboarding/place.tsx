@@ -15,7 +15,8 @@ import { finishOnboarding } from '@/features/onboarding/finish';
 import type { Coordinates } from '@/lib/geo';
 import { DEFAULT_RADIUS, isPresetId } from '@/lib/habits';
 import { MapPin } from '@/lib/icons';
-import { getCurrentPosition, isSimulatedLocation } from '@/lib/location';
+import { describePlace, getCurrentPosition, isSimulatedLocation } from '@/lib/location';
+import type { PlaceInfo } from '@/lib/location-types';
 import { useAppStore } from '@/store/app-store';
 
 type Spot = { coords: Coordinates; accuracy: number | null };
@@ -29,14 +30,24 @@ export default function PlaceScreen() {
   const [spot, setSpot] = useState<Spot | null>(null);
   const [locating, setLocating] = useState(false);
   const [problem, setProblem] = useState<'denied' | 'unavailable' | null>(null);
+  const [info, setInfo] = useState<PlaceInfo | null>(null);
+  const [lookingUp, setLookingUp] = useState(false);
 
   const locate = async () => {
     setLocating(true);
     setProblem(null);
+    setInfo(null);
     const result = await getCurrentPosition('register');
     setLocating(false);
-    if (result.ok) setSpot({ coords: result.coords, accuracy: result.accuracy });
-    else setProblem(result.reason);
+    if (!result.ok) return setProblem(result.reason);
+    setSpot({ coords: result.coords, accuracy: result.accuracy });
+
+    // 건물명과 주소 (찾으면 이름 칸이 비어 있을 때 건물명을 채워요)
+    setLookingUp(true);
+    const found = await describePlace(result.coords);
+    setLookingUp(false);
+    setInfo(found);
+    if (found?.name) setName((current) => current || found.name || '');
   };
 
   const start = () => {
@@ -45,7 +56,12 @@ export default function PlaceScreen() {
       preset: isPresetId(preset) ? preset : undefined,
       customTitle: custom,
       method: 'location',
-      place: { name: name.trim() || t('onboarding.place.defaultName'), ...spot.coords, radius: DEFAULT_RADIUS },
+      place: {
+        name: name.trim() || info?.name || t('onboarding.place.defaultName'),
+        ...spot.coords,
+        radius: DEFAULT_RADIUS,
+        address: info?.address,
+      },
     });
     finishOnboarding();
   };
@@ -99,6 +115,16 @@ export default function PlaceScreen() {
             <Text>{t('onboarding.place.useCurrent')}</Text>
           </Button>
         )}
+        {spot && !locating ? (
+          lookingUp ? (
+            <Text className="text-muted-foreground text-sm">{t('onboarding.place.addressLooking')}</Text>
+          ) : info ? (
+            <View className="gap-0.5">
+              {info.name && info.name !== name.trim() ? <Text className="font-semibold">{info.name}</Text> : null}
+              {info.address ? <Text className="text-muted-foreground text-sm">{info.address}</Text> : null}
+            </View>
+          ) : null
+        ) : null}
         <Text className="text-muted-foreground text-xs">
           {isSimulatedLocation ? `${radiusNote} · ${t('settings.previewNote')}` : radiusNote}
         </Text>

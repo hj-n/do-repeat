@@ -1,0 +1,86 @@
+import { Redirect, useLocalSearchParams } from 'expo-router';
+import { Fragment, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
+import { View } from 'react-native';
+
+import { Screen } from '@/components/screen';
+import { TopBar } from '@/components/top-bar';
+import { Separator } from '@/components/ui/separator';
+import { Text } from '@/components/ui/text';
+import { QuestionEditor } from '@/features/questions/question-editor';
+import { formatShortDay } from '@/lib/dates';
+import { habitTitle } from '@/lib/habits';
+import { formatAnswer } from '@/lib/questions';
+import { useAppStore, useHabit } from '@/store/app-store';
+
+const RECENT_COUNT = 7;
+
+/** 반복 자세히: 장소(주소), 매일 질문 설정, 최근 기록 */
+export default function HabitScreen() {
+  const { t, i18n } = useTranslation();
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const habit = useHabit(id);
+  const checkIns = useAppStore((s) => s.checkIns);
+  if (!habit) return <Redirect href="/home" />;
+
+  const recent = checkIns
+    .filter((c) => c.habitId === habit.id)
+    .sort((a, b) => b.day.localeCompare(a.day))
+    .slice(0, RECENT_COUNT);
+  const questions = habit.questions ?? [];
+
+  return (
+    <Screen>
+      <TopBar title={habitTitle(habit, t)} subtitle={t(`method.${habit.method}`)} />
+
+      {habit.place ? (
+        <Section title={t('habit.place')}>
+          <Text className="font-semibold">{habit.place.name}</Text>
+          {habit.place.address ? <Text className="text-muted-foreground text-sm">{habit.place.address}</Text> : null}
+        </Section>
+      ) : null}
+
+      <Section title={t('habit.questions')} hint={t('habit.questionsHint')}>
+        <QuestionEditor habit={habit} />
+      </Section>
+
+      <Section title={t('habit.recent')}>
+        {recent.length === 0 ? <Text className="text-muted-foreground">{t('habit.noRecords')}</Text> : null}
+        {recent.map((c, i) => {
+          const answered = questions.filter((q) => c.answers?.[q.id] !== undefined);
+          return (
+            <Fragment key={c.id}>
+              {i > 0 ? <Separator /> : null}
+              <View className="gap-1 py-3">
+                <Text className="text-sm font-semibold">{formatShortDay(c.day, i18n.language)}</Text>
+                {answered.map((q) => (
+                  <View key={q.id} className="flex-row gap-2">
+                    <Text className="text-muted-foreground flex-1 text-sm">{q.text}</Text>
+                    <Text className="text-sm font-semibold">{formatAnswer(q, c.answers![q.id], t)}</Text>
+                  </View>
+                ))}
+                {c.note ? <Text className="text-sm">{c.note}</Text> : null}
+              </View>
+            </Fragment>
+          );
+        })}
+      </Section>
+    </Screen>
+  );
+}
+
+function Section({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
+  return (
+    <View className="gap-1">
+      <Text variant="muted" className="font-medium">
+        {title}
+      </Text>
+      {hint ? (
+        <Text variant="muted" className="text-xs">
+          {hint}
+        </Text>
+      ) : null}
+      <View className="pt-1">{children}</View>
+    </View>
+  );
+}

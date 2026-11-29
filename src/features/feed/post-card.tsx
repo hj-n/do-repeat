@@ -8,6 +8,7 @@ import { Text } from '@/components/ui/text';
 import { UserAvatar } from '@/features/social/user-avatar';
 import { timeAgo } from '@/lib/dates';
 import { habitTitle } from '@/lib/habits';
+import { formatAnswer } from '@/lib/questions';
 import { Heart, Lock, MapPin, MessageCircle } from '@/lib/icons';
 import type { Post } from '@/lib/posts';
 import { cn } from '@/lib/utils';
@@ -57,6 +58,16 @@ export function PostCard({ post, linkComments = true }: { post: Post; linkCommen
               </View>
             ) : null}
             {post.note ? <Text className="mt-0.5">{post.note}</Text> : null}
+            {post.author.isMe && post.answers?.length ? (
+              <View className="mt-1 gap-0.5" accessibilityLabel={t('answers.onlyMe')}>
+                {post.answers.map((a) => (
+                  <View key={a.id} className="flex-row gap-2">
+                    <Text className="text-muted-foreground flex-1 text-sm">{a.text}</Text>
+                    <Text className="text-sm font-semibold">{formatAnswer(a, a.value, t)}</Text>
+                  </View>
+                ))}
+              </View>
+            ) : null}
           </View>
         </>
       )}

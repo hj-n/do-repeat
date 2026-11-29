@@ -35,3 +35,10 @@ export function timeAgo(iso: string, t: TFunction, language: string, now: number
   if (days < 7) return t('time.days', { n: days });
   return new Intl.DateTimeFormat(localeTag(language), { month: 'short', day: 'numeric' }).format(new Date(iso));
 }
+
+/** "11월 27일 (금)" / "Fri, Nov 27" */
+export function formatShortDay(key: DateKey, language: string): string {
+  return new Intl.DateTimeFormat(localeTag(language), { weekday: 'short', month: 'short', day: 'numeric' }).format(
+    fromDateKey(key),
+  );
+}

@@ -15,7 +15,25 @@ import { addDays, summarizeStreak, toDateKey, type DateKey } from '@/lib/streak'
 
 import { appStorage } from './storage';
 
-export type Place = { name: string; latitude: number; longitude: number; radius: number };
+export type Place = {
+  name: string;
+  latitude: number;
+  longitude: number;
+  radius: number;
+  /** 주소 (나만 봐요, 피드에는 안 올라가요) */
+  address?: string;
+};
+
+export type QuestionType = 'yesno' | 'number' | 'time';
+
+/** 매일 인증할 때 답하는 질문 (예: 몇 시간 잤나요? → 숫자, 시간) */
+export type Question = { id: string; text: string; type: QuestionType; unit?: string };
+
+/** yesno: true/false, number: 숫자, time: 'HH:MM' */
+export type AnswerValue = boolean | number | string;
+
+/** 반복 하나에 둘 수 있는 질문 수 */
+export const QUESTION_MAX = 5;
 
 /** One thing the user repeats (예: 운동) */
 export type Habit = {
@@ -24,6 +42,7 @@ export type Habit = {
   customTitle?: string;
   method: VerifyMethod;
   place?: Place;
+  questions?: Question[];
   createdAt: string;
 };
 
@@ -38,6 +57,8 @@ export type CheckIn = {
   distance?: number;
   /** 인증과 함께 남긴 한마디 (100자 이내) */
   note?: string;
+  /** 매일 질문의 답 (질문 id → 답) */
+  answers?: Record<string, AnswerValue>;
 };
 
 /** 한마디 최대 글자 수 */
@@ -96,6 +117,10 @@ type AppState = {
   setCheckInNote: (checkInId: string, note: string) => void;
   /** 인증에 사진을 붙이거나 뗍니다 (위치 인증에도 사진을 남길 수 있어요) */
   setCheckInPhoto: (checkInId: string, photoUri: string | undefined) => void;
+  addQuestion: (habitId: string, question: Omit<Question, 'id'>) => void;
+  removeQuestion: (habitId: string, questionId: string) => void;
+  /** 답을 저장합니다. undefined면 지워요 */
+  setAnswer: (checkInId: string, questionId: string, value: AnswerValue | undefined) => void;
   addComment: (postId: string, text: string) => void;
   deleteComment: (commentId: string) => void;
   toggleLike: (postId: string) => void;
@@ -171,6 +196,33 @@ export const useAppStore = create<AppState>()(
       setCheckInPhoto: (checkInId, photoUri) =>
         set((s) => ({
           checkIns: s.checkIns.map((c) => (c.id === checkInId ? { ...c, photoUri } : c)),
+        })),
+
+      addQuestion: (habitId, question) =>
+        set((s) => ({
+          habits: s.habits.map((h) =>
+            h.id === habitId && (h.questions?.length ?? 0) < QUESTION_MAX
+              ? { ...h, questions: [...(h.questions ?? []), { ...question, id: newId() }] }
+              : h,
+          ),
+        })),
+
+      removeQuestion: (habitId, questionId) =>
+        set((s) => ({
+          habits: s.habits.map((h) =>
+            h.id === habitId ? { ...h, questions: (h.questions ?? []).filter((q) => q.id !== questionId) } : h,
+          ),
+        })),
+
+      setAnswer: (checkInId, questionId, value) =>
+        set((s) => ({
+          checkIns: s.checkIns.map((c) => {
+            if (c.id !== checkInId) return c;
+            const answers = { ...c.answers };
+            if (value === undefined) delete answers[questionId];
+            else answers[questionId] = value;
+            return { ...c, answers };
+          }),
         })),
 
       addComment: (postId, text) => {

@@ -1,6 +1,7 @@
 import * as Location from 'expo-location';
 
-import type { LocationPurpose, LocationResult } from './location-types';
+import type { Coordinates } from './geo';
+import type { LocationPurpose, LocationResult, PlaceInfo } from './location-types';
 
 /** On a phone we use real GPS. (The web preview uses location.web.ts instead.) */
 export const isSimulatedLocation = false;
@@ -29,5 +30,25 @@ export async function getCurrentPosition(_purpose: LocationPurpose): Promise<Loc
     };
   } catch {
     return { ok: false, reason: 'unavailable' };
+  }
+}
+
+/**
+ * Building name and address for a spot (reverse geocoding, iOS/Android).
+ * Returns null when the phone can't tell.
+ */
+export async function describePlace(coords: Coordinates): Promise<PlaceInfo | null> {
+  try {
+    const [place] = await Location.reverseGeocodeAsync(coords);
+    if (!place) return null;
+    const streetLine = [place.street, place.streetNumber].filter(Boolean).join(' ');
+    const address =
+      place.formattedAddress ??
+      ([place.region, place.city, place.district, streetLine].filter(Boolean).join(' ') || undefined);
+    // `name` is often just the street address; only treat it as a building name when it differs
+    const name = place.name && place.name !== streetLine && place.name !== place.streetNumber ? place.name : undefined;
+    return name || address ? { name, address } : null;
+  } catch {
+    return null;
   }
 }

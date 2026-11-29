@@ -70,11 +70,11 @@ export function LocationCheckIn({ habit }: { habit: Habit }) {
   };
 
   if (alreadyDone) {
-    return <SuccessView habitName={habitTitle(habit, t)} streak={streak.current} already />;
+    return <SuccessView habitId={habit.id} habitName={habitTitle(habit, t)} streak={streak.current} already />;
   }
   if (phase.kind === 'success') {
     return (
-      <SuccessView habitName={habitTitle(habit, t)} streak={phase.streak} checkInId={phase.checkInId} photoOptional />
+      <SuccessView habitId={habit.id} habitName={habitTitle(habit, t)} streak={phase.streak} checkInId={phase.checkInId} photoOptional />
     );
   }
 

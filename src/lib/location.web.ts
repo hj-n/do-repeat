@@ -1,7 +1,9 @@
 import { create } from 'zustand';
 
 import { offsetNorth, type Coordinates } from './geo';
-import type { LocationPurpose, LocationResult } from './location-types';
+import i18n from '@/i18n';
+
+import type { LocationPurpose, LocationResult, PlaceInfo } from './location-types';
 
 /**
  * Web preview: browsers inside the preview page can't use real GPS,
@@ -27,4 +29,12 @@ export async function getCurrentPosition(purpose: LocationPurpose): Promise<Loca
   const meters =
     purpose === 'register' ? 0 : usePreviewLocation.getState().position === 'inside' ? 40 : 420;
   return { ok: true, coords: offsetNorth(SAMPLE_SPOT, meters), accuracy: 12, mocked: false };
+}
+
+/** Web preview: browsers can't reverse-geocode here, so the sample spot gets a sample address. */
+export async function describePlace(_coords: Coordinates): Promise<PlaceInfo | null> {
+  await new Promise((resolve) => setTimeout(resolve, 300));
+  return i18n.language === 'ko'
+    ? { name: '서울시청', address: '서울특별시 중구 세종대로 110' }
+    : { name: 'Seoul City Hall', address: '110 Sejong-daero, Jung-gu, Seoul' };
 }

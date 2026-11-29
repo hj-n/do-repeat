@@ -8,14 +8,16 @@ import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
 import { useTheme } from '@/hooks/use-theme';
 import { Plus } from '@/lib/icons';
+import { AnswerFields } from '@/features/questions/answer-fields';
 import { takeCheckInPhoto } from '@/lib/photo';
 import { toDateKey } from '@/lib/streak';
-import { NOTE_MAX, useAppStore } from '@/store/app-store';
+import { NOTE_MAX, useAppStore, useHabit } from '@/store/app-store';
 
 import { NoteInput } from './note-input';
 import { Notice } from './notice';
 
 type SuccessViewProps = {
+  habitId: string;
   habitName: string;
   streak: number;
   /** true면 "오늘은 이미 했어요" */
@@ -27,9 +29,10 @@ type SuccessViewProps = {
 };
 
 /** 인증 성공: N일째 도장이 찍히는 화면 */
-export function SuccessView({ habitName, streak, already, checkInId, photoOptional }: SuccessViewProps) {
+export function SuccessView({ habitId, habitName, streak, already, checkInId, photoOptional }: SuccessViewProps) {
   const theme = useTheme();
   const { t } = useTranslation();
+  const questions = useHabit(habitId)?.questions ?? [];
   const [scale] = useState(() => new Animated.Value(already ? 1 : 1.5));
   const [opacity] = useState(() => new Animated.Value(already ? 0.94 : 0));
 
@@ -78,7 +81,17 @@ export function SuccessView({ habitName, streak, already, checkInId, photoOption
       </View>
 
       {checkInId ? <PhotoAttachment checkInId={checkInId} optional={!!photoOptional} /> : null}
+      {checkInId && questions.length > 0 ? <AnswerFields checkInId={checkInId} questions={questions} /> : null}
       {checkInId ? <NoteEditor checkInId={checkInId} /> : null}
+      {checkInId && questions.length === 0 ? (
+        <Button
+          variant="link"
+          className="self-start px-0"
+          onPress={() => router.push({ pathname: '/habit/[id]', params: { id: habitId } })}>
+          <Icon as={Plus} className="text-primary size-4" />
+          <Text>{t('answers.addQuestions')}</Text>
+        </Button>
+      ) : null}
 
       <Button size="lg" onPress={() => router.dismissTo('/home')}>
         <Text>{t('common.backHome')}</Text>
