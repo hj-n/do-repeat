@@ -14,6 +14,7 @@ import { Heart, Lock, MapPin, MessageCircle } from '@/lib/icons';
 import type { Post } from '@/lib/posts';
 import { cn } from '@/lib/utils';
 
+import { MilestoneTrack } from './milestone-track';
 import { useComments, useLike } from './use-reactions';
 
 /** 피드 게시물 한 개 (상자 없이): 누가 · 무엇 · N일 연속 · 한마디 · 좋아요/댓글 */
@@ -41,9 +42,10 @@ export function PostCard({ post, linkComments = true }: { post: Post; linkCommen
       </Pressable>
 
       {post.kind === 'milestone' ? (
-        <View>
-          <Text className="text-primary text-6xl font-extrabold tabular-nums">{post.days}</Text>
+        // 달성: "운동 30일 연속" + 7 · 30 · 50 · 100일 선 위의 지금 위치 + 다음 목표
+        <View className="gap-4">
           <Text className="text-[17px] font-semibold">{t('feed.milestone', { habit, days: post.days })}</Text>
+          <MilestoneTrack days={post.days} />
         </View>
       ) : (
         <>

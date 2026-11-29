@@ -120,6 +120,9 @@ const en = {
     emptyExplore: 'Nothing yet.',
     streakCaption: '{{habit}} · {{days}}-day streak',
     milestone: '{{days}} days of {{habit}}',
+    nextMilestone: 'Next: {{days}} days',
+    /** Label under each dot on the milestone line (the caption already says "days") */
+    milestoneStop: '{{days}}',
     onlyMe: 'Only you',
     sampleNote: 'Sample people',
   },

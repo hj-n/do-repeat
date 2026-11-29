@@ -48,9 +48,37 @@ export type MilestonePost = PostBase & { kind: 'milestone' };
 
 export type Post = CheckInPost | MilestonePost;
 
-/** Streak lengths that get a milestone post */
+const FIRST_MILESTONES = [7, 30, 50, 100, 200, 365];
+
+/** Streak lengths that get a milestone post: 7, 30, 50, 100, 200, 365, then 400, 500, … */
 export function isMilestone(days: number): boolean {
-  return [7, 30, 50, 100, 200, 365].includes(days) || (days > 365 && days % 100 === 0);
+  return FIRST_MILESTONES.includes(days) || (days > 365 && days % 100 === 0);
+}
+
+/** Milestones from the first one up to at least `upTo` and `extra` more after it */
+function milestonesThrough(upTo: number, extra: number): number[] {
+  const list = [...FIRST_MILESTONES];
+  while (list.filter((d) => d > upTo).length < extra) {
+    const last = list[list.length - 1];
+    list.push(last < 400 ? 400 : last + 100);
+  }
+  return list;
+}
+
+/**
+ * Stops for the milestone line on a milestone post: one reached before, this one, and the next ones.
+ * 7 → [7, 30, 50, 100], 30 → [7, 30, 50, 100], 100 → [50, 100, 200, 365]
+ */
+export function milestoneStops(days: number, count = 4): number[] {
+  const list = milestonesThrough(days, count);
+  const index = Math.max(0, list.indexOf(days));
+  const start = Math.max(0, Math.min(index - 1, list.length - count));
+  return list.slice(start, start + count);
+}
+
+/** The next milestone after `days` */
+export function nextMilestone(days: number): number {
+  return milestonesThrough(days, 1).find((d) => d > days)!;
 }
 
 type MyHabit = HabitRef & { id: string; method: VerifyMethod; place?: { name: string }; questions?: Question[] };

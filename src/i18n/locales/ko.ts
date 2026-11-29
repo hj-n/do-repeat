@@ -118,7 +118,10 @@ const ko: Translation = {
     emptyFollowing: '팔로우하면 여기에 보여요.',
     emptyExplore: '아직 없어요.',
     streakCaption: '{{habit}} · {{days}}일 연속',
-    milestone: '{{habit}} {{days}}일 연속 달성',
+    milestone: '{{habit}} {{days}}일 연속',
+    nextMilestone: '다음은 {{days}}일',
+    /** 달성 선 위 점 이름표 */
+    milestoneStop: '{{days}}일',
     onlyMe: '나만 보기',
     sampleNote: '예시 사용자예요',
   },
