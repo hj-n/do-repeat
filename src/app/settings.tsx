@@ -15,7 +15,7 @@ import { Text } from '@/components/ui/text';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { SAMPLE_FOLLOWER_IDS } from '@/data/sample-people';
 import { PreviewPositionControl } from '@/features/check-in/preview-position-control';
-import { deviceLanguage, type LanguageSetting } from '@/i18n';
+import { deviceLanguage, resolveLanguage, type LanguageSetting } from '@/i18n';
 import { cn } from '@/lib/utils';
 import { useAppStore, type Visibility } from '@/store/app-store';
 
@@ -32,6 +32,7 @@ export default function SettingsScreen() {
   const hasIncoming = useAppStore((s) => s.social.incoming.length > 0);
   const hasOutgoing = useAppStore((s) => s.social.outgoing.length > 0);
   const fillSampleHistory = useAppStore((s) => s.fillSampleHistory);
+  const loadSampleData = useAppStore((s) => s.loadSampleData);
   const receiveSampleFollows = useAppStore((s) => s.receiveSampleFollows);
   const acceptOutgoingRequests = useAppStore((s) => s.acceptOutgoingRequests);
   const resetAll = useAppStore((s) => s.resetAll);
@@ -44,6 +45,8 @@ export default function SettingsScreen() {
     { value: 'ko', label: t('language.ko') },
   ];
   const tools: { label: string; disabled?: boolean; run: () => void }[] = [
+    // 반복 3개(운동 21일째, 독서 9일째, 물 마시기 6일째)로 바꿔요. 지금 반복과 인증은 지워져요
+    { label: t('settings.loadSample'), run: () => loadSampleData(resolveLanguage(language)) },
     { label: t('settings.fillSample', { count: SAMPLE_DAYS }), disabled: !hasHabits, run: () => fillSampleHistory(SAMPLE_DAYS) },
     { label: t('settings.receiveFollows'), run: () => receiveSampleFollows(SAMPLE_FOLLOWER_IDS) },
     { label: t('settings.acceptOutgoing'), disabled: !hasOutgoing, run: acceptOutgoingRequests },

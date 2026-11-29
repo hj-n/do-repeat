@@ -5,6 +5,7 @@
  */
 import type { ImageSourcePropType } from 'react-native';
 
+import { photoSource } from '@/data/sample-photos';
 import type { AnswerValue, Question } from '@/store/app-store';
 
 import type { PresetId, VerifyMethod } from './habits';
@@ -89,7 +90,7 @@ export function myPosts(
         visibility: visibility.checkIn,
         method: habit.method,
         placeName: habit.place?.name,
-        photo: c.photoUri ? { uri: c.photoUri } : undefined,
+        photo: c.photoUri ? photoSource(c.photoUri) : undefined,
         note: c.note,
         answers: (habit.questions ?? [])
           .filter((q) => c.answers?.[q.id] !== undefined)

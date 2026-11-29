@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 
 import { LanguageSwitch } from '@/components/language-switch';
 import { Screen } from '@/components/screen';
@@ -10,9 +10,13 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Text } from '@/components/ui/text';
 import { Toggle } from '@/components/ui/toggle';
+import { resolveLanguage } from '@/i18n';
 import { PRESETS, type PresetId } from '@/lib/habits';
 import { cn } from '@/lib/utils';
 import { useAppStore } from '@/store/app-store';
+
+/** 예시 데이터 링크는 웹 미리보기와 개발 빌드에서만 보여요 (출시 앱에는 없어요) */
+const CAN_TRY_SAMPLE = __DEV__ || Platform.OS === 'web';
 
 /** 온보딩 1단계: 무엇을 반복할지 쓰거나 예시에서 고르기 */
 export default function WhatDoYouRepeat() {
@@ -21,6 +25,8 @@ export default function WhatDoYouRepeat() {
   const [preset, setPreset] = useState<PresetId | null>(null);
   const [text, setText] = useState('');
   const hasHabits = useAppStore((s) => s.habits.length > 0);
+  const language = useAppStore((s) => s.language);
+  const loadSampleData = useAppStore((s) => s.loadSampleData);
 
   const value = preset ? t(`presets.${preset}`) : text;
   const ready = value.trim().length > 0;
@@ -101,6 +107,18 @@ export default function WhatDoYouRepeat() {
           })}
         </View>
       </View>
+
+      {CAN_TRY_SAMPLE && !hasHabits ? (
+        <Button
+          variant="link"
+          className="h-auto self-start px-0 py-1.5"
+          onPress={() => {
+            loadSampleData(resolveLanguage(language));
+            router.replace('/home');
+          }}>
+          <Text className="text-muted-foreground">{t('onboarding.what.trySample')}</Text>
+        </Button>
+      ) : null}
     </Screen>
   );
 }

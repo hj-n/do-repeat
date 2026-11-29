@@ -28,6 +28,7 @@ const ko: Translation = {
       title: '무엇을 반복하실 건가요?',
       subtitle: '직접 쓰거나 예시에서 골라주세요.',
       examples: '예시',
+      trySample: '예시 데이터로 둘러보기',
     },
     method: {
       title: '어떻게 인증할까요?',
@@ -197,6 +198,7 @@ const ko: Translation = {
     previewInside: '장소 안',
     previewOutside: '장소 밖',
     previewNote: '미리보기는 위치를 흉내 내요',
+    loadSample: '예시 데이터 넣기',
     fillSample: '최근 {{count}}일 채우기',
     receiveFollows: '예시 팔로워 받기',
     acceptOutgoing: '보낸 요청 수락',

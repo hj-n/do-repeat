@@ -29,6 +29,7 @@ const en = {
       title: 'What do you repeat?',
       subtitle: 'Type your own or pick an example.',
       examples: 'Examples',
+      trySample: 'Explore with sample data',
     },
     method: {
       title: 'How will you check in?',
@@ -198,6 +199,7 @@ const en = {
     previewInside: 'At spot',
     previewOutside: 'Away',
     previewNote: 'Preview fakes your location',
+    loadSample: 'Load sample data',
     fillSample: 'Fill last {{count}} days',
     receiveFollows: 'Get sample followers',
     acceptOutgoing: 'Accept sent requests',

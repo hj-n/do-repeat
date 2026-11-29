@@ -8,7 +8,8 @@ import { useMemo, useSyncExternalStore } from 'react';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
-import type { LanguageSetting } from '@/i18n';
+import { buildSampleData } from '@/data/sample-history';
+import type { AppLanguage, LanguageSetting } from '@/i18n';
 import type { PresetId, VerifyMethod } from '@/lib/habits';
 import type { Visibility } from '@/lib/posts';
 import { addDays, summarizeStreak, toDateKey, type DateKey } from '@/lib/streak';
@@ -146,6 +147,8 @@ type AppState = {
   receiveSampleFollows: (personIds: string[]) => void;
   /** Developer tool: add check-ins for the `days` days before today */
   fillSampleHistory: (days: number) => void;
+  /** Developer tool: replace my habits and check-ins with sample ones (streaks, answers, photos) */
+  loadSampleData: (language: AppLanguage) => void;
   resetAll: () => void;
 };
 
@@ -327,6 +330,8 @@ export const useAppStore = create<AppState>()(
         }
         set({ checkIns: [...checkIns, ...added] });
       },
+
+      loadSampleData: (language) => set(buildSampleData(language)),
 
       resetAll: () =>
         set({

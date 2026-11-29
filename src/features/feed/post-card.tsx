@@ -47,9 +47,7 @@ export function PostCard({ post, linkComments = true }: { post: Post; linkCommen
         </View>
       ) : (
         <>
-          {post.photo ? (
-            <Image source={post.photo} className="aspect-[4/5] w-full rounded-lg" resizeMode="cover" accessibilityLabel={t('method.photo')} />
-          ) : null}
+          {/* 순서: 운동 N일째 (장소) → 사진 → 한마디 → 내 답 */}
           <View className="gap-1">
             <Text className="text-[17px] font-semibold">{t('feed.streakCaption', { habit, days: post.days })}</Text>
             {post.method === 'location' && post.placeName ? (
@@ -58,7 +56,18 @@ export function PostCard({ post, linkComments = true }: { post: Post; linkCommen
                 <Text className="text-muted-foreground text-sm">{post.placeName}</Text>
               </View>
             ) : null}
-            {post.note ? <Text className="mt-0.5">{post.note}</Text> : null}
+          </View>
+          {post.photo ? (
+            <Image
+              source={post.photo}
+              // fixed square: a bundled image's own size would otherwise win over aspect-ratio
+              className="size-52 rounded-lg"
+              resizeMode="cover"
+              accessibilityLabel={t('method.photo')}
+            />
+          ) : null}
+          <View className="gap-1">
+            {post.note ? <Text>{post.note}</Text> : null}
             {post.author.isMe && post.answers?.length ? (
               <View className="mt-1 gap-0.5" accessibilityLabel={t('answers.onlyMe')}>
                 {post.answers.map((a) => (

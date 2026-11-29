@@ -6,6 +6,7 @@ import { AccessibilityInfo, Animated, Image, Linking, StyleSheet, View } from 'r
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
+import { photoSource } from '@/data/sample-photos';
 import { useTheme } from '@/hooks/use-theme';
 import { Plus } from '@/lib/icons';
 import { AnswerFields } from '@/features/questions/answer-fields';
@@ -120,7 +121,7 @@ function PhotoAttachment({ checkInId, optional }: { checkInId: string; optional:
   if (photoUri) {
     return (
       <View className="flex-row items-end gap-4">
-        <Image source={{ uri: photoUri }} className="h-32 w-24 rounded-lg" accessibilityIgnoresInvertColors />
+        <Image source={photoSource(photoUri)} className="h-32 w-24 rounded-lg" accessibilityIgnoresInvertColors />
         {optional ? (
           <Button variant="link" className="px-0" onPress={() => setCheckInPhoto(checkInId, undefined)}>
             <Text>{t('checkIn.removePhoto')}</Text>

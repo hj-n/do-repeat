@@ -7,12 +7,9 @@ import type { ImageSourcePropType } from 'react-native';
 import type { PresetId, VerifyMethod } from '@/lib/habits';
 import { isMilestone, type Post, type Visibility } from '@/lib/posts';
 
-const photos = {
-  books: require('@/assets/sample/books.png'),
-  dumbbell: require('@/assets/sample/dumbbell.png'),
-  water: require('@/assets/sample/water.png'),
-  notebook: require('@/assets/sample/notebook.png'),
-} satisfies Record<string, ImageSourcePropType>;
+import { SAMPLE_PHOTOS } from './sample-photos';
+
+const photos = SAMPLE_PHOTOS;
 
 type SampleHabit = {
   preset: PresetId;
