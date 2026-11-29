@@ -24,13 +24,14 @@ export type Place = {
   address?: string;
 };
 
-export type QuestionType = 'yesno' | 'number' | 'time';
+/** 시각은 따로 묻지 않아요: 인증한 시각이 기록에 남으니까요 */
+export type QuestionType = 'yesno' | 'number';
 
 /** 매일 인증할 때 답하는 질문 (예: 몇 시간 잤나요? → 숫자, 시간) */
 export type Question = { id: string; text: string; type: QuestionType; unit?: string };
 
-/** yesno: true/false, number: 숫자, time: 'HH:MM' */
-export type AnswerValue = boolean | number | string;
+/** yesno: true/false, number: 숫자 */
+export type AnswerValue = boolean | number;
 
 /** 반복 하나에 둘 수 있는 질문 수 */
 export const QUESTION_MAX = 5;
@@ -63,6 +64,8 @@ export type CheckIn = {
 
 /** 한마디 최대 글자 수 */
 export const NOTE_MAX = 100;
+/** 프로필 소개 최대 글자 수 */
+export const BIO_MAX = 80;
 /** 댓글 최대 글자 수 */
 export const COMMENT_MAX = 200;
 
@@ -75,6 +78,10 @@ export type { Visibility };
 export type MyProfile = {
   username: string;
   displayName: string;
+  /** 프로필 사진 (없으면 이름 첫 글자) */
+  avatarUri?: string;
+  /** 프로필 소개 한 줄 */
+  bio?: string;
   /** 비공개 계정: 승인한 팔로워만 내 게시물을 봄 */
   isPrivate: boolean;
   /** 인증 게시물 공개 여부 */
@@ -308,7 +315,14 @@ export const useAppStore = create<AppState>()(
           for (let i = 1; i <= days; i++) {
             const day = addDays(today, -i);
             if (existing.has(`${habit.id}:${day}`)) continue;
-            added.push({ id: newId(), habitId: habit.id, day, at: `${day}T19:00:00` });
+            // sample answers: numbers wander around 6, yes on most days
+            const answers = Object.fromEntries(
+              (habit.questions ?? []).map((q, n) => [
+                q.id,
+                q.type === 'yesno' ? (i + n) % 4 !== 0 : Math.round((4 + ((i * 7 + n * 3) % 9) * 0.5) * 10) / 10,
+              ]),
+            );
+            added.push({ id: newId(), habitId: habit.id, day, at: `${day}T19:00:00`, answers });
           }
         }
         set({ checkIns: [...checkIns, ...added] });
@@ -325,12 +339,37 @@ export const useAppStore = create<AppState>()(
     }),
     {
       name: 'do-repeat',
-      version: 1,
+      version: 2,
       storage: appStorage,
+      // v2: "time" questions were dropped; remove them and their answers from saved data
+      migrate: (persisted, version) => {
+        const state = persisted as Partial<AppState>;
+        if (version < 2) {
+          const dropped = new Set<string>();
+          state.habits = state.habits?.map((h) => {
+            const questions = h.questions?.filter((q) => {
+              const keep = (q.type as string) !== 'time';
+              if (!keep) dropped.add(q.id);
+              return keep;
+            });
+            return questions ? { ...h, questions } : h;
+          });
+          state.checkIns = state.checkIns?.map((c) => {
+            if (!c.answers) return c;
+            const answers = Object.fromEntries(Object.entries(c.answers).filter(([id]) => !dropped.has(id)));
+            return { ...c, answers };
+          });
+        }
+        return state as AppState;
+      },
       partialize: (s) => ({
         habits: s.habits,
         language: s.language,
-        profile: s.profile,
+        // A huge web data URL would fill browser storage; keep the photo only when it is reasonably small
+        profile:
+          s.profile.avatarUri && (/^blob:/.test(s.profile.avatarUri) || s.profile.avatarUri.length > 1_500_000)
+            ? { ...s.profile, avatarUri: undefined }
+            : s.profile,
         social: s.social,
         comments: s.comments,
         likes: s.likes,

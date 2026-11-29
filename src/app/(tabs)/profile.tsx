@@ -39,6 +39,8 @@ export default function ProfileScreen() {
           <ProfileHeader
             displayName={me.displayName}
             username={me.username}
+            avatarUri={profile.avatarUri}
+            bio={profile.bio}
             isPrivate={profile.isPrivate}
             privateLabel={t('profile.privateAccount')}
             stats={[

@@ -26,7 +26,7 @@ export function CommentRow({ comment }: { comment: Comment }) {
         onPress={() =>
           isMine ? router.navigate('/profile') : router.push({ pathname: '/user/[id]', params: { id: comment.authorId } })
         }>
-        <UserAvatar name={name} className="size-8" textClassName="text-xs" />
+        <UserAvatar name={name} uri={isMine ? me.avatarUri : undefined} className="size-8" textClassName="text-xs" />
       </Pressable>
       <View className="flex-1 gap-0.5">
         <View className="flex-row items-center gap-2">

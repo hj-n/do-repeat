@@ -50,6 +50,7 @@ export default function UserScreen() {
           <ProfileHeader
             displayName={person.displayName}
             username={person.username}
+            bio={person.bio}
             isPrivate={person.isPrivate}
             privateLabel={t('profile.privateAccount')}
             stats={[

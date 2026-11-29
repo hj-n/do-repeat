@@ -37,6 +37,7 @@ export type Person = {
   /** Counts shown on their profile */
   followerCount: number;
   followingCount: number;
+  bio?: string;
   habits: SampleHabit[];
 };
 
@@ -44,7 +45,7 @@ export const SAMPLE_PEOPLE: Person[] = [
   {
     id: 'u_mina', username: 'mina.runs', displayName: 'Mina',
     isPrivate: false, checkInVisibility: 'public', milestoneVisibility: 'public',
-    followerCount: 214, followingCount: 180,
+    followerCount: 214, followingCount: 180, bio: 'Morning runs by the river.',
     habits: [
       { preset: 'exercise', method: 'location', placeName: 'Han River Park', streak: 30, hoursAgo: 1.5, note: 'Easy 5k along the river this morning.' },
       { preset: 'reading', method: 'photo', photo: photos.books, streak: 12, hoursAgo: 9, note: '오늘은 40쪽. 주말이면 다 읽을 듯' },
@@ -53,13 +54,13 @@ export const SAMPLE_PEOPLE: Person[] = [
   {
     id: 'u_jun', username: 'jun_reads', displayName: '준',
     isPrivate: true, checkInVisibility: 'public', milestoneVisibility: 'public',
-    followerCount: 88, followingCount: 102,
+    followerCount: 88, followingCount: 102, bio: '출퇴근길 독서',
     habits: [{ preset: 'reading', method: 'photo', photo: photos.books, streak: 45, hoursAgo: 3, note: '출근길 지하철에서 한 챕터' }],
   },
   {
     id: 'u_alex', username: 'alex.lifts', displayName: 'Alex',
     isPrivate: false, checkInVisibility: 'public', milestoneVisibility: 'public',
-    followerCount: 530, followingCount: 211,
+    followerCount: 530, followingCount: 211, bio: 'Lifting 5x a week. Coffee after.',
     habits: [
       { preset: 'exercise', method: 'location', placeName: 'Iron Works Gym', photo: photos.dumbbell, streak: 100, hoursAgo: 4, note: 'Leg day. 100 days without skipping one.' },
       { preset: 'water', method: 'photo', photo: photos.water, streak: 7, hoursAgo: 6 },
@@ -80,7 +81,7 @@ export const SAMPLE_PEOPLE: Person[] = [
   {
     id: 'u_hana', username: 'hana_daily', displayName: '하나',
     isPrivate: false, checkInVisibility: 'public', milestoneVisibility: 'public',
-    followerCount: 97, followingCount: 120,
+    followerCount: 97, followingCount: 120, bio: '작은 습관 모으는 중',
     habits: [
       { preset: 'water', method: 'photo', photo: photos.water, streak: 9, hoursAgo: 0.4, note: '오늘 벌써 네 잔째' },
       { preset: 'study', method: 'photo', photo: photos.notebook, streak: 3, hoursAgo: 7 },

@@ -36,6 +36,11 @@ export function timeAgo(iso: string, t: TFunction, language: string, now: number
   return new Intl.DateTimeFormat(localeTag(language), { month: 'short', day: 'numeric' }).format(new Date(iso));
 }
 
+/** "오전 7:12" / "7:12 AM" */
+export function formatClock(iso: string, language: string): string {
+  return new Intl.DateTimeFormat(localeTag(language), { hour: 'numeric', minute: '2-digit' }).format(new Date(iso));
+}
+
 /** "11월 27일 (금)" / "Fri, Nov 27" */
 export function formatShortDay(key: DateKey, language: string): string {
   return new Intl.DateTimeFormat(localeTag(language), { weekday: 'short', month: 'short', day: 'numeric' }).format(

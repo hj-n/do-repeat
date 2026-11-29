@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
 import { UserAvatar } from '@/features/social/user-avatar';
+import { useTheme } from '@/hooks/use-theme';
 import { timeAgo } from '@/lib/dates';
 import { habitTitle } from '@/lib/habits';
 import { formatAnswer } from '@/lib/questions';
@@ -27,7 +28,7 @@ export function PostCard({ post, linkComments = true }: { post: Post; linkCommen
   return (
     <View className="gap-3 py-1">
       <Pressable accessibilityRole="link" onPress={openAuthor} className="flex-row items-center gap-2">
-        <UserAvatar name={post.author.displayName} className="size-8" textClassName="text-xs" />
+        <UserAvatar name={post.author.displayName} uri={post.author.avatarUri} className="size-8" textClassName="text-xs" />
         <Text className="shrink text-sm font-semibold" numberOfLines={1}>
           {post.author.displayName}
         </Text>
@@ -80,6 +81,7 @@ export function PostCard({ post, linkComments = true }: { post: Post; linkCommen
 /** 좋아요 / 댓글 */
 function Reactions({ postId, linkComments }: { postId: string; linkComments: boolean }) {
   const { t } = useTranslation();
+  const theme = useTheme();
   const like = useLike(postId);
   const commentCount = useComments(postId).length;
 
@@ -93,8 +95,9 @@ function Reactions({ postId, linkComments }: { postId: string; linkComments: boo
         onPress={like.toggle}>
         <Icon
           as={Heart}
-          className={cn('size-5', like.liked ? 'text-destructive fill-destructive' : 'text-muted-foreground')}
-          fill={like.liked ? 'currentColor' : 'none'}
+          className={cn('size-5', like.liked ? 'text-destructive' : 'text-muted-foreground')}
+          // the icon's color prop only paints the outline; fill it with the same red
+          fill={like.liked ? theme.danger : 'none'}
         />
         {like.count > 0 ? (
           <Text className={cn('tabular-nums', like.liked ? 'text-destructive' : 'text-muted-foreground')}>{like.count}</Text>

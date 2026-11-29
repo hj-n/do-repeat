@@ -5,6 +5,21 @@ export type PhotoResult =
   | { ok: true; uri: string }
   | { ok: false; reason: 'canceled' | 'denied' | 'error' };
 
+/** Pick a profile photo from the library, cropped square on phones. */
+export async function pickProfilePhoto(): Promise<PhotoResult> {
+  try {
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: 'images',
+      allowsEditing: true,
+      aspect: [1, 1],
+      quality: 0.6,
+    });
+    return result.canceled ? { ok: false, reason: 'canceled' } : { ok: true, uri: result.assets[0].uri };
+  } catch {
+    return { ok: false, reason: 'error' };
+  }
+}
+
 /** The web preview has no camera, so it opens a file picker instead. */
 export const usesFilePicker = Platform.OS === 'web';
 

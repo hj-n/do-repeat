@@ -36,6 +36,9 @@ export const Colors = {
     /** 오류, 좋아요 */
     danger: '#C93A40',
     dangerSoft: '#FBE7E8',
+    /** 그래프: 막대 색, 격자선 (global.css의 --color-chart, --color-border와 같은 값) */
+    chart: '#2F49D1',
+    grid: '#E5E5EA',
   },
   dark: {
     background: '#000000',
@@ -53,6 +56,8 @@ export const Colors = {
     accentSoft: '#1D2244',
     danger: '#FF7B81',
     dangerSoft: '#3A1E21',
+    chart: '#7A8CF8',
+    grid: '#38383A',
   },
 } as const;
 

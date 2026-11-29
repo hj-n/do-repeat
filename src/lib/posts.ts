@@ -17,6 +17,7 @@ export type PostAuthor = {
   username: string;
   displayName: string;
   isMe: boolean;
+  avatarUri?: string;
 };
 
 export type HabitRef = { preset?: PresetId; customTitle?: string };

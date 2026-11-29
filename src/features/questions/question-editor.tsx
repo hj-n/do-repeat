@@ -21,7 +21,7 @@ export function QuestionEditor({ habit }: { habit: Habit }) {
   const [unit, setUnit] = useState('');
 
   const typeLabel = (q: QuestionType) =>
-    q === 'yesno' ? t('habit.typeYesNo') : q === 'number' ? t('habit.typeNumber') : t('habit.typeTime');
+    q === 'yesno' ? t('habit.typeYesNo') : t('habit.typeNumber');
   const full = questions.length >= QUESTION_MAX;
 
   const add = () => {
@@ -84,15 +84,15 @@ export function QuestionEditor({ habit }: { habit: Habit }) {
               accessibilityLabel={t('habit.typeLabel')}
               value={type}
               onValueChange={(v) => {
-                if (v === 'yesno' || v === 'number' || v === 'time') setType(v);
+                if (v === 'yesno' || v === 'number') setType(v);
               }}>
-              {(['yesno', 'number', 'time'] as const).map((q, i) => (
+              {(['yesno', 'number'] as const).map((q, i) => (
                 <ToggleGroupItem
                   key={q}
                   value={q}
                   aria-label={typeLabel(q)}
                   isFirst={i === 0}
-                  isLast={i === 2}
+                  isLast={i === 1}
                   className="flex-none px-3">
                   <Text numberOfLines={1}>{typeLabel(q)}</Text>
                 </ToggleGroupItem>

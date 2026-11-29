@@ -40,6 +40,9 @@
       --color-input: #e5e5ea;
       --color-ring: #2f49d1;
       --color-subtle: #c7c7cc;
+      /* charts: one hue; the track is a lighter step of the same blue */
+      --color-chart: #2f49d1;
+      --color-chart-track: #e4e8fb;
     }
 
     @variant dark {
@@ -62,6 +65,9 @@
       --color-input: #38383a;
       --color-ring: #8496ff;
       --color-subtle: #48484a;
+      /* charts: a slightly deeper blue than primary, checked against the black surface */
+      --color-chart: #7a8cf8;
+      --color-chart-track: #1d2244;
     }
   }
 }

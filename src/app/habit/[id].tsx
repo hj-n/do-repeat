@@ -8,7 +8,8 @@ import { TopBar } from '@/components/top-bar';
 import { Separator } from '@/components/ui/separator';
 import { Text } from '@/components/ui/text';
 import { QuestionEditor } from '@/features/questions/question-editor';
-import { formatShortDay } from '@/lib/dates';
+import { QuestionStats } from '@/features/stats/question-stats';
+import { formatClock, formatShortDay } from '@/lib/dates';
 import { habitTitle } from '@/lib/habits';
 import { formatAnswer } from '@/lib/questions';
 import { useAppStore, useHabit } from '@/store/app-store';
@@ -44,6 +45,12 @@ export default function HabitScreen() {
         <QuestionEditor habit={habit} />
       </Section>
 
+      {questions.length > 0 ? (
+        <Section title={`${t('stats.title')} · ${t('stats.range')}`}>
+          <QuestionStats habit={habit} />
+        </Section>
+      ) : null}
+
       <Section title={t('habit.recent')}>
         {recent.length === 0 ? <Text className="text-muted-foreground">{t('habit.noRecords')}</Text> : null}
         {recent.map((c, i) => {
@@ -52,7 +59,10 @@ export default function HabitScreen() {
             <Fragment key={c.id}>
               {i > 0 ? <Separator /> : null}
               <View className="gap-1 py-3">
-                <Text className="text-sm font-semibold">{formatShortDay(c.day, i18n.language)}</Text>
+                <View className="flex-row items-baseline gap-2">
+                  <Text className="text-sm font-semibold">{formatShortDay(c.day, i18n.language)}</Text>
+                  <Text className="text-muted-foreground text-sm tabular-nums">{formatClock(c.at, i18n.language)}</Text>
+                </View>
                 {answered.map((q) => (
                   <View key={q.id} className="flex-row gap-2">
                     <Text className="text-muted-foreground flex-1 text-sm">{q.text}</Text>

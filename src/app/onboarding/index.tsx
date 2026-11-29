@@ -14,26 +14,24 @@ import { PRESETS, type PresetId } from '@/lib/habits';
 import { cn } from '@/lib/utils';
 import { useAppStore } from '@/store/app-store';
 
-const CUSTOM = 'custom';
-
-/** 온보딩 1단계: 무엇을 반복할지 고르기 */
+/** 온보딩 1단계: 무엇을 반복할지 쓰거나 예시에서 고르기 */
 export default function WhatDoYouRepeat() {
   const { t } = useTranslation();
-  const [picked, setPicked] = useState<PresetId | typeof CUSTOM | null>(null);
-  const [custom, setCustom] = useState('');
+  // 예시를 누르면 그 예시(id)를 기억해요. 언어를 바꿔도 이름이 같이 바뀌게요
+  const [preset, setPreset] = useState<PresetId | null>(null);
+  const [text, setText] = useState('');
   const hasHabits = useAppStore((s) => s.habits.length > 0);
 
-  const ready = picked !== null && (picked !== CUSTOM || custom.trim().length > 0);
+  const value = preset ? t(`presets.${preset}`) : text;
+  const ready = value.trim().length > 0;
+
   const next = () => {
     if (!ready) return;
-    const params = picked === CUSTOM ? { custom: custom.trim() } : { preset: picked };
+    // 직접 쓴 글이 예시 이름과 같으면 예시로 저장
+    const matched = preset ?? PRESETS.find((id) => t(`presets.${id}`) === text.trim());
+    const params = matched ? { preset: matched } : { custom: text.trim() };
     router.push({ pathname: '/onboarding/method', params });
   };
-
-  const options: { value: PresetId | typeof CUSTOM; label: string }[] = [
-    ...PRESETS.map((id) => ({ value: id, label: t(`presets.${id}`) })),
-    { value: CUSTOM, label: t('onboarding.what.custom') },
-  ];
 
   return (
     <Screen
@@ -54,46 +52,55 @@ export default function WhatDoYouRepeat() {
         <Text className="text-muted-foreground">{t('onboarding.what.subtitle')}</Text>
       </View>
 
-      <View className="flex-row flex-wrap gap-2">
-        {options.map((option) => {
-          const selected = picked === option.value;
-          return (
-            <Toggle
-              key={option.value}
-              pressed={selected}
-              onPressedChange={() => setPicked(option.value)}
-              aria-label={option.label}
-              className={cn(
-                'rounded-full px-4',
-                // hover/active colors too, so the web preview keeps the chosen chip blue under the mouse
-                selected
-                  ? 'bg-primary hover:bg-primary/90 active:bg-primary/90'
-                  : 'bg-secondary hover:bg-secondary/80 active:bg-secondary/80'
-              )}>
-              <Text
-                className={cn(
-                  // Toggle passes its own classes to the text too; keep the text background clear
-                  'bg-transparent px-0 font-semibold',
-                  selected ? 'text-primary-foreground' : 'text-secondary-foreground'
-                )}>
-                {option.label}
-              </Text>
-            </Toggle>
-          );
-        })}
-      </View>
+      <Input
+        value={value}
+        onChangeText={(v) => {
+          setPreset(null);
+          setText(v);
+        }}
+        placeholder={t('presets.exercise')}
+        accessibilityLabel={t('onboarding.what.title')}
+        maxLength={30}
+        returnKeyType="next"
+        onSubmitEditing={next}
+        className="h-12 text-lg sm:h-12"
+      />
 
-      {picked === CUSTOM ? (
-        <Input
-          autoFocus
-          value={custom}
-          onChangeText={setCustom}
-          placeholder={t('onboarding.what.customPlaceholder')}
-          maxLength={30}
-          returnKeyType="next"
-          onSubmitEditing={next}
-        />
-      ) : null}
+      <View className="gap-2">
+        <Text variant="muted">{t('onboarding.what.examples')}</Text>
+        <View className="flex-row flex-wrap gap-2">
+          {PRESETS.map((id) => {
+            const label = t(`presets.${id}`);
+            const selected = preset === id || (!preset && text.trim() === label);
+            return (
+              <Toggle
+                key={id}
+                pressed={selected}
+                onPressedChange={() => {
+                  setPreset(id);
+                  setText('');
+                }}
+                aria-label={label}
+                className={cn(
+                  'rounded-full px-4',
+                  // hover/active colors too, so the web preview keeps the chosen chip blue under the mouse
+                  selected
+                    ? 'bg-primary hover:bg-primary/90 active:bg-primary/90'
+                    : 'bg-secondary hover:bg-secondary/80 active:bg-secondary/80'
+                )}>
+                <Text
+                  className={cn(
+                    // Toggle passes its own classes to the text too; keep the text background clear
+                    'bg-transparent px-0 font-semibold',
+                    selected ? 'text-primary-foreground' : 'text-secondary-foreground'
+                  )}>
+                  {label}
+                </Text>
+              </Toggle>
+            );
+          })}
+        </View>
+      </View>
     </Screen>
   );
 }

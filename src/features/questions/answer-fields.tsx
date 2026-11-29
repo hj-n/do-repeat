@@ -6,7 +6,6 @@ import { Input } from '@/components/ui/input';
 import { Separator } from '@/components/ui/separator';
 import { Text } from '@/components/ui/text';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
-import { formatTimeInput, isValidTime } from '@/lib/questions';
 import { useAppStore, type AnswerValue, type Question } from '@/store/app-store';
 
 /** 오늘의 질문: 인증 하나에 대해 질문마다 답을 바로 저장해요 (나만 봐요) */
@@ -45,9 +44,8 @@ type AnswerFieldProps = {
 
 function AnswerField({ question, value, onChange }: AnswerFieldProps) {
   const { t } = useTranslation();
-  // 입력 중인 글자 (숫자·시각). 저장은 올바른 값일 때만 해요
-  const [draft, setDraft] = useState(value === undefined || typeof value === 'boolean' ? '' : String(value));
-  const timeInvalid = question.type === 'time' && draft.length > 0 && !isValidTime(draft);
+  // 입력 중인 숫자. 저장은 올바른 숫자일 때만 해요
+  const [draft, setDraft] = useState(typeof value === 'number' ? String(value) : '');
 
   return (
     <View className="gap-1 py-3">
@@ -74,31 +72,23 @@ function AnswerField({ question, value, onChange }: AnswerFieldProps) {
             <Input
               accessibilityLabel={question.text}
               value={draft}
-              placeholder={question.type === 'time' ? '07:30' : '0'}
-              keyboardType={question.type === 'time' ? 'number-pad' : 'decimal-pad'}
-              maxLength={question.type === 'time' ? 5 : 7}
+              placeholder="0"
+              keyboardType="decimal-pad"
+              maxLength={7}
               className="w-20 text-right"
               onChangeText={(text) => {
-                if (question.type === 'time') {
-                  const next = formatTimeInput(text);
-                  setDraft(next);
-                  if (!next) onChange(undefined);
-                  else if (isValidTime(next)) onChange(next);
-                  return;
-                }
                 const next = text.replace(/[^0-9.]/g, '');
                 setDraft(next);
                 const number = Number.parseFloat(next);
                 onChange(next === '' || Number.isNaN(number) ? undefined : number);
               }}
             />
-            {question.type === 'number' && question.unit ? (
+            {question.unit ? (
               <Text className="text-muted-foreground">{question.unit}</Text>
             ) : null}
           </View>
         )}
       </View>
-      {timeInvalid ? <Text className="text-destructive text-right text-xs">{t('answers.timeHint')}</Text> : null}
     </View>
   );
 }

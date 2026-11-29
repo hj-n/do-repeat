@@ -47,5 +47,6 @@ Docs: https://docs.expo.dev/eas/index.md
   - Local edits to these files are marked with a `Do Repeat:` or `Uniwind 1.x:` comment; keep them when updating a component.
 - Style with Tailwind classes (`className`) through Uniwind. Colors are the CSS variables in `src/global.css` (`bg-primary`, `text-muted-foreground`, …). `src/constants/theme.ts` mirrors those values only for places that cannot take `className`.
 - Icons: lucide, imported through `src/lib/icons.ts` (one path per icon, never from the `lucide-react-native` root).
+- Charts: build them with [ggaction](https://ggaction.github.io/ggaction/) (`ggaction/basic` + `renderToSVG` from `ggaction/svg`), shown with `SvgXml` from react-native-svg. See `src/features/stats/daily-bar-chart.tsx`. Never import `ggaction/png`, `ggaction/pdf` or the MCP server in app code (Node-only).
 - Design rules: no boxed cards; separate with spacing and `Separator`. Short copy. One accent color (`primary`), and none on settings-style screens (bold + check instead).
 - All user-facing text goes through i18n (`src/i18n/locales/en.ts` and `ko.ts`, same keys).

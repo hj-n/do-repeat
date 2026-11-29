@@ -12,8 +12,9 @@ export function useMe(): PostAuthor {
       username: profile.username,
       displayName: profile.displayName || profile.username,
       isMe: true,
+      avatarUri: profile.avatarUri,
     }),
-    [profile.username, profile.displayName],
+    [profile.username, profile.displayName, profile.avatarUri],
   );
 }
 

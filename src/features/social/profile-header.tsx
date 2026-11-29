@@ -12,6 +12,8 @@ type Stat = { label: string; value: number; onPress?: () => void };
 type ProfileHeaderProps = {
   displayName: string;
   username: string;
+  avatarUri?: string;
+  bio?: string;
   isPrivate: boolean;
   privateLabel: string;
   stats: Stat[];
@@ -20,11 +22,11 @@ type ProfileHeaderProps = {
 };
 
 /** 프로필 위쪽: 동그라미, 이름, @아이디, 숫자들을 한 줄로 */
-export function ProfileHeader({ displayName, username, isPrivate, privateLabel, stats, children }: ProfileHeaderProps) {
+export function ProfileHeader({ displayName, username, avatarUri, bio, isPrivate, privateLabel, stats, children }: ProfileHeaderProps) {
   return (
     <View className="gap-4">
       <View className="flex-row items-center gap-4">
-        <UserAvatar name={displayName} className="size-16" textClassName="text-2xl" />
+        <UserAvatar name={displayName} uri={avatarUri} className="size-16" textClassName="text-2xl" />
         <View className="flex-1 gap-0.5">
           <View className="flex-row items-center gap-1">
             <Text className="shrink text-2xl font-bold tracking-tight" numberOfLines={1}>
@@ -41,6 +43,8 @@ export function ProfileHeader({ displayName, username, isPrivate, privateLabel, 
           </Text>
         </View>
       </View>
+
+      {bio ? <Text>{bio}</Text> : null}
 
       <View className="flex-row flex-wrap gap-x-6 gap-y-1">
         {stats.map((stat) => (
