@@ -109,6 +109,31 @@ const ko: Translation = {
     hours: '{{n}}시간',
     days: '{{n}}일',
   },
+  categories: {
+    exercise: '운동',
+    health: '건강',
+    reading: '독서',
+    study: '공부',
+    mind: '마음',
+    journal: '기록',
+    life: '생활',
+    hobby: '취미',
+  },
+  category: {
+    label: '분류',
+    change: '바꾸기',
+  },
+  today: {
+    title: '오늘 한 사람',
+    pair: '{{a}}, {{b}}',
+    someone: ' 님이 오늘 했어요',
+    others_one: ' 외 {{count}}명이 오늘 했어요',
+    others_other: ' 외 {{count}}명이 오늘 했어요',
+  },
+  explore: {
+    count_one: '{{count}}명이 하고 있어요',
+    count_other: '{{count}}명이 하고 있어요',
+  },
   feed: {
     title: '피드',
     following: '팔로잉',

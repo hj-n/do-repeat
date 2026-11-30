@@ -15,12 +15,12 @@ import type { VerifyMethod } from '@/lib/habits';
 /** 온보딩 2단계: 인증 방법 고르기 */
 export default function VerifyMethodScreen() {
   const { t } = useTranslation();
-  const { preset, custom } = useLocalSearchParams<{ preset?: string; custom?: string }>();
+  const { preset, custom, category } = useLocalSearchParams<{ preset?: string; custom?: string; category?: string }>();
   const [method, setMethod] = useState<VerifyMethod | undefined>(undefined);
 
   const next = () => {
     if (!method) return;
-    const params = { ...(preset ? { preset } : {}), ...(custom ? { custom } : {}) };
+    const params = { ...(preset ? { preset } : {}), ...(custom ? { custom } : {}), ...(category ? { category } : {}) };
     router.push({ pathname: method === 'location' ? '/onboarding/place' : '/onboarding/ready', params });
   };
 

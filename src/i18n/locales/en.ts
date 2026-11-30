@@ -110,6 +110,31 @@ const en = {
     hours: '{{n}}h',
     days: '{{n}}d',
   },
+  categories: {
+    exercise: 'Exercise',
+    health: 'Health',
+    reading: 'Reading',
+    study: 'Study',
+    mind: 'Mind',
+    journal: 'Journal',
+    life: 'Life',
+    hobby: 'Hobbies',
+  },
+  category: {
+    label: 'Category',
+    change: 'Change',
+  },
+  today: {
+    title: 'Checked in today',
+    pair: '{{a}} and {{b}}',
+    someone: ' checked in today',
+    others_one: ' and {{count}} other checked in today',
+    others_other: ' and {{count}} others checked in today',
+  },
+  explore: {
+    count_one: '{{count}} person doing this',
+    count_other: '{{count}} people doing this',
+  },
   feed: {
     title: 'Feed',
     following: 'Following',

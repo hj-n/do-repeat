@@ -86,7 +86,10 @@ function toCheckIns(habitKey: keyof typeof NOTES, habitId: string, entries: Entr
 
 const range = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => from + i);
 
-export function buildSampleData(language: AppLanguage): { habits: Habit[]; checkIns: CheckIn[] } {
+/** 예시 데이터를 넣을 때 팔로우할 공개 계정 (팔로잉 피드와 "오늘 한 사람"이 보이게) */
+const SAMPLE_FOLLOWING = ['u_mina', 'u_alex', 'u_leo', 'u_hana', 'u_theo'];
+
+export function buildSampleData(language: AppLanguage): { habits: Habit[]; checkIns: CheckIn[]; following: string[] } {
   const today = toDateKey();
   const createdAt = (daysAgo: number) => `${addDays(today, -daysAgo)}T09:00:00`;
 
@@ -160,6 +163,7 @@ export function buildSampleData(language: AppLanguage): { habits: Habit[]; check
   }));
 
   return {
+    following: SAMPLE_FOLLOWING,
     habits: [exercise, reading, water],
     checkIns: [
       ...toCheckIns('exercise', exercise.id, exerciseEntries, language),

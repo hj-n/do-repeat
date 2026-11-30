@@ -56,14 +56,6 @@ export function useFollowingFeed(): Post[] {
   }, [mine, following]);
 }
 
-/** 둘러보기: 공개 계정의 공개 게시물 */
-export function useExploreFeed(): Post[] {
-  return useMemo(
-    () => sortPosts(SAMPLE_PEOPLE.filter((p) => !p.isPrivate).flatMap((p) => visiblePostsOf(p, false))),
-    [],
-  );
-}
-
 /** id로 게시물 찾기 (내가 볼 수 없는 게시물이면 undefined) */
 export function usePost(id: string | undefined): Post | undefined {
   const mine = useMyPosts();

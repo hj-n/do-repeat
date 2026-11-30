@@ -8,10 +8,12 @@ import { TopBar } from '@/components/top-bar';
 import { Separator } from '@/components/ui/separator';
 import { Text } from '@/components/ui/text';
 import { photoSource } from '@/data/sample-photos';
+import { CategoryPicker } from '@/features/habits/category-picker';
 import { QuestionEditor } from '@/features/questions/question-editor';
 import { Figure } from '@/features/stats/figure';
 import { QuestionStats } from '@/features/stats/question-stats';
 import { formatClock, formatShortDay } from '@/lib/dates';
+import { habitCategory } from '@/lib/categories';
 import { habitTitle } from '@/lib/habits';
 import { formatAnswer } from '@/lib/questions';
 import { useAppStore, useHabit, useStreak } from '@/store/app-store';
@@ -25,6 +27,7 @@ export default function HabitScreen() {
   const habit = useHabit(id);
   const checkIns = useAppStore((s) => s.checkIns);
   const streak = useStreak(id ?? '');
+  const setHabitCategory = useAppStore((s) => s.setHabitCategory);
   if (!habit) return <Redirect href="/home" />;
 
   const recent = checkIns
@@ -43,6 +46,9 @@ export default function HabitScreen() {
         <Figure label={t('habit.best')} value={t('stats.loggedDays', { count: streak.best })} />
         <Figure label={t('habit.total')} value={t('stats.loggedDays', { count: streak.total })} />
       </View>
+
+      {/* 둘러보기에서 이 분류로 묶여요 */}
+      <CategoryPicker value={habitCategory(habit)} onChange={(category) => setHabitCategory(habit.id, category)} />
 
       {habit.place ? (
         <Section title={t('habit.place')}>

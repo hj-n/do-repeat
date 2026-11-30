@@ -5,11 +5,12 @@ import { Text } from '@/components/ui/text';
 import { milestoneStops, nextMilestone } from '@/lib/posts';
 import { cn } from '@/lib/utils';
 
-/** 한 칸 너비: 양 끝 이름표("100일")가 잘리지 않게 이만큼 안쪽에서 시작해요 */
-const STOP_WIDTH = 48;
+/** 한 칸 너비: 양 끝 이름표("365일")가 잘리지 않게 이만큼 안쪽에서 시작해요 */
+const STOP_WIDTH = 44;
 
 /**
- * 달성 게시물의 선: 지난 달성 · 이번 달성(크게) · 다음 목표들을 한 줄 위의 점으로.
+ * 달성 게시물의 선: 7일부터 365일까지 전체 길 위에 지금 어디까지 왔는지.
+ * 오래 할수록 선이 더 많이 채워지고, 365일이면 끝까지 차요. 이번 달성 점만 크게.
  * 점은 같은 간격으로 놓아요 (날 수 비율이 아니라 순서).
  */
 export function MilestoneTrack({ days }: { days: number }) {

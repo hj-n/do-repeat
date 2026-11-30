@@ -13,6 +13,7 @@ import { Text } from '@/components/ui/text';
 import { Notice } from '@/features/check-in/notice';
 import { finishOnboarding } from '@/features/onboarding/finish';
 import type { Coordinates } from '@/lib/geo';
+import { isCategoryId } from '@/lib/categories';
 import { DEFAULT_RADIUS, isPresetId } from '@/lib/habits';
 import { MapPin } from '@/lib/icons';
 import { describePlace, getCurrentPosition, isSimulatedLocation } from '@/lib/location';
@@ -24,7 +25,7 @@ type Spot = { coords: Coordinates; accuracy: number | null };
 /** 온보딩 3단계 (위치 인증): 지금 있는 곳을 내 장소로 저장 */
 export default function PlaceScreen() {
   const { t } = useTranslation();
-  const { preset, custom } = useLocalSearchParams<{ preset?: string; custom?: string }>();
+  const { preset, custom, category } = useLocalSearchParams<{ preset?: string; custom?: string; category?: string }>();
   const addHabit = useAppStore((s) => s.addHabit);
   const [name, setName] = useState('');
   const [spot, setSpot] = useState<Spot | null>(null);
@@ -55,6 +56,7 @@ export default function PlaceScreen() {
     addHabit({
       preset: isPresetId(preset) ? preset : undefined,
       customTitle: custom,
+      category: isCategoryId(category) ? category : undefined,
       method: 'location',
       place: {
         name: name.trim() || info?.name || t('onboarding.place.defaultName'),

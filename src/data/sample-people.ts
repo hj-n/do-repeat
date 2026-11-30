@@ -12,7 +12,9 @@ import { SAMPLE_PHOTOS } from './sample-photos';
 const photos = SAMPLE_PHOTOS;
 
 type SampleHabit = {
-  preset: PresetId;
+  /** 예시 반복이면 preset, 직접 쓴 이름이면 customTitle */
+  preset?: PresetId;
+  customTitle?: string;
   method: VerifyMethod;
   placeName?: string;
   photo?: ImageSourcePropType;
@@ -96,6 +98,28 @@ export const SAMPLE_PEOPLE: Person[] = [
     followerCount: 66, followingCount: 70,
     habits: [{ preset: 'study', method: 'location', placeName: '중앙도서관', streak: 200, hoursAgo: 5 }],
   },
+  // 직접 이름을 쓴 사람들: 이름은 달라도 분류(운동, 취미 …)로 둘러보기에서 같이 묶여요
+  {
+    id: 'u_theo', username: 'theo.runs', displayName: 'Theo',
+    isPrivate: false, checkInVisibility: 'public', milestoneVisibility: 'public',
+    followerCount: 188, followingCount: 140, bio: 'Running before the city wakes up.',
+    habits: [{ customTitle: 'Morning run', method: 'location', placeName: 'Hyde Park', streak: 64, hoursAgo: 3, note: 'Foggy one today.' }],
+  },
+  {
+    id: 'u_minho', username: 'minho.gym', displayName: '민호',
+    isPrivate: false, checkInVisibility: 'public', milestoneVisibility: 'public',
+    followerCount: 74, followingCount: 81,
+    habits: [{ customTitle: '헬스', method: 'photo', photo: photos.dumbbell, streak: 18, hoursAgo: 9 }],
+  },
+  {
+    id: 'u_jiwoo', username: 'jiwoo.yoga', displayName: '지우',
+    isPrivate: false, checkInVisibility: 'public', milestoneVisibility: 'public',
+    followerCount: 59, followingCount: 77,
+    habits: [
+      { customTitle: '아침 요가', method: 'location', placeName: '동네 요가원', streak: 12, hoursAgo: 26 },
+      { customTitle: '피아노 연습', method: 'photo', photo: photos.notebook, streak: 5, hoursAgo: 20 },
+    ],
+  },
 ];
 
 /** People who follow me / ask to, from the developer tool in Settings */
@@ -119,7 +143,7 @@ export function samplePosts(now = Date.now()): Post[] {
         const days = habit.streak - k;
         if (days < 1) break;
         const at = new Date(now - (habit.hoursAgo + 24 * k) * HOUR).toISOString();
-        const base = { author, habit: { preset: habit.preset }, days, at };
+        const base = { author, habit: { preset: habit.preset, customTitle: habit.customTitle }, days, at };
         posts.push({
           ...base,
           kind: 'checkIn',

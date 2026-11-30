@@ -66,14 +66,12 @@ function milestonesThrough(upTo: number, extra: number): number[] {
 }
 
 /**
- * Stops for the milestone line on a milestone post: one reached before, this one, and the next ones.
- * 7 → [7, 30, 50, 100], 30 → [7, 30, 50, 100], 100 → [50, 100, 200, 365]
+ * Stops for the milestone line on a milestone post: always the whole way from 7 to 365 days,
+ * so a longer streak fills more of the line (365 fills it all). Past 365 the streak itself is added at the end.
+ * 7 → [7, 30, 50, 100, 200, 365] (first dot), 100 → same (fourth dot), 500 → [7, …, 365, 500] (all)
  */
-export function milestoneStops(days: number, count = 4): number[] {
-  const list = milestonesThrough(days, count);
-  const index = Math.max(0, list.indexOf(days));
-  const start = Math.max(0, Math.min(index - 1, list.length - count));
-  return list.slice(start, start + count);
+export function milestoneStops(days: number): number[] {
+  return days > 365 ? [...FIRST_MILESTONES, days] : [...FIRST_MILESTONES];
 }
 
 /** The next milestone after `days` */

@@ -11,6 +11,7 @@ import { persist } from 'zustand/middleware';
 import { buildSampleData } from '@/data/sample-history';
 import { samplePhotoFor, samplePhotoUri } from '@/data/sample-photos';
 import type { AppLanguage, LanguageSetting } from '@/i18n';
+import type { CategoryId } from '@/lib/categories';
 import type { PresetId, VerifyMethod } from '@/lib/habits';
 import type { Visibility } from '@/lib/posts';
 import { addDays, summarizeStreak, toDateKey, type DateKey } from '@/lib/streak';
@@ -46,6 +47,8 @@ export type Habit = {
   method: VerifyMethod;
   place?: Place;
   questions?: Question[];
+  /** 분류 (없으면 예시나 이름으로 정해요: lib/categories.ts의 habitCategory) */
+  category?: CategoryId;
   createdAt: string;
 };
 
@@ -126,6 +129,7 @@ type AppState = {
   setCheckInNote: (checkInId: string, note: string) => void;
   /** 인증에 사진을 붙이거나 뗍니다 (위치 인증에도 사진을 남길 수 있어요) */
   setCheckInPhoto: (checkInId: string, photoUri: string | undefined) => void;
+  setHabitCategory: (habitId: string, category: CategoryId) => void;
   addQuestion: (habitId: string, question: Omit<Question, 'id'>) => void;
   removeQuestion: (habitId: string, questionId: string) => void;
   /** 답을 저장합니다. undefined면 지워요 */
@@ -230,6 +234,9 @@ export const useAppStore = create<AppState>()(
         set((s) => ({
           checkIns: s.checkIns.map((c) => (c.id === checkInId ? { ...c, photoUri } : c)),
         })),
+
+      setHabitCategory: (habitId, category) =>
+        set((s) => ({ habits: s.habits.map((h) => (h.id === habitId ? { ...h, category } : h)) })),
 
       addQuestion: (habitId, question) =>
         set((s) => ({
@@ -356,7 +363,13 @@ export const useAppStore = create<AppState>()(
         set({ checkIns: [...checkIns, ...added] });
       },
 
-      loadSampleData: (language) => set(buildSampleData(language)),
+      loadSampleData: (language) =>
+        set((s) => {
+          const { habits, checkIns, following } = buildSampleData(language);
+          // 팔로잉 피드가 비어 있으면 예시 사람 몇 명을 팔로우해서 같이 보여줘요
+          const social = s.social.following.length ? s.social : { ...s.social, following };
+          return { habits, checkIns, social };
+        }),
 
       resetAll: () =>
         set({
