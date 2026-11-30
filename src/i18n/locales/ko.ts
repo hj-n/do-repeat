@@ -132,8 +132,12 @@ const ko: Translation = {
   activity: {
     title: '알림',
     new: '새 알림',
-    liked: '님이 좋아요를 눌렀어요',
-    commented: '님이 댓글을 남겼어요',
+    andOthers_one: '{{names}} 외 {{count}}명',
+    andOthers_other: '{{names}} 외 {{count}}명',
+    likes_one: '좋아요 {{count}}',
+    likes_other: '좋아요 {{count}}',
+    comments_one: '댓글 {{count}}',
+    comments_other: '댓글 {{count}}',
     empty: '아직 없어요.',
   },
   share: {

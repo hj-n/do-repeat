@@ -133,8 +133,12 @@ const en = {
   activity: {
     title: 'Activity',
     new: 'new',
-    liked: ' liked your check-in',
-    commented: ' commented',
+    andOthers_one: '{{names}} and {{count}} other',
+    andOthers_other: '{{names}} and {{count}} others',
+    likes_one: '{{count}} like',
+    likes_other: '{{count}} likes',
+    comments_one: '{{count}} comment',
+    comments_other: '{{count}} comments',
     empty: 'Nothing yet.',
   },
   share: {
