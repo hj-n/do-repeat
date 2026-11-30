@@ -6,6 +6,8 @@ import { Image, Pressable, View } from 'react-native';
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
+import { findPerson } from '@/data/sample-people';
+import { FollowButton } from '@/features/social/follow-button';
 import { UserAvatar } from '@/features/social/user-avatar';
 import { useTheme } from '@/hooks/use-theme';
 import { timeAgo } from '@/lib/dates';
@@ -14,6 +16,7 @@ import { formatAnswer } from '@/lib/questions';
 import { Heart, Lock, MapPin, MessageCircle, Share } from '@/lib/icons';
 import type { CheckInPost, Post } from '@/lib/posts';
 import { cn } from '@/lib/utils';
+import { useFollowStatus } from '@/store/app-store';
 
 import { MilestoneTrack } from './milestone-track';
 import { useComments, useLike } from './use-reactions';
@@ -26,17 +29,21 @@ export function checkInCaption(post: CheckInPost, habit: string, t: TFunction): 
 }
 
 /** 피드 게시물 한 개 (상자 없이): 누가 · 무엇 · N일 연속 · 한마디 · 좋아요/댓글 */
-export function PostCard({ post, linkComments = true }: { post: Post; linkComments?: boolean }) {
+export function PostCard({ post, linkComments = true, showFollow = false }: { post: Post; linkComments?: boolean; showFollow?: boolean }) {
   const { t, i18n } = useTranslation();
   const habit = habitTitle(post.habit, t);
+  const status = useFollowStatus(post.author.id);
+  // 둘러보기: 아직 팔로우하지 않은 사람에게만 팔로우 버튼
+  const person = showFollow && !post.author.isMe && status !== 'following' ? findPerson(post.author.id) : undefined;
   const openAuthor = () =>
     post.author.isMe
       ? router.navigate('/profile')
       : router.push({ pathname: '/user/[id]', params: { id: post.author.id } });
 
   return (
-    <View className="gap-3 py-1">
-      <Pressable accessibilityRole="link" onPress={openAuthor} className="flex-row items-center gap-2">
+    <View className="gap-2.5 py-1">
+      <View className="flex-row items-center gap-2">
+      <Pressable accessibilityRole="link" onPress={openAuthor} className="flex-1 flex-row items-center gap-2">
         <UserAvatar name={post.author.displayName} uri={post.author.avatarUri} className="size-8" textClassName="text-xs" />
         <Text className="shrink text-sm font-semibold" numberOfLines={1}>
           {post.author.displayName}
@@ -48,18 +55,21 @@ export function PostCard({ post, linkComments = true }: { post: Post; linkCommen
           </View>
         ) : null}
       </Pressable>
+      {/* 둘러보기: 모르는 사람 게시물에서 바로 팔로우 */}
+      {person ? <FollowButton person={person} quiet /> : null}
+      </View>
 
       {post.kind === 'milestone' ? (
         // 달성: "운동 30일 연속" + 7 · 30 · 50 · 100일 선 위의 지금 위치 + 다음 목표
         <View className="gap-4">
-          <Text className="text-[17px] font-semibold">{t('feed.milestone', { habit, days: post.days })}</Text>
+          <Text className="text-[15px] font-semibold">{t('feed.milestone', { habit, days: post.days })}</Text>
           <MilestoneTrack days={post.days} />
         </View>
       ) : (
         <>
           {/* 순서: 운동 · N일 연속 (위치 인증) → 사진 → 한마디 → 내 답. 장소 이름은 나만 알아요 */}
           <View className="gap-1">
-            <Text className="text-[17px] font-semibold">{checkInCaption(post, habit, t)}</Text>
+            <Text className="text-[15px] font-semibold">{checkInCaption(post, habit, t)}</Text>
             {post.method === 'location' ? (
               <View className="flex-row items-center gap-1">
                 <Icon as={MapPin} className="text-muted-foreground size-3.5" />

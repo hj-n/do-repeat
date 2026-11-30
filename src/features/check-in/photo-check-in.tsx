@@ -3,8 +3,10 @@ import { useTranslation } from 'react-i18next';
 import { Image, Linking, View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
+import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
 import { habitTitle } from '@/lib/habits';
+import { Camera } from '@/lib/icons';
 import { takeCheckInPhoto, usesFilePicker } from '@/lib/photo';
 import { summarizeStreak } from '@/lib/streak';
 import { NOTE_MAX, useAppStore, useStreak, type Habit } from '@/store/app-store';
@@ -69,7 +71,11 @@ export function PhotoCheckIn({ habit, insteadOfLocation = false }: { habit: Habi
       {photo ? (
         <Image source={{ uri: photo }} className="aspect-[3/4] w-full rounded-xl" accessibilityIgnoresInvertColors />
       ) : (
-        <Text className="text-muted-foreground py-8 text-center">{t('checkIn.photoHint')}</Text>
+        // 사진 찍기 전: 카메라 그림과 한 줄 안내를 가운데에
+        <View className="items-center gap-3 py-16">
+          <Icon as={Camera} className="text-muted-foreground size-9" strokeWidth={1.5} />
+          <Text className="text-muted-foreground text-center">{t('checkIn.photoHint')}</Text>
+        </View>
       )}
 
       {problem === 'denied' ? (

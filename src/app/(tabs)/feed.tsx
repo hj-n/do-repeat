@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useState, type ReactElement } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
 
@@ -10,32 +10,29 @@ import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
 import { Toggle } from '@/components/ui/toggle';
-import { ExploreRow } from '@/features/feed/explore-row';
+import { FollowingRow } from '@/features/feed/following-row';
 import { PostCard } from '@/features/feed/post-card';
-import { TodayLine } from '@/features/feed/today-line';
-import { useFollowingFeed } from '@/features/feed/use-feed';
 import { useHasNewActivity } from '@/features/feed/use-activity';
-import { useExplore } from '@/features/feed/use-people';
-import type { CategoryId } from '@/lib/categories';
+import { useFollowingList, usePopularFeed, type PopularFilter } from '@/features/feed/use-people';
 import { Heart, Search } from '@/lib/icons';
 import { cn } from '@/lib/utils';
+import { useAppStore } from '@/store/app-store';
 
-type FeedTab = 'following' | 'explore';
+type FeedTab = 'explore' | 'following';
 
 /**
- * 피드
- * - 팔로잉: 아는 사람들이 오늘 했나 (맨 위 "오늘 한 줄" + 나와 팔로우한 사람의 게시물)
- * - 둘러보기: 같은 분류를 반복하는 새 사람 찾기 (분류 칩 + 사람 목록)
+ * 피드 (반쯤 SNS)
+ * - 둘러보기 (먼저): 최근 반응이 많은 게시물, 분류로 거르기, 모르는 사람은 바로 팔로우
+ * - 팔로잉: 나와 팔로우한 사람, 사람마다 한 줄 (오늘 한 사람이 위)
  */
 export default function FeedScreen() {
   const { t } = useTranslation();
-  const [tab, setTab] = useState<FeedTab>('following');
-  const following = useFollowingFeed();
+  const [tab, setTab] = useState<FeedTab>('explore');
+  const [filter, setFilter] = useState<PopularFilter>('all');
+  const popular = usePopularFeed();
+  const followingList = useFollowingList();
+  const followsAnyone = useAppStore((s) => s.social.following.length > 0);
   const hasNewActivity = useHasNewActivity();
-  const explore = useExplore();
-  const [picked, setPicked] = useState<CategoryId | null>(null);
-  const category = picked ?? explore.categories[0]?.id;
-  const count = explore.categories.find((c) => c.id === category)?.count ?? 0;
 
   const top = (
     <>
@@ -58,79 +55,84 @@ export default function FeedScreen() {
         value={tab}
         onValueChange={setTab}
         options={[
-          { value: 'following', label: t('feed.following') },
           { value: 'explore', label: t('feed.explore') },
+          { value: 'following', label: t('feed.following') },
         ]}
       />
     </>
   );
 
-  if (tab === 'explore') {
-    const header: ReactElement = (
-      <>
-        {top}
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} className="-mx-6" contentContainerClassName="gap-2 px-6">
-          {explore.categories.map(({ id }) => {
-            const selected = id === category;
-            return (
-              <Toggle
-                key={id}
-                pressed={selected}
-                onPressedChange={() => setPicked(id)}
-                aria-label={t(`categories.${id}`)}
-                className={cn(
-                  'rounded-full px-4',
-                  selected
-                    ? 'bg-primary hover:bg-primary/90 active:bg-primary/90'
-                    : 'bg-secondary hover:bg-secondary/80 active:bg-secondary/80'
-                )}>
-                <Text
-                  className={cn(
-                    'bg-transparent px-0 font-semibold',
-                    selected ? 'text-primary-foreground' : 'text-secondary-foreground'
-                  )}>
-                  {t(`categories.${id}`)}
-                </Text>
-              </Toggle>
-            );
-          })}
-        </ScrollView>
-        {count > 0 ? <Text className="text-muted-foreground text-sm font-medium">{t('explore.count', { count })}</Text> : <></>}
-      </>
-    );
+  if (tab === 'following') {
     return (
       <ListScreen
         edges={['top', 'left', 'right']}
         divided="tight"
-        data={category ? (explore.rows.get(category) ?? []) : []}
-        keyExtractor={(row) => row.person.id}
-        renderItem={(row) => <ExploreRow row={row} />}
-        header={header}
-        empty={<EmptyState body={t('feed.emptyExplore')} />}
+        data={followingList}
+        keyExtractor={(row) => row.id}
+        renderItem={(row) => <FollowingRow row={row} />}
+        header={
+          <>
+            {top}
+            {!followsAnyone ? (
+              <View className="flex-row flex-wrap items-center gap-x-2">
+                <Text variant="muted" className="text-sm">
+                  {t('feed.followingHint')}
+                </Text>
+                <Button variant="link" className="h-auto px-0" onPress={() => router.push('/discover')}>
+                  <Text className="text-sm">{t('feed.findPeople')}</Text>
+                </Button>
+              </View>
+            ) : (
+              <></>
+            )}
+          </>
+        }
+        empty={<EmptyState title={t('feed.emptyFollowingTitle')} body={t('feed.emptyFollowing')} />}
       />
     );
   }
 
+  const active = popular.filters.includes(filter) ? filter : 'all';
   return (
     <ListScreen
       edges={['top', 'left', 'right']}
       divided
-      data={following}
+      data={popular.posts.get(active) ?? []}
       keyExtractor={(p) => p.id}
-      renderItem={(post) => <PostCard post={post} />}
+      renderItem={(post) => <PostCard post={post} showFollow />}
       header={
         <>
           {top}
-          <TodayLine />
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} className="-mx-6" contentContainerClassName="gap-2 px-6">
+            {popular.filters.map((id) => {
+              const selected = id === active;
+              const label = id === 'all' ? t('feed.popularAll') : t(`categories.${id}`);
+              return (
+                <Toggle
+                  key={id}
+                  pressed={selected}
+                  onPressedChange={() => setFilter(id)}
+                  aria-label={label}
+                  className={cn(
+                    'rounded-full px-4',
+                    selected
+                      ? 'bg-foreground hover:bg-foreground/90 active:bg-foreground/90'
+                      : 'bg-secondary hover:bg-secondary/80 active:bg-secondary/80'
+                  )}>
+                  <Text
+                    className={cn(
+                      'bg-transparent px-0 text-sm font-semibold',
+                      selected ? 'text-background' : 'text-secondary-foreground'
+                    )}>
+                    {label}
+                  </Text>
+                </Toggle>
+              );
+            })}
+          </ScrollView>
         </>
       }
-      empty={
-        <EmptyState title={t('feed.emptyFollowingTitle')} body={t('feed.emptyFollowing')}>
-          <Button variant="link" onPress={() => router.push('/discover')}>
-            <Text>{t('feed.findPeople')}</Text>
-          </Button>
-        </EmptyState>
-      }
+      empty={<EmptyState body={t('feed.emptyExplore')} />}
     />
   );
 }

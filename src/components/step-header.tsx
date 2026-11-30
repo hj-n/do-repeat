@@ -15,7 +15,8 @@ type StepHeaderProps = {
 export function StepHeader({ step, total, canGoBack = false }: StepHeaderProps) {
   return (
     <View className="min-h-10 flex-row items-center gap-3">
-      {step > 1 || canGoBack ? <BackButton /> : <View className="w-8" />}
+      {/* 뒤로 갈 곳이 없으면 자리도 비우지 않아요 (막대가 글과 같은 줄에서 시작) */}
+      {step > 1 || canGoBack ? <BackButton /> : null}
       <Progress value={(step / total) * 100} className="h-1 flex-1" indicatorClassName="bg-primary" />
     </View>
   );

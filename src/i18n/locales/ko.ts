@@ -32,8 +32,8 @@ const ko: Translation = {
     },
     method: {
       title: '어떻게 인증할까요?',
-      locationDescription: '정한 장소에서 인증',
-      photoDescription: '사진으로 인증',
+      locationDescription: '매번 같은 곳에서 (헬스장, 도서관)',
+      photoDescription: '장소가 매번 다를 때 (러닝, 산책)',
     },
     place: {
       title: '어디서 하나요?',
@@ -185,6 +185,11 @@ const ko: Translation = {
     firstCaption: '{{habit}} · 첫 인증',
     /** 위치로 인증한 게시물 표시 (장소 이름은 보여주지 않아요) */
     verifiedByLocation: '위치 인증',
+    /** 팔로잉 한 줄: 다른 반복 */
+    otherHabit: '{{habit}} {{days}}일',
+    me: '나',
+    popularAll: '전체',
+    followingHint: '팔로우하면 여기에 함께 보여요.',
     milestone: '{{habit}} {{days}}일 연속',
     nextMilestone: '다음은 {{days}}일',
     /** 달성 선 위 점 이름표 */

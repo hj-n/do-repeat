@@ -33,8 +33,8 @@ const en = {
     },
     method: {
       title: 'How will you check in?',
-      locationDescription: 'Check in at your spot',
-      photoDescription: 'Check in with a photo',
+      locationDescription: 'Same place each time (gym, library)',
+      photoDescription: 'Different places (runs, walks)',
     },
     place: {
       title: 'Where?',
@@ -186,6 +186,11 @@ const en = {
     firstCaption: '{{habit}} · first check-in',
     /** Shown on location check-ins (the place name stays private) */
     verifiedByLocation: 'Location verified',
+    /** Following row: the person's other habits */
+    otherHabit: '{{habit}} {{days}}d',
+    me: 'You',
+    popularAll: 'All',
+    followingHint: 'People you follow show up here.',
     milestone: '{{days}} days of {{habit}}',
     nextMilestone: 'Next: {{days}} days',
     /** Label under each dot on the milestone line (the caption already says "days") */
