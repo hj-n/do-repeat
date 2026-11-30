@@ -13,8 +13,11 @@ import { NoteInput } from './note-input';
 import { Notice } from './notice';
 import { SuccessView } from './success-view';
 
-/** 사진 인증: 그 자리에서 찍고 → 확인하고 → 인증 */
-export function PhotoCheckIn({ habit }: { habit: Habit }) {
+/**
+ * 사진 인증: 그 자리에서 찍고 → 확인하고 → 인증.
+ * insteadOfLocation: 위치 반복인데 장소에 못 간 날 (그날 기록은 사진 인증으로 남아요)
+ */
+export function PhotoCheckIn({ habit, insteadOfLocation = false }: { habit: Habit; insteadOfLocation?: boolean }) {
   const { t } = useTranslation();
   const checkIn = useAppStore((s) => s.checkIn);
   const streak = useStreak(habit.id);
@@ -23,7 +26,7 @@ export function PhotoCheckIn({ habit }: { habit: Habit }) {
   const [photo, setPhoto] = useState<string | null>(null);
   const [problem, setProblem] = useState<'denied' | 'error' | null>(null);
   const [note, setNote] = useState('');
-  const [done, setDone] = useState<{ streak: number; checkInId?: string } | null>(null);
+  const [done, setDone] = useState<{ streak: number; total: number; checkInId?: string } | null>(null);
 
   const shoot = async () => {
     const result = await takeCheckInPhoto();
@@ -37,16 +40,17 @@ export function PhotoCheckIn({ habit }: { habit: Habit }) {
 
   const submit = () => {
     if (!photo) return;
-    const entry = checkIn(habit.id, { photoUri: photo, note });
+    const entry = checkIn(habit.id, { photoUri: photo, note, method: insteadOfLocation ? 'photo' : undefined });
     const days = useAppStore
       .getState()
       .checkIns.filter((c) => c.habitId === habit.id)
       .map((c) => c.day);
-    setDone({ streak: summarizeStreak(days).current, checkInId: entry?.id });
+    const summary = summarizeStreak(days);
+    setDone({ streak: summary.current, total: summary.total, checkInId: entry?.id });
   };
 
   if (alreadyDone) {
-    return <SuccessView habitId={habit.id} habitName={habitTitle(habit, t)} streak={streak.current} already />;
+    return <SuccessView habitId={habit.id} habitName={habitTitle(habit, t)} streak={streak.current} total={streak.total} already />;
   }
   if (done !== null) {
     return (
@@ -54,6 +58,7 @@ export function PhotoCheckIn({ habit }: { habit: Habit }) {
         habitId={habit.id}
         habitName={habitTitle(habit, t)}
         streak={done.streak}
+        total={done.total}
         checkInId={done.checkInId}
       />
     );

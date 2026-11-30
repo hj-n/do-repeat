@@ -150,6 +150,8 @@ export function samplePosts(now = Date.now()): Post[] {
           id: `${person.id}-${h}-${k}`,
           visibility: person.checkInVisibility,
           method: habit.method,
+          // 예시 사용자는 연속만 알아서, 총 횟수는 연속과 같다고 봐요
+          total: days,
           placeName: habit.placeName,
           photo: habit.photo,
           note: k === 0 ? habit.note : undefined,

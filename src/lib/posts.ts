@@ -35,7 +35,10 @@ type PostBase = {
 
 export type CheckInPost = PostBase & {
   kind: 'checkIn';
+  /** 그날 어떻게 인증했나 (위치 반복도 장소에 못 간 날은 사진) */
   method: VerifyMethod;
+  /** 이 반복을 지금까지 인증한 횟수 (이 인증 포함). 연속이 끊긴 날은 이 숫자를 보여줘요 */
+  total: number;
   placeName?: string;
   photo?: ImageSourcePropType;
   /** 인증과 함께 남긴 한마디 */
@@ -88,6 +91,7 @@ type MyCheckIn = {
   photoUri?: string;
   note?: string;
   answers?: Record<string, AnswerValue>;
+  method?: VerifyMethod;
 };
 
 /** Builds my posts from my check-ins: one per check-in, plus milestones. */
@@ -101,9 +105,11 @@ export function myPosts(
   for (const habit of habits) {
     const mine = checkIns.filter((c) => c.habitId === habit.id).sort((a, b) => a.day.localeCompare(b.day));
     let run = 0;
+    let total = 0;
     let previous: DateKey | null = null;
     for (const c of mine) {
       run = previous !== null && addDays(previous, 1) === c.day ? run + 1 : 1;
+      total += 1;
       previous = c.day;
       const ref = { preset: habit.preset, customTitle: habit.customTitle };
       posts.push({
@@ -114,7 +120,8 @@ export function myPosts(
         days: run,
         at: c.at,
         visibility: visibility.checkIn,
-        method: habit.method,
+        method: c.method ?? habit.method,
+        total,
         placeName: habit.place?.name,
         photo: c.photoUri ? photoSource(c.photoUri) : undefined,
         note: c.note,

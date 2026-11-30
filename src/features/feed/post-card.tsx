@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { Image, Pressable, View } from 'react-native';
 
@@ -10,12 +11,19 @@ import { useTheme } from '@/hooks/use-theme';
 import { timeAgo } from '@/lib/dates';
 import { habitTitle } from '@/lib/habits';
 import { formatAnswer } from '@/lib/questions';
-import { Heart, Lock, MapPin, MessageCircle } from '@/lib/icons';
-import type { Post } from '@/lib/posts';
+import { Heart, Lock, MapPin, MessageCircle, Share } from '@/lib/icons';
+import type { CheckInPost, Post } from '@/lib/posts';
 import { cn } from '@/lib/utils';
 
 import { MilestoneTrack } from './milestone-track';
 import { useComments, useLike } from './use-reactions';
+
+/** "운동 · 22일 연속". 끊겼다 다시 시작한 날은 1 대신 쌓인 횟수 "운동 · 48번째", 처음이면 "첫 인증" */
+export function checkInCaption(post: CheckInPost, habit: string, t: TFunction): string {
+  if (post.total <= 1) return t('feed.firstCaption', { habit });
+  if (post.days >= 2) return t('feed.streakCaption', { habit, days: post.days });
+  return t('feed.restartCaption', { habit, count: post.total });
+}
 
 /** 피드 게시물 한 개 (상자 없이): 누가 · 무엇 · N일 연속 · 한마디 · 좋아요/댓글 */
 export function PostCard({ post, linkComments = true }: { post: Post; linkComments?: boolean }) {
@@ -49,13 +57,13 @@ export function PostCard({ post, linkComments = true }: { post: Post; linkCommen
         </View>
       ) : (
         <>
-          {/* 순서: 운동 · N일 연속 (장소) → 사진 → 한마디 → 내 답 */}
+          {/* 순서: 운동 · N일 연속 (위치 인증) → 사진 → 한마디 → 내 답. 장소 이름은 나만 알아요 */}
           <View className="gap-1">
-            <Text className="text-[17px] font-semibold">{t('feed.streakCaption', { habit, days: post.days })}</Text>
-            {post.method === 'location' && post.placeName ? (
+            <Text className="text-[17px] font-semibold">{checkInCaption(post, habit, t)}</Text>
+            {post.method === 'location' ? (
               <View className="flex-row items-center gap-1">
                 <Icon as={MapPin} className="text-muted-foreground size-3.5" />
-                <Text className="text-muted-foreground text-sm">{post.placeName}</Text>
+                <Text className="text-muted-foreground text-sm">{t('feed.verifiedByLocation')}</Text>
               </View>
             ) : null}
           </View>
@@ -84,13 +92,13 @@ export function PostCard({ post, linkComments = true }: { post: Post; linkCommen
         </>
       )}
 
-      <Reactions postId={post.id} linkComments={linkComments} />
+      <Reactions postId={post.id} linkComments={linkComments} canShare={post.author.isMe} />
     </View>
   );
 }
 
-/** 좋아요 / 댓글 */
-function Reactions({ postId, linkComments }: { postId: string; linkComments: boolean }) {
+/** 좋아요 / 댓글 / (내 게시물이면) 공유 */
+function Reactions({ postId, linkComments, canShare }: { postId: string; linkComments: boolean; canShare: boolean }) {
   const { t } = useTranslation();
   const theme = useTheme();
   const like = useLike(postId);
@@ -124,6 +132,15 @@ function Reactions({ postId, linkComments }: { postId: string; linkComments: boo
         <Icon as={MessageCircle} className="text-muted-foreground size-5" />
         {commentCount > 0 ? <Text className="text-muted-foreground tabular-nums">{commentCount}</Text> : null}
       </Button>
+      {canShare ? (
+        <Button
+          variant="ghost"
+          size="sm"
+          accessibilityLabel={t('post.share')}
+          onPress={() => router.push({ pathname: '/share/[id]', params: { id: postId } })}>
+          <Icon as={Share} className="text-muted-foreground size-5" />
+        </Button>
+      ) : null}
     </View>
   );
 }

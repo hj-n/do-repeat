@@ -83,6 +83,9 @@ const en = {
     cameraDeniedTitle: 'Camera is off',
     cameraDenied: 'Allow it in Settings.',
     photoError: 'Couldn’t open the camera.',
+    /** A location habit on a day you can't get to the place */
+    photoInstead: 'Check in with a photo',
+    photoInsteadHint: "Can't get there today? A photo works too.",
   },
   success: {
     alreadyTitle: 'Already done today',
@@ -91,6 +94,12 @@ const en = {
     day: '{{count}}-day streak',
     /** Home: small text under the big number */
     unit: 'day streak',
+    /** Home: small line under the streak */
+    total: '{{count}} total',
+    times_one: '{{count}} time',
+    times_other: '{{count}} times',
+    /** Stamp on the day a streak restarts: the total instead ("48 check-ins") */
+    nth: 'check-ins',
     start: 'Start today',
   },
   note: {
@@ -109,6 +118,30 @@ const en = {
     minutes: '{{n}}m',
     hours: '{{n}}h',
     days: '{{n}}d',
+  },
+  reminders: {
+    morningTitle: 'Today',
+    eveningOne: '{{habit}} is not done yet',
+    eveningMany_one: '{{count}} left today',
+    eveningMany_other: '{{count}} left today',
+    eveningBody: 'Still time today.',
+    keepStreak: 'Do it today for a {{count}}-day streak',
+    lateTitle: 'You can still check in before midnight',
+    arrivalTitle: 'Check in {{habit}}?',
+    arrivalBody: "You're at your place.",
+  },
+  activity: {
+    title: 'Activity',
+    new: 'new',
+    liked: ' liked your check-in',
+    commented: ' commented',
+    empty: 'Nothing yet.',
+  },
+  share: {
+    title: 'Share',
+    button: 'Share',
+    phoneOnly: 'Sharing as an image works in the phone app.',
+    error: "Couldn't share. Please try again.",
   },
   categories: {
     exercise: 'Exercise',
@@ -144,6 +177,11 @@ const en = {
     emptyFollowing: 'Follow people to see their check-ins.',
     emptyExplore: 'Nothing yet.',
     streakCaption: '{{habit}} · {{days}}-day streak',
+    /** The day a streak restarts: show the running total, not a 1 */
+    restartCaption: '{{habit}} · check-in #{{count}}',
+    firstCaption: '{{habit}} · first check-in',
+    /** Shown on location check-ins (the place name stays private) */
+    verifiedByLocation: 'Location verified',
     milestone: '{{days}} days of {{habit}}',
     nextMilestone: 'Next: {{days}} days',
     /** Label under each dot on the milestone line (the caption already says "days") */
@@ -154,6 +192,9 @@ const en = {
   profile: {
     edit: 'Edit',
     repeats: 'Repeats',
+    checkIns: 'Check-ins',
+    grid: 'Grid',
+    posts: 'Posts',
     followers: 'Followers',
     following: 'Following',
     requests: 'Requests {{count}}',
@@ -202,6 +243,7 @@ const en = {
   post: {
     title: 'Post',
     like: 'Like',
+    share: 'Share',
     likes_one: '{{count}} like',
     likes_other: '{{count}} likes',
     comments_one: '{{count}} comment',
@@ -224,6 +266,16 @@ const en = {
     milestonePosts: 'Milestones',
     language: 'Language',
     languageSystemCurrent: 'Device ({{language}})',
+    notifications: 'Notifications',
+    dailyReminders: 'Morning and evening',
+    dailyRemindersNote: "Once before 10am and twice after 7pm. Not when you're done.",
+    arrivalReminders: 'Ask when I arrive',
+    arrivalRemindersNote: 'Once after 20 minutes at your place. Needs location set to Always.',
+    todayPlan: 'Today {{times}}',
+    todayAllDone: 'All done today',
+    previewNoNotify: "The preview can't send notifications.",
+    arrivalDenied: 'Set location access to "Always" to use this.',
+    arrivalUnsupported: 'Not available on this device.',
     devTools: 'Developer',
     previewLocation: 'Preview location',
     previewInside: 'At spot',
@@ -241,6 +293,12 @@ const en = {
     version: 'Do Repeat {{version}}',
   },
   habit: {
+    placePrivate: 'Only you see this. Posts just say "Location verified".',
+    changePlace: 'Use current location',
+    switchTo: 'Switch to this place?',
+    switch: 'Switch',
+    cancel: 'Cancel',
+    placeChanged: 'Switched. Check in here from now on.',
     current: 'Streak',
     best: 'Best',
     total: 'Total',

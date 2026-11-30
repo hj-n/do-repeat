@@ -65,6 +65,8 @@ export type CheckIn = {
   note?: string;
   /** 매일 질문의 답 (질문 id → 답) */
   answers?: Record<string, AnswerValue>;
+  /** 반복의 인증 방법과 다르게 인증한 날 (위치 반복인데 장소에 못 가서 사진으로) */
+  method?: VerifyMethod;
 };
 
 /** 한마디 최대 글자 수 */
@@ -109,6 +111,9 @@ export type Social = {
 
 export type FollowStatus = 'following' | 'requested' | 'none';
 
+/** 알림: 아침·저녁(daily), 장소에 도착하면(arrival) */
+export type ReminderSettings = { daily: boolean; arrival: boolean };
+
 type AppState = {
   habits: Habit[];
   checkIns: CheckIn[];
@@ -119,17 +124,24 @@ type AppState = {
   comments: Comment[];
   /** 내가 좋아요한 게시물 id */
   likes: string[];
+  reminders: ReminderSettings;
+  /** 알림 화면을 마지막으로 본 때 (새 알림 점) */
+  activitySeenAt?: string;
+  markActivitySeen: () => void;
   addHabit: (input: Omit<Habit, 'id' | 'createdAt'>) => Habit;
   /** Records today's check-in. Returns null if today was already done. */
   checkIn: (
     habitId: string,
-    details?: { photoUri?: string; distance?: number; note?: string },
+    details?: { photoUri?: string; distance?: number; note?: string; method?: VerifyMethod },
   ) => CheckIn | null;
   /** 인증에 한마디를 붙이거나 고칩니다 (빈 글이면 지움) */
   setCheckInNote: (checkInId: string, note: string) => void;
   /** 인증에 사진을 붙이거나 뗍니다 (위치 인증에도 사진을 남길 수 있어요) */
   setCheckInPhoto: (checkInId: string, photoUri: string | undefined) => void;
   setHabitCategory: (habitId: string, category: CategoryId) => void;
+  /** 위치 반복의 장소를 바꿔요. 바로 적용되고, 연속과 총 횟수는 그대로예요 */
+  setHabitPlace: (habitId: string, place: Place) => void;
+  setReminders: (patch: Partial<ReminderSettings>) => void;
   addQuestion: (habitId: string, question: Omit<Question, 'id'>) => void;
   removeQuestion: (habitId: string, questionId: string) => void;
   /** 답을 저장합니다. undefined면 지워요 */
@@ -200,6 +212,7 @@ export const useAppStore = create<AppState>()(
       social: { following: [], outgoing: [], followers: [], incoming: [] },
       comments: [],
       likes: [],
+      reminders: { daily: true, arrival: false },
 
       addHabit: (input) => {
         const habit: Habit = { ...input, id: newId(), createdAt: new Date().toISOString() };
@@ -237,6 +250,13 @@ export const useAppStore = create<AppState>()(
 
       setHabitCategory: (habitId, category) =>
         set((s) => ({ habits: s.habits.map((h) => (h.id === habitId ? { ...h, category } : h)) })),
+
+      setHabitPlace: (habitId, place) =>
+        set((s) => ({ habits: s.habits.map((h) => (h.id === habitId ? { ...h, place } : h)) })),
+
+      setReminders: (patch) => set((s) => ({ reminders: { ...s.reminders, ...patch } })),
+
+      markActivitySeen: () => set({ activitySeenAt: new Date().toISOString() }),
 
       addQuestion: (habitId, question) =>
         set((s) => ({
@@ -416,6 +436,8 @@ export const useAppStore = create<AppState>()(
         social: s.social,
         comments: s.comments,
         likes: s.likes,
+        reminders: s.reminders,
+        activitySeenAt: s.activitySeenAt,
         checkIns: keepablePhotos(s.checkIns),
       }),
     },

@@ -14,8 +14,8 @@ type ListScreenProps<T> = {
   /** 목록이 비었을 때 */
   empty?: ReactElement;
   edges?: Edge[];
-  /** 항목 사이에 구분선을 그을지 ('tight': 위아래 여백 없이 선만, 항목이 자기 여백을 가질 때) */
-  divided?: boolean | 'tight';
+  /** 항목 사이에 구분선을 그을지 ('tight': 위아래 여백 없이 선만, 항목이 자기 여백을 가질 때 / 'grid': 사진 격자처럼 2px 틈만) */
+  divided?: boolean | 'tight' | 'grid';
 };
 
 /** 긴 목록 화면 (피드, 프로필). 보이는 부분만 그려서 항목이 많아도 가볍습니다. */
@@ -31,7 +31,9 @@ export function ListScreen<T>({ data, renderItem, keyExtractor, header, empty, e
         ListHeaderComponent={header ? <Column className="mb-6 gap-4">{header}</Column> : undefined}
         ListEmptyComponent={empty ? <Column>{empty}</Column> : undefined}
         ItemSeparatorComponent={() =>
-          divided ? (
+          divided === 'grid' ? (
+            <View className="h-0.5" />
+          ) : divided ? (
             <Column className={divided === 'tight' ? undefined : 'py-5'}>
               <Separator />
             </Column>

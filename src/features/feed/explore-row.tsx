@@ -11,7 +11,7 @@ import { MapPin } from '@/lib/icons';
 
 import type { ExploreRow as Row } from './use-people';
 
-/** 둘러보기 한 사람: 이름, "아침 러닝 · 30일 연속", 최근 사진(없으면 장소), 팔로우 */
+/** 둘러보기 한 사람: 이름, "아침 러닝 · 30일 연속", 최근 사진(없으면 위치 인증 표시), 팔로우 */
 export function ExploreRow({ row }: { row: Row }) {
   const { t } = useTranslation();
   const { person, habit, photos } = row;
@@ -38,10 +38,11 @@ export function ExploreRow({ row }: { row: Row }) {
                 <Image key={i} source={photo} className="size-14 rounded-md" resizeMode="cover" accessibilityLabel={t('method.photo')} />
               ))}
             </View>
-          ) : habit.placeName ? (
+          ) : habit.method === 'location' ? (
+            // 장소 이름은 그 사람만 알아요
             <View className="flex-row items-center gap-1">
               <Icon as={MapPin} className="text-muted-foreground size-3.5" />
-              <Text className="text-muted-foreground text-sm">{habit.placeName}</Text>
+              <Text className="text-muted-foreground text-sm">{t('feed.verifiedByLocation')}</Text>
             </View>
           ) : null}
         </View>

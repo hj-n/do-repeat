@@ -38,15 +38,28 @@ export function HabitRow({ habit }: { habit: Habit }) {
         <WeekLetters days={days} />
       </Pressable>
 
-      {streak.current > 0 ? (
-        // 큰 숫자 + 작은 "일 연속": "N일째"는 오늘 아직 안 했을 때 헷갈려서 연속 일수로 보여줘요
-        <View accessible accessibilityLabel={t('streak.day', { count: streak.current })} className="items-center">
-          <Text className="text-primary text-2xl leading-7 font-bold tabular-nums">{streak.current}</Text>
-          <Text className="text-muted-foreground text-xs font-medium">{t('streak.unit')}</Text>
-        </View>
-      ) : (
-        <Text className="text-muted-foreground text-sm font-semibold">{t('streak.start')}</Text>
-      )}
+      {/* 큰 숫자는 연속, 그 아래 총 횟수. 끊겨도 0 대신 "오늘부터"와 쌓인 횟수가 보여요 */}
+      <View
+        accessible
+        accessibilityLabel={[
+          streak.current > 0 ? t('streak.day', { count: streak.current }) : t('streak.start'),
+          streak.total > 0 ? t('streak.total', { count: streak.total }) : null,
+        ]
+          .filter(Boolean)
+          .join(', ')}
+        className="min-w-16 items-center">
+        {streak.current > 0 ? (
+          <>
+            <Text className="text-primary text-2xl leading-7 font-bold tabular-nums">{streak.current}</Text>
+            <Text className="text-muted-foreground text-xs font-medium">{t('streak.unit')}</Text>
+          </>
+        ) : (
+          <Text className="text-muted-foreground text-sm font-semibold">{t('streak.start')}</Text>
+        )}
+        {streak.total > 0 ? (
+          <Text className="text-muted-foreground/80 text-xs tabular-nums">{t('streak.total', { count: streak.total })}</Text>
+        ) : null}
+      </View>
 
       <Button
         size="icon"

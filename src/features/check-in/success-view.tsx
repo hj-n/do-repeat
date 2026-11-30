@@ -21,6 +21,8 @@ type SuccessViewProps = {
   habitId: string;
   habitName: string;
   streak: number;
+  /** 지금까지 인증한 횟수. 연속이 끊겼다 다시 시작한 날은 도장에 이 숫자를 찍어요 */
+  total: number;
   /** true면 "오늘은 이미 했어요" */
   already?: boolean;
   /** 방금 만든 인증 id. 있으면 한마디(와 사진)를 남기거나 고칠 수 있어요 */
@@ -30,10 +32,14 @@ type SuccessViewProps = {
 };
 
 /** 인증 성공: N일 연속 도장이 찍히는 화면 */
-export function SuccessView({ habitId, habitName, streak, already, checkInId, photoOptional }: SuccessViewProps) {
+export function SuccessView({ habitId, habitName, streak, total, already, checkInId, photoOptional }: SuccessViewProps) {
   const theme = useTheme();
   const { t } = useTranslation();
   const questions = useHabit(habitId)?.questions ?? [];
+  // 다시 시작한 날은 "1 일 연속" 대신 "48 번째"
+  const restart = streak <= 1 && total > 1;
+  const stampNumber = restart ? total : streak;
+  const stampUnit = restart ? t('streak.nth') : t('streak.unit');
   const [scale] = useState(() => new Animated.Value(already ? 1 : 1.5));
   const [opacity] = useState(() => new Animated.Value(already ? 0.94 : 0));
 
@@ -65,7 +71,7 @@ export function SuccessView({ habitId, habitName, streak, already, checkInId, ph
         {/* 도장: 바탕은 비우고 테두리와 글자만 대표 색 (찍힌 잉크처럼). 움직임이 있어 색은 style로 줍니다 */}
         <Animated.View
           accessible
-          accessibilityLabel={`${habitName} ${t('streak.day', { count: streak })}`}
+          accessibilityLabel={`${habitName} ${restart ? `${total} ${stampUnit}` : t('streak.day', { count: streak })}`}
           style={[styles.stamp, { borderColor: theme.accent, opacity, transform: [{ scale }, { rotate: '-10deg' }] }]}>
           <View style={[styles.stampInner, { borderColor: theme.accent }]}>
             <Text style={[styles.stampLabel, { color: theme.accent }]} numberOfLines={1}>
@@ -73,10 +79,10 @@ export function SuccessView({ habitId, habitName, streak, already, checkInId, ph
             </Text>
             {/* 큰 숫자 + 작은 "일 연속" (홈과 같은 모양, 영어 "day streak"도 잘리지 않게) */}
             <Text style={[styles.stampCount, { color: theme.accent }]} numberOfLines={1} adjustsFontSizeToFit>
-              {streak}
+              {stampNumber}
             </Text>
             <Text style={[styles.stampUnit, { color: theme.accent }]} numberOfLines={1}>
-              {t('streak.unit')}
+              {stampUnit}
             </Text>
             <View style={[styles.stampRule, { backgroundColor: theme.accent }]} />
             <Text style={[styles.stampDate, { color: theme.accent }]}>{toDateKey().replaceAll('-', '.')}</Text>

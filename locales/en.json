@@ -2,7 +2,8 @@
   "ios": {
     "CFBundleDisplayName": "Do Repeat",
     "NSLocationWhenInUseUsageDescription": "Do Repeat checks that you're at your saved spot when you check in.",
-    "NSCameraUsageDescription": "Do Repeat uses the camera to take your check-in photo."
+    "NSCameraUsageDescription": "Do Repeat uses the camera to take your check-in photo.",
+    "NSLocationAlwaysAndWhenInUseUsageDescription": "Do Repeat asks once when you arrive at your saved spot, if you turned that on."
   },
   "android": {
     "app_name": "Do Repeat"

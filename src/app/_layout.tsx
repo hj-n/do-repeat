@@ -1,4 +1,6 @@
 import '@/global.css';
+// 장소 도착 알림의 백그라운드 작업은 앱이 시작될 때 맨 먼저 정의해야 해요
+import '@/lib/arrival';
 
 import { PortalHost } from '@rn-primitives/portal';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
@@ -9,6 +11,7 @@ import { View } from 'react-native';
 import { Uniwind } from 'uniwind';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { ReminderSync } from '@/features/reminders/reminder-sync';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useTheme } from '@/hooks/use-theme';
 import { resolveLanguage } from '@/i18n'; // also sets up translations
@@ -41,6 +44,7 @@ export default function RootLayout() {
           colors: { ...base.colors, background: theme.background, primary: theme.accent },
         }}>
         <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
+        {hydrated ? <ReminderSync /> : null}
         {hydrated ? (
           <Stack
             screenOptions={{

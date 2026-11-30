@@ -15,6 +15,7 @@ import { Text } from '@/components/ui/text';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { SAMPLE_FOLLOWER_IDS } from '@/data/sample-people';
 import { PreviewPositionControl } from '@/features/check-in/preview-position-control';
+import { ReminderSettings } from '@/features/reminders/reminder-settings';
 import { deviceLanguage, resolveLanguage, type LanguageSetting } from '@/i18n';
 import { cn } from '@/lib/utils';
 import { useAppStore, type Visibility } from '@/store/app-store';
@@ -107,6 +108,10 @@ export default function SettingsScreen() {
             </View>
           </Fragment>
         ))}
+      </Section>
+
+      <Section title={t('settings.notifications')}>
+        <ReminderSettings />
       </Section>
 
       <Section title={t('settings.language')}>

@@ -14,9 +14,10 @@ import { ExploreRow } from '@/features/feed/explore-row';
 import { PostCard } from '@/features/feed/post-card';
 import { TodayLine } from '@/features/feed/today-line';
 import { useFollowingFeed } from '@/features/feed/use-feed';
+import { useHasNewActivity } from '@/features/feed/use-activity';
 import { useExplore } from '@/features/feed/use-people';
 import type { CategoryId } from '@/lib/categories';
-import { Search } from '@/lib/icons';
+import { Heart, Search } from '@/lib/icons';
 import { cn } from '@/lib/utils';
 
 type FeedTab = 'following' | 'explore';
@@ -30,6 +31,7 @@ export default function FeedScreen() {
   const { t } = useTranslation();
   const [tab, setTab] = useState<FeedTab>('following');
   const following = useFollowingFeed();
+  const hasNewActivity = useHasNewActivity();
   const explore = useExplore();
   const [picked, setPicked] = useState<CategoryId | null>(null);
   const category = picked ?? explore.categories[0]?.id;
@@ -39,6 +41,15 @@ export default function FeedScreen() {
     <>
       <View className="flex-row items-center pt-2">
         <Text className="flex-1 text-4xl font-extrabold tracking-tight">{t('feed.title')}</Text>
+        <Button
+          variant="ghost"
+          size="icon"
+          accessibilityLabel={hasNewActivity ? `${t('activity.title')}, ${t('activity.new')}` : t('activity.title')}
+          onPress={() => router.push('/activity')}>
+          <Icon as={Heart} className="size-6" />
+          {/* 새 알림이 있으면 작은 점 */}
+          {hasNewActivity ? <View className="bg-primary absolute right-1.5 top-1.5 size-2 rounded-full" /> : null}
+        </Button>
         <Button variant="ghost" size="icon" accessibilityLabel={t('feed.findPeople')} onPress={() => router.push('/discover')}>
           <Icon as={Search} className="size-6" />
         </Button>

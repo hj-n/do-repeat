@@ -11,12 +11,13 @@ import { summarizeStreak } from '@/lib/streak';
 import { useAppStore, useStreak, type Habit } from '@/store/app-store';
 
 import { Notice } from './notice';
+import { PhotoCheckIn } from './photo-check-in';
 import { PreviewPositionControl } from './preview-position-control';
 import { SuccessView } from './success-view';
 
 type Phase =
   | { kind: 'checking' }
-  | { kind: 'success'; streak: number; checkInId?: string }
+  | { kind: 'success'; streak: number; total: number; checkInId?: string }
   | { kind: 'tooFar'; distance: number }
   | { kind: 'denied' }
   | { kind: 'mocked' }
@@ -33,6 +34,8 @@ export function LocationCheckIn({ habit }: { habit: Habit }) {
   // 화면을 열 때 이미 인증했는지 (이 화면에서 인증하면 바뀌지 않도록 처음 값만 기억)
   const [alreadyDone] = useState(streak.doneToday);
   const [phase, setPhase] = useState<Phase>({ kind: 'checking' });
+  // 장소에 못 가는 날: 사진으로 대신 (그날 기록은 사진 인증으로 남아요)
+  const [byPhoto, setByPhoto] = useState(false);
   const place = habit.place;
 
   /** 현재 위치를 확인하고, 장소 안이면 인증을 기록한 뒤 결과를 돌려줍니다 */
@@ -51,7 +54,8 @@ export function LocationCheckIn({ habit }: { habit: Habit }) {
       .getState()
       .checkIns.filter((c) => c.habitId === habit.id)
       .map((c) => c.day);
-    return { kind: 'success', streak: summarizeStreak(days).current, checkInId: entry?.id };
+    const summary = summarizeStreak(days);
+    return { kind: 'success', streak: summary.current, total: summary.total, checkInId: entry?.id };
   }, [checkIn, habit.id, place]);
 
   // 화면을 열면 바로 위치 확인
@@ -70,11 +74,21 @@ export function LocationCheckIn({ habit }: { habit: Habit }) {
   };
 
   if (alreadyDone) {
-    return <SuccessView habitId={habit.id} habitName={habitTitle(habit, t)} streak={streak.current} already />;
+    return <SuccessView habitId={habit.id} habitName={habitTitle(habit, t)} streak={streak.current} total={streak.total} already />;
+  }
+  if (byPhoto) {
+    return <PhotoCheckIn habit={habit} insteadOfLocation />;
   }
   if (phase.kind === 'success') {
     return (
-      <SuccessView habitId={habit.id} habitName={habitTitle(habit, t)} streak={phase.streak} checkInId={phase.checkInId} photoOptional />
+      <SuccessView
+        habitId={habit.id}
+        habitName={habitTitle(habit, t)}
+        streak={phase.streak}
+        total={phase.total}
+        checkInId={phase.checkInId}
+        photoOptional
+      />
     );
   }
 
@@ -107,6 +121,14 @@ export function LocationCheckIn({ habit }: { habit: Habit }) {
             <Button variant="link" onPress={() => Linking.openSettings()}>
               <Text>{t('common.openSettings')}</Text>
             </Button>
+          ) : null}
+          {phase.kind === 'tooFar' || phase.kind === 'denied' || phase.kind === 'unavailable' ? (
+            <View className="gap-1 pt-2">
+              <Button variant="secondary" size="lg" onPress={() => setByPhoto(true)}>
+                <Text>{t('checkIn.photoInstead')}</Text>
+              </Button>
+              <Text className="text-muted-foreground text-center text-sm">{t('checkIn.photoInsteadHint')}</Text>
+            </View>
           ) : null}
         </View>
       )}

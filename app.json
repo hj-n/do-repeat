@@ -59,7 +59,10 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Do Repeat checks that you are at your saved spot when you check in."
+          "locationWhenInUsePermission": "Do Repeat checks that you are at your saved spot when you check in.",
+          "locationAlwaysAndWhenInUsePermission": "Do Repeat asks once when you arrive at your saved spot, if you turned that on.",
+          "isIosBackgroundLocationEnabled": true,
+          "isAndroidBackgroundLocationEnabled": true
         }
       ],
       [
@@ -68,6 +71,13 @@
           "cameraPermission": "Do Repeat uses the camera to take your check-in photo.",
           "photosPermission": false,
           "microphonePermission": false
+        }
+      ],
+      "expo-sharing",
+      [
+        "expo-notifications",
+        {
+          "enableRemoteNotifications": false
         }
       ]
     ],

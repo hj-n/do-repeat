@@ -82,6 +82,9 @@ const ko: Translation = {
     cameraDeniedTitle: '카메라 권한이 꺼져 있어요',
     cameraDenied: '설정에서 허용해 주세요.',
     photoError: '카메라를 열 수 없어요.',
+    /** 위치 반복인데 장소에 못 가는 날 */
+    photoInstead: '사진으로 인증',
+    photoInsteadHint: '장소에 못 가는 날은 사진으로 대신할 수 있어요.',
   },
   success: {
     alreadyTitle: '오늘은 이미 했어요',
@@ -90,6 +93,12 @@ const ko: Translation = {
     day: '{{count}}일 연속',
     /** 홈: 큰 숫자 아래 작은 글자 */
     unit: '일 연속',
+    /** 홈: 연속 아래 작은 글자 */
+    total: '총 {{count}}번',
+    times_one: '{{count}}번',
+    times_other: '{{count}}번',
+    /** 도장: 끊겼다 다시 시작한 날은 총 횟수로 ("48 번째") */
+    nth: '번째',
     start: '오늘부터',
   },
   note: {
@@ -108,6 +117,30 @@ const ko: Translation = {
     minutes: '{{n}}분',
     hours: '{{n}}시간',
     days: '{{n}}일',
+  },
+  reminders: {
+    morningTitle: '오늘의 반복',
+    eveningOne: '{{habit}} 아직이에요',
+    eveningMany_one: '아직 {{count}}개 남았어요',
+    eveningMany_other: '아직 {{count}}개 남았어요',
+    eveningBody: '오늘도 해볼까요?',
+    keepStreak: '오늘 하면 {{count}}일 연속',
+    lateTitle: '자정까지 인증할 수 있어요',
+    arrivalTitle: '{{habit}} 인증할까요?',
+    arrivalBody: '등록한 장소에 있어요',
+  },
+  activity: {
+    title: '알림',
+    new: '새 알림',
+    liked: '님이 좋아요를 눌렀어요',
+    commented: '님이 댓글을 남겼어요',
+    empty: '아직 없어요.',
+  },
+  share: {
+    title: '공유',
+    button: '공유',
+    phoneOnly: '그림으로 공유하는 건 휴대폰 앱에서 돼요.',
+    error: '공유하지 못했어요. 다시 해 주세요.',
   },
   categories: {
     exercise: '운동',
@@ -143,6 +176,11 @@ const ko: Translation = {
     emptyFollowing: '팔로우하면 여기에 보여요.',
     emptyExplore: '아직 없어요.',
     streakCaption: '{{habit}} · {{days}}일 연속',
+    /** 끊겼다 다시 시작한 날: 0이 아니라 쌓인 횟수로 */
+    restartCaption: '{{habit}} · {{count}}번째',
+    firstCaption: '{{habit}} · 첫 인증',
+    /** 위치로 인증한 게시물 표시 (장소 이름은 보여주지 않아요) */
+    verifiedByLocation: '위치 인증',
     milestone: '{{habit}} {{days}}일 연속',
     nextMilestone: '다음은 {{days}}일',
     /** 달성 선 위 점 이름표 */
@@ -153,6 +191,9 @@ const ko: Translation = {
   profile: {
     edit: '편집',
     repeats: '반복',
+    checkIns: '인증',
+    grid: '격자',
+    posts: '게시물',
     followers: '팔로워',
     following: '팔로잉',
     requests: '요청 {{count}}',
@@ -201,6 +242,7 @@ const ko: Translation = {
   post: {
     title: '게시물',
     like: '좋아요',
+    share: '공유',
     likes_one: '좋아요 {{count}}개',
     likes_other: '좋아요 {{count}}개',
     comments_one: '댓글 {{count}}개',
@@ -223,6 +265,16 @@ const ko: Translation = {
     milestonePosts: '달성',
     language: '언어',
     languageSystemCurrent: '기기 설정 ({{language}})',
+    notifications: '알림',
+    dailyReminders: '아침·저녁 알림',
+    dailyRemindersNote: '오전 10시 전 한 번, 저녁 7시 이후 두 번. 다 했으면 안 와요.',
+    arrivalReminders: '장소에 도착하면 묻기',
+    arrivalRemindersNote: '등록한 장소에 20분 머물면 한 번. 위치를 항상 허용해야 해요.',
+    todayPlan: '오늘 {{times}}',
+    todayAllDone: '오늘은 다 했어요',
+    previewNoNotify: '미리보기에서는 알림이 울리지 않아요.',
+    arrivalDenied: '위치를 "항상 허용"으로 바꿔야 해요.',
+    arrivalUnsupported: '이 기기에서는 쓸 수 없어요.',
     devTools: '개발용',
     previewLocation: '미리보기 위치',
     previewInside: '장소 안',
@@ -240,9 +292,15 @@ const ko: Translation = {
     version: 'Do Repeat {{version}}',
   },
   habit: {
+    placePrivate: '나만 봐요. 피드에는 "위치 인증"만 보여요.',
+    changePlace: '여기로 바꾸기',
+    switchTo: '이곳으로 바꿀까요?',
+    switch: '바꾸기',
+    cancel: '취소',
+    placeChanged: '바꿨어요. 지금부터 여기서 인증돼요.',
     current: '연속',
     best: '최고',
-    total: '전체',
+    total: '총',
     place: '장소',
     questions: '매일 질문',
     questionsHint: '인증할 때마다 간단히 답해요.',

@@ -9,6 +9,7 @@ import { Separator } from '@/components/ui/separator';
 import { Text } from '@/components/ui/text';
 import { photoSource } from '@/data/sample-photos';
 import { CategoryPicker } from '@/features/habits/category-picker';
+import { PlaceChanger } from '@/features/habits/place-changer';
 import { QuestionEditor } from '@/features/questions/question-editor';
 import { Figure } from '@/features/stats/figure';
 import { QuestionStats } from '@/features/stats/question-stats';
@@ -44,16 +45,15 @@ export default function HabitScreen() {
       <View className="flex-row gap-x-6">
         <Figure label={t('habit.current')} value={t('stats.loggedDays', { count: streak.current })} />
         <Figure label={t('habit.best')} value={t('stats.loggedDays', { count: streak.best })} />
-        <Figure label={t('habit.total')} value={t('stats.loggedDays', { count: streak.total })} />
+        <Figure label={t('habit.total')} value={t('streak.times', { count: streak.total })} />
       </View>
 
       {/* 둘러보기에서 이 분류로 묶여요 */}
       <CategoryPicker value={habitCategory(habit)} onChange={(category) => setHabitCategory(habit.id, category)} />
 
-      {habit.place ? (
-        <Section title={t('habit.place')}>
-          <Text className="font-semibold">{habit.place.name}</Text>
-          {habit.place.address ? <Text className="text-muted-foreground text-sm">{habit.place.address}</Text> : null}
+      {habit.method === 'location' ? (
+        <Section title={t('habit.place')} hint={t('habit.placePrivate')}>
+          <PlaceChanger habit={habit} />
         </Section>
       ) : null}
 
