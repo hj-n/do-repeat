@@ -11,7 +11,8 @@ import { Input } from '@/components/ui/input';
 import { Separator } from '@/components/ui/separator';
 import { Text } from '@/components/ui/text';
 import { ChevronsUpDown, Plus } from '@/lib/icons';
-import { clampWidth, guessQuestion } from '@/lib/questions';
+import { fitText } from '@/lib/fit-text';
+import { guessQuestion } from '@/lib/questions';
 import { cn } from '@/lib/utils';
 import { QUESTION_MAX, useAppStore, type Habit, type QuestionType } from '@/store/app-store';
 
@@ -21,8 +22,10 @@ import { DraggableRow } from './draggable-row';
 const LEAD_COL = 'w-5';
 const TYPE_COL = 'w-[84px]';
 const ACTION_COL = 'w-9';
-/** 질문 한 줄 높이 (leading-5) */
-const LINE_HEIGHT = 20;
+/** 질문 글자 크기 (text-[15px]) */
+const QUESTION_FONT = 15;
+/** 입력칸 너비를 재기 전 어림값 (390pt 화면 기준) */
+const FALLBACK_INPUT_WIDTH = 170;
 
 type Drag = { id: string; from: number; to: number; height: number };
 
@@ -31,7 +34,7 @@ type Drag = { id: string; from: number; to: number; height: number };
  * - 표처럼 열 이름(질문 | 답 형식). 칸(테두리) 없이 줄과 구분선만
  * - 하나도 없으면 입력 줄이 바로 보이고, 하나라도 있으면 제목 오른쪽 [추가]를 눌러야 맨 위에 나와요
  * - 맨 앞 점 여섯 개를 잡고 끌어서 순서를 바꿔요. 이 순서대로 인증 화면, 피드, 통계에 나와요
- * - 질문은 두 줄까지 (한글 20자쯤, 폭으로 제한해서 칸을 넘지 않아요). 답 형식은 질문을 보고 골라두고, 누르면 바뀌어요
+ * - 질문은 한 줄: 입력칸 너비에 들어가는 데까지만 써져요 (화면이 넓으면 더 길게). 답 형식은 질문을 보고 골라두고, 누르면 바뀌어요
  */
 export function QuestionEditor({ habit }: { habit: Habit }) {
   const { t } = useTranslation();
@@ -42,7 +45,10 @@ export function QuestionEditor({ habit }: { habit: Habit }) {
   const questions = habit.questions ?? [];
   const [adding, setAdding] = useState(false);
   const [text, setText] = useState('');
-  const [inputHeight, setInputHeight] = useState(LINE_HEIGHT);
+  // 입력칸의 실제 너비: 이만큼만 쓸 수 있어요
+  const [inputWidth, setInputWidth] = useState(FALLBACK_INPUT_WIDTH);
+  // 웹에서는 입력칸 자체(글꼴, 너비)로 정확히 재요
+  const inputNode = useRef<unknown>(null);
   // 직접 바꾼 답 형식 (없으면 질문을 보고 추천한 형식)
   const [typeOverride, setTypeOverride] = useState<QuestionType | null>(null);
   const guess = guessQuestion(text);
@@ -67,7 +73,6 @@ export function QuestionEditor({ habit }: { habit: Habit }) {
   const close = () => {
     setAdding(false);
     setText('');
-    setInputHeight(LINE_HEIGHT);
     setTypeOverride(null);
   };
   const add = () => {
@@ -149,25 +154,20 @@ export function QuestionEditor({ habit }: { habit: Habit }) {
                 <View className={cn(LEAD_COL, 'items-center')}>
                   <Icon as={Plus} className="text-muted-foreground/60 size-4" />
                 </View>
-                {/* 길면 두 줄까지 늘어나요 (엔터는 줄바꿈이 아니라 추가) */}
+                {/* 한 줄: 칸 너비를 넘는 글자는 안 들어가요 */}
                 <Input
                   accessibilityLabel={t('habit.questionLabel')}
                   value={text}
-                  onChangeText={(v) => setText(clampWidth(v.replace(/\n/g, ' ')))}
+                  ref={(node: unknown) => {
+                    inputNode.current = node;
+                  }}
+                  onChangeText={(v) => setText(fitText(v, inputWidth, QUESTION_FONT, inputNode.current))}
+                  onLayout={(e) => setInputWidth(e.nativeEvent.layout.width)}
                   placeholder={t('habit.questionPlaceholder')}
-                  multiline
-                  scrollEnabled={false}
-                  submitBehavior="blurAndSubmit"
-                  blurOnSubmit
                   returnKeyType="done"
                   onSubmitEditing={add}
-                  onContentSizeChange={(e) => setInputHeight(Math.min(LINE_HEIGHT * 2, Math.max(LINE_HEIGHT, Math.ceil(e.nativeEvent.contentSize.height))))}
                   autoFocus={adding}
-                  style={{ height: inputHeight }}
-                  className={cn(
-                    'min-w-0 flex-1 rounded-none border-0 bg-transparent px-0 py-0 text-[15px] leading-5 shadow-none md:text-[15px] dark:bg-transparent focus-visible:ring-0',
-                    Platform.select({ web: 'resize-none' }),
-                  )}
+                  className="h-auto min-w-0 flex-1 rounded-none border-0 bg-transparent px-0 py-0 text-[15px] leading-5 shadow-none sm:h-auto md:text-[15px] dark:bg-transparent focus-visible:ring-0"
                 />
                 <Button
                   variant="ghost"

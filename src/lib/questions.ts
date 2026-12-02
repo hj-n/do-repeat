@@ -37,26 +37,30 @@ export function guessQuestion(text: string): { type: Question['type']; unit?: st
   return { type: 'yesno' };
 }
 
-/**
- * 질문 글자 폭 (한글·한자 등 넓은 글자는 2, 나머지는 1).
- * 질문이 두 줄을 넘지 않게 글자 수 대신 이 폭으로 제한해요 (한글 20자, 영어 40자쯤).
- */
-export const QUESTION_WIDTH_MAX = 40;
-const WIDE = /[ᄀ-ᅟ⺀-꓏가-힣豈-﫿︰-﹏＀-｠￠-￦]/;
+/** 한글·한자 같은 넓은 글자 */
+const WIDE = /[\u1100-\u115f\u2e80-\ua4cf\uac00-\ud7a3\uf900-\ufaff\ufe30-\ufe4f\uff00-\uff60\uffe0-\uffe6]/;
+const NARROW = /[\s.,:;'"!?|()[\]ilIjtf]/;
 
-export function textWidth(text: string): number {
+/**
+ * 글자가 차지하는 너비 어림값 (px, 휴대폰 기본 글꼴 기준). 넓은 글자는 글자 크기만큼,
+ * 띄어쓰기·마침표 같은 좁은 글자는 0.3배, 대문자·숫자는 0.62배, 나머지 영문은 0.55배.
+ */
+export function textWidthPx(text: string, fontSize: number): number {
   let width = 0;
-  for (const ch of text) width += WIDE.test(ch) ? 2 : 1;
+  for (const ch of text) {
+    if (WIDE.test(ch)) width += fontSize;
+    else if (NARROW.test(ch)) width += fontSize * 0.3;
+    else if (/[A-Z0-9]/.test(ch)) width += fontSize * 0.62;
+    else width += fontSize * 0.55;
+  }
   return width;
 }
 
-/** 폭을 넘으면 넘는 부분을 잘라요 */
-export function clampWidth(text: string, max = QUESTION_WIDTH_MAX): string {
-  let width = 0;
+/** 입력칸 너비(px)를 넘는 부분은 잘라요: 질문이 한 줄에 다 보이는 데까지만 */
+export function clampToWidth(text: string, maxPx: number, fontSize: number): string {
   let out = '';
   for (const ch of text) {
-    width += WIDE.test(ch) ? 2 : 1;
-    if (width > max) break;
+    if (textWidthPx(out + ch, fontSize) > maxPx) break;
     out += ch;
   }
   return out;
