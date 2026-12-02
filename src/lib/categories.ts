@@ -42,19 +42,21 @@ const DICTIONARY: [CategoryId, string[]][] = [
     [
       '운동', '헬스', '러닝', '런닝', '달리기', '조깅', '뛰기', '걷기', '산책', '만보', '요가', '필라테스', '수영',
       '자전거', '라이딩', '등산', '홈트', '스트레칭', '스쿼트', '플랭크', '푸시업', '팔굽혀펴기', '턱걸이', '줄넘기',
-      '크로스핏', '클라이밍', '테니스', '골프', '축구', '농구', '배드민턴', '복싱', '댄스', '계단', '마라톤', '웨이트',
+      '크로스핏', '클라이밍', '테니스', '골프', '축구', '농구', '배드민턴', '복싱', '댄스', '춤', '계단', '마라톤', '웨이트',
+      '피티', '윗몸일으키기', '런지', '버피', '복근', '코어', '러닝머신', '트레드밀', '사이클', '탁구', '볼링', '발레',
       'exercise', 'workout', 'gym', 'run', 'running', 'jog', 'jogging', 'walk', 'walking', 'steps', 'yoga',
       'pilates', 'swim', 'swimming', 'bike', 'cycling', 'hike', 'hiking', 'stretch', 'stretching', 'squat',
       'squats', 'plank', 'pushup', 'pushups', 'pullup', 'pullups', 'crossfit', 'climbing', 'tennis', 'golf',
       'soccer', 'football', 'basketball', 'badminton', 'boxing', 'dance', 'dancing', 'marathon', 'cardio',
-      'lifting', 'fitness', 'training',
+      'lifting', 'fitness', 'training', 'pt', 'push ups', 'pull ups', 'sit ups', 'situps', 'lunges', 'burpees', 'abs',
+      'core', 'treadmill', 'spin', 'ballet',
     ],
   ],
   [
     'study',
     [
       '공부', '영어', '일본어', '중국어', '스페인어', '프랑스어', '외국어', '단어', '토익', '토플', '자격증', '시험',
-      '코딩', '프로그래밍', '알고리즘', '강의', '인강', '수학', '듀오링고', '회화', '문제풀기',
+      '코딩', '프로그래밍', '알고리즘', '강의', '인강', '수학', '듀오링고', '회화', '문제풀기', '자기계발',
       'study', 'studying', 'learn', 'learning', 'english', 'japanese', 'chinese', 'spanish', 'french', 'german',
       'korean', 'language', 'vocab', 'vocabulary', 'coding', 'code', 'programming', 'leetcode', 'algorithm',
       'lecture', 'course', 'math', 'duolingo', 'exam', 'homework',
@@ -89,11 +91,11 @@ const DICTIONARY: [CategoryId, string[]][] = [
   [
     'health',
     [
-      '물', '영양제', '비타민', '약먹기', '수면', '일찍자기', '금연', '금주', '식단', '다이어트', '샐러드', '채소', '과일',
+      '물', '영양제', '비타민', '약먹기', '수면', '숙면', '일찍자기', '시간자기', '금연', '금주', '식단', '다이어트', '샐러드', '채소', '과일', '커피',
       '단식', '양치', '치실', '스킨케어', '체중', '몸무게', '혈압',
       'water', 'hydrate', 'vitamin', 'vitamins', 'supplement', 'supplements', 'medicine', 'pills', 'sleep',
       'quit smoking', 'no smoking', 'sober', 'no alcohol', 'diet', 'salad', 'veggies', 'vegetables', 'fruit',
-      'fasting', 'floss', 'flossing', 'skincare', 'weight', 'protein', 'no sugar',
+      'fasting', 'floss', 'flossing', 'skincare', 'weight', 'protein', 'no sugar', 'coffee', 'caffeine',
     ],
   ],
   [

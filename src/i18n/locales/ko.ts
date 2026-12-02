@@ -322,6 +322,7 @@ const ko: Translation = {
     version: 'Do Repeat {{version}}',
   },
   habit: {
+    name: '이름',
     placeHint: '선택이에요. 장소에 있으면 위치로, 아니면 사진으로 인증해요. 나만 봐요.',
     addPlace: '지금 있는 곳 추가',
     addTo: '이곳을 장소로 더할까요?',

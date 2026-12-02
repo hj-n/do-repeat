@@ -11,7 +11,7 @@ import { persist } from 'zustand/middleware';
 import { buildSampleData } from '@/data/sample-history';
 import { samplePhotoFor, samplePhotoUri } from '@/data/sample-photos';
 import type { AppLanguage, LanguageSetting } from '@/i18n';
-import type { CategoryId } from '@/lib/categories';
+import { habitCategory, type CategoryId } from '@/lib/categories';
 import type { PresetId, VerifyMethod } from '@/lib/habits';
 import type { Visibility } from '@/lib/posts';
 import { addDays, summarizeStreak, toDateKey, type DateKey } from '@/lib/streak';
@@ -47,7 +47,7 @@ export type Habit = {
   method: VerifyMethod;
   place?: Place;
   questions?: Question[];
-  /** 분류 (없으면 예시나 이름으로 정해요: lib/categories.ts의 habitCategory) */
+  /** 분류: 만들 때 정해지고 바뀌지 않아요 (이름을 바꿔도 그대로) */
   category?: CategoryId;
   createdAt: string;
 };
@@ -71,6 +71,8 @@ export type CheckIn = {
   bridged?: boolean;
 };
 
+/** 반복 이름 최대 글자 수 */
+export const HABIT_NAME_MAX = 30;
 /** 한마디 최대 글자 수 */
 export const NOTE_MAX = 100;
 /** 프로필 소개 최대 글자 수 */
@@ -140,7 +142,8 @@ type AppState = {
   setCheckInNote: (checkInId: string, note: string) => void;
   /** 인증에 사진을 붙이거나 뗍니다 (위치 인증에도 사진을 남길 수 있어요) */
   setCheckInPhoto: (checkInId: string, photoUri: string | undefined) => void;
-  setHabitCategory: (habitId: string, category: CategoryId) => void;
+  /** 이름을 바꿔요 (예시로 만든 반복도). 분류는 그대로예요 */
+  renameHabit: (habitId: string, name: string) => void;
   /** 장소를 더하거나 바꿔요 (위치 인증이 켜져요). 바로 적용되고, 연속과 총 횟수는 그대로예요 */
   setHabitPlace: (habitId: string, place: Place) => void;
   /** 장소를 빼요 (사진으로만 인증) */
@@ -221,7 +224,13 @@ export const useAppStore = create<AppState>()(
       reminders: { daily: true, arrival: false },
 
       addHabit: (input) => {
-        const habit: Habit = { ...input, id: newId(), createdAt: new Date().toISOString() };
+        // 분류는 만들 때 정해서 저장해요 (나중에 추천 사전이 바뀌어도 그대로)
+        const habit: Habit = {
+          ...input,
+          category: input.category ?? habitCategory(input),
+          id: newId(),
+          createdAt: new Date().toISOString(),
+        };
         set((s) => ({ habits: [...s.habits, habit] }));
         return habit;
       },
@@ -254,8 +263,15 @@ export const useAppStore = create<AppState>()(
           checkIns: s.checkIns.map((c) => (c.id === checkInId ? { ...c, photoUri } : c)),
         })),
 
-      setHabitCategory: (habitId, category) =>
-        set((s) => ({ habits: s.habits.map((h) => (h.id === habitId ? { ...h, category } : h)) })),
+      renameHabit: (habitId, name) =>
+        set((s) => ({
+          habits: s.habits.map((h) => {
+            const title = name.trim().slice(0, HABIT_NAME_MAX);
+            if (h.id !== habitId || !title) return h;
+            // 예시 이름 대신 직접 쓴 이름으로. 분류는 바꾸기 전 그대로 고정
+            return { ...h, customTitle: title, preset: undefined, category: habitCategory(h) };
+          }),
+        })),
 
       setHabitPlace: (habitId, place) =>
         set((s) => ({ habits: s.habits.map((h) => (h.id === habitId ? { ...h, place, method: 'location' } : h)) })),
@@ -422,11 +438,15 @@ export const useAppStore = create<AppState>()(
     }),
     {
       name: 'do-repeat',
-      version: 2,
+      version: 3,
       storage: appStorage,
       // v2: "time" questions were dropped; remove them and their answers from saved data
       migrate: (persisted, version) => {
         const state = persisted as Partial<AppState>;
+        if (version < 3) {
+          // v3: 분류는 바뀌지 않아요. 아직 저장 안 된 반복은 지금 분류로 고정
+          state.habits = state.habits?.map((h) => (h.category ? h : { ...h, category: habitCategory(h) }));
+        }
         if (version < 2) {
           const dropped = new Set<string>();
           state.habits = state.habits?.map((h) => {

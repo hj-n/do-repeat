@@ -8,7 +8,7 @@ import { TopBar } from '@/components/top-bar';
 import { Separator } from '@/components/ui/separator';
 import { Text } from '@/components/ui/text';
 import { photoSource } from '@/data/sample-photos';
-import { CategoryPicker } from '@/features/habits/category-picker';
+import { HabitNameEditor } from '@/features/habits/name-editor';
 import { PlaceChanger } from '@/features/habits/place-changer';
 import { QuestionEditor } from '@/features/questions/question-editor';
 import { Figure } from '@/features/stats/figure';
@@ -28,7 +28,6 @@ export default function HabitScreen() {
   const habit = useHabit(id);
   const checkIns = useAppStore((s) => s.checkIns);
   const streak = useStreak(id ?? '');
-  const setHabitCategory = useAppStore((s) => s.setHabitCategory);
   if (!habit) return <Redirect href="/home" />;
 
   const recent = checkIns
@@ -48,8 +47,14 @@ export default function HabitScreen() {
         <Figure label={t('habit.total')} value={t('streak.times', { count: streak.total })} />
       </View>
 
-      {/* 둘러보기에서 이 분류로 묶여요 */}
-      <CategoryPicker value={habitCategory(habit)} onChange={(category) => setHabitCategory(habit.id, category)} />
+      {/* 이름은 바꿀 수 있고, 분류는 만들 때 정한 그대로예요 (둘러보기에서 이 분류로 묶여요) */}
+      <Section title={t('habit.name')}>
+        <HabitNameEditor habit={habit} />
+        <View className="flex-row items-baseline gap-2 pt-3">
+          <Text className="text-muted-foreground text-sm">{t('category.label')}</Text>
+          <Text className="text-sm font-semibold">{t(`categories.${habitCategory(habit)}`)}</Text>
+        </View>
+      </Section>
 
       <Section title={t('habit.place')} hint={t('habit.placeHint')}>
         <PlaceChanger habit={habit} />

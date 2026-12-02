@@ -323,6 +323,7 @@ const en = {
     version: 'Do Repeat {{version}}',
   },
   habit: {
+    name: 'Name',
     placeHint: 'Optional. At your place, your location checks you in; anywhere else, a photo. Only you see it.',
     addPlace: 'Add current location',
     addTo: 'Add this place?',

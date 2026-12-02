@@ -69,6 +69,8 @@ export default function WhatDoYouRepeat() {
         onChangeText={(v) => {
           setPreset(null);
           setText(v);
+          // 이름이 바뀌면 직접 고른 분류는 풀고 새 이름으로 다시 추천해요
+          setPickedCategory(null);
         }}
         placeholder={t('presets.exercise')}
         accessibilityLabel={t('onboarding.what.title')}
