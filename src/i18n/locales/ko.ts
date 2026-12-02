@@ -295,6 +295,8 @@ const ko: Translation = {
   },
   habit: {
     name: '이름',
+    recordsGroup: '기록',
+    settingsGroup: '설정',
     addPlace: '장소 추가',
     editPlace: '장소 수정',
     deletePlace: '장소 삭제',
@@ -302,7 +304,7 @@ const ko: Translation = {
     best: '최고',
     total: '총',
     place: '장소',
-    questions: '매일 질문',
+    questions: '기록 항목',
     addQuestion: '질문 추가',
     questionLabel: '질문',
     questionPlaceholder: '몇 시간 잤나요?',
@@ -319,7 +321,7 @@ const ko: Translation = {
     title: '오늘의 질문',
     yes: '예',
     no: '아니오',
-    addQuestions: '매일 질문 추가',
+    addQuestions: '기록 항목 추가',
     onlyMe: '비공개',
   },
   stats: {

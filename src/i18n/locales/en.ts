@@ -296,6 +296,8 @@ const en = {
   },
   habit: {
     name: 'Name',
+    recordsGroup: 'Activity',
+    settingsGroup: 'Settings',
     addPlace: 'Add place',
     editPlace: 'Edit place',
     deletePlace: 'Delete place',
@@ -303,7 +305,7 @@ const en = {
     best: 'Best',
     total: 'Total',
     place: 'Place',
-    questions: 'Daily questions',
+    questions: 'Questions',
     addQuestion: 'Add question',
     questionLabel: 'Question',
     questionPlaceholder: 'Hours slept?',
@@ -320,7 +322,7 @@ const en = {
     title: 'Today’s questions',
     yes: 'Yes',
     no: 'No',
-    addQuestions: 'Add daily questions',
+    addQuestions: 'Add questions',
     onlyMe: 'Private',
   },
   stats: {
