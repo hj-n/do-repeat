@@ -10,6 +10,7 @@ export { default as ChevronLeft } from 'lucide-react-native/icons/chevron-left';
 export { default as ChevronRight } from 'lucide-react-native/icons/chevron-right';
 export { default as ChevronUp } from 'lucide-react-native/icons/chevron-up';
 export { default as ChevronsUpDown } from 'lucide-react-native/icons/chevrons-up-down';
+export { default as GripVertical } from 'lucide-react-native/icons/grip-vertical';
 export { default as Heart } from 'lucide-react-native/icons/heart';
 export { default as House } from 'lucide-react-native/icons/house';
 export { default as Lock } from 'lucide-react-native/icons/lock';

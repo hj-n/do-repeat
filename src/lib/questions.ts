@@ -36,3 +36,28 @@ export function guessQuestion(text: string): { type: Question['type']; unit?: st
   }
   return { type: 'yesno' };
 }
+
+/**
+ * 질문 글자 폭 (한글·한자 등 넓은 글자는 2, 나머지는 1).
+ * 질문 입력칸을 넘지 않게 글자 수 대신 이 폭으로 제한해요 (한글 11자, 영어 22자쯤).
+ */
+export const QUESTION_WIDTH_MAX = 22;
+const WIDE = /[ᄀ-ᅟ⺀-꓏가-힣豈-﫿︰-﹏＀-｠￠-￦]/;
+
+export function textWidth(text: string): number {
+  let width = 0;
+  for (const ch of text) width += WIDE.test(ch) ? 2 : 1;
+  return width;
+}
+
+/** 폭을 넘으면 넘는 부분을 잘라요 */
+export function clampWidth(text: string, max = QUESTION_WIDTH_MAX): string {
+  let width = 0;
+  let out = '';
+  for (const ch of text) {
+    width += WIDE.test(ch) ? 2 : 1;
+    if (width > max) break;
+    out += ch;
+  }
+  return out;
+}

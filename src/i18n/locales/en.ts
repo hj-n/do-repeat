@@ -46,7 +46,6 @@ const en = {
     },
   },
   home: {
-    thisWeek: 'This week',
     thisWeekCount: 'This week: {{count}} of 7',
     checkIn: 'Check in',
     checkedIn: 'Done',
@@ -296,6 +295,7 @@ const en = {
   },
   habit: {
     name: 'Name',
+    reorder: 'Reorder',
     moveUp: 'Move up',
     moveDown: 'Move down',
     recordsGroup: 'Activity',

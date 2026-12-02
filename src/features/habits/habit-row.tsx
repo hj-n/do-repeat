@@ -14,7 +14,13 @@ import { useBridgedDays, useCheckInDays, useStreak, type Habit } from '@/store/a
 
 import { WeekLetters } from './week-letters';
 
-/** 홈의 반복 한 줄: 이름 · 이번 주 · N일 연속 · 체크 버튼 */
+/**
+ * 홈의 반복 한 줄 (인스타그램 목록처럼: 굵은 이름, 아래 회색 한 줄, 오른쪽 버튼 하나).
+ *   운동  동네 헬스장                    (✓)
+ *   21일 연속 · 총 26번
+ *   일 월 화 수 목 금 토
+ * 연속은 숫자와 단위를 한 줄로("21일 연속"). 색은 인증한 버튼에만 써요.
+ */
 export function HabitRow({ habit }: { habit: Habit }) {
   const { t } = useTranslation();
   const days = useCheckInDays(habit.id);
@@ -25,6 +31,16 @@ export function HabitRow({ habit }: { habit: Habit }) {
   const gap = useMemo(() => (paused ? bridgeableGap(days) : null), [paused, days]);
   const name = habitTitle(habit, t);
   const done = streak.doneToday;
+  const total = streak.total > 0 ? t('streak.total', { count: streak.total }) : null;
+
+  // 연속 한 줄: [굵게] 21일 연속 · [회색] 총 26번
+  const streakLine =
+    streak.current > 0
+      ? { strong: t('streak.day', { count: streak.current }), rest: total }
+      : gap
+        ? // 멈춤: 연속은 회색, 놓친 날은 진하게 (빨간색 없이)
+          { muted: t('streak.day', { count: gap.streakBefore }), rest: t('bridge.missed', { count: gap.missed.length }), restStrong: true }
+        : { muted: t('streak.start'), rest: total };
 
   return (
     <View className="flex-row items-center gap-4 py-4">
@@ -32,52 +48,36 @@ export function HabitRow({ habit }: { habit: Habit }) {
         accessibilityRole="link"
         accessibilityLabel={`${name}, ${t('habit.details')}`}
         onPress={() => router.push({ pathname: '/habit/[id]', params: { id: habit.id } })}
-        className="flex-1 gap-2">
+        className="flex-1 gap-1.5">
         <View className="flex-row items-baseline gap-2">
           <Text className="shrink-0 text-[17px] font-semibold" numberOfLines={1}>
             {name}
           </Text>
-          <Text className="text-muted-foreground shrink text-sm" numberOfLines={1}>
-            {habit.place?.name ?? t(`method.${habit.method}`)}
-          </Text>
+          {habit.place ? (
+            <Text className="text-muted-foreground shrink text-sm" numberOfLines={1}>
+              {habit.place.name}
+            </Text>
+          ) : null}
         </View>
+
+        <Text
+          accessibilityLabel={[streakLine.strong ?? streakLine.muted, streakLine.rest].filter(Boolean).join(', ')}
+          className="text-[15px]"
+          numberOfLines={1}>
+          {streakLine.strong ? (
+            <Text className="text-[15px] font-semibold tabular-nums">{streakLine.strong}</Text>
+          ) : (
+            <Text className="text-muted-foreground text-[15px] font-semibold tabular-nums">{streakLine.muted}</Text>
+          )}
+          {streakLine.rest ? (
+            <Text className={cn('text-sm', streakLine.restStrong ? 'text-foreground font-medium' : 'text-muted-foreground')}>
+              {` · ${streakLine.rest}`}
+            </Text>
+          ) : null}
+        </Text>
+
         <WeekLetters days={days} bridged={bridged} />
       </Pressable>
-
-      {/* 큰 숫자는 연속, 그 아래 총 횟수. 끊겨도 0 대신 "오늘부터"와 쌓인 횟수가 보여요 */}
-      <View
-        accessible
-        accessibilityLabel={[
-          streak.current > 0
-            ? t('streak.day', { count: streak.current })
-            : gap
-              ? `${t('streak.day', { count: gap.streakBefore })}, ${t('bridge.missed', { count: gap.missed.length })}`
-              : t('streak.start'),
-          streak.total > 0 && !gap ? t('streak.total', { count: streak.total }) : null,
-        ]
-          .filter(Boolean)
-          .join(', ')}
-        className="min-w-16 items-center">
-        {streak.current > 0 ? (
-          <>
-            <Text className="text-primary text-2xl leading-7 font-bold tabular-nums">{streak.current}</Text>
-            <Text className="text-muted-foreground text-xs font-medium">{t('streak.unit')}</Text>
-          </>
-        ) : gap ? (
-          // 멈춤: 숫자는 회색, 아래에 놓친 날
-          <>
-            <Text className="text-muted-foreground text-2xl leading-7 font-bold tabular-nums">{gap.streakBefore}</Text>
-            <Text className="text-muted-foreground text-xs font-medium">{t('streak.unit')}</Text>
-          </>
-        ) : (
-          <Text className="text-muted-foreground text-sm font-semibold">{t('streak.start')}</Text>
-        )}
-        {gap ? (
-          <Text className="text-destructive text-xs font-medium">{t('bridge.missed', { count: gap.missed.length })}</Text>
-        ) : streak.total > 0 ? (
-          <Text className="text-muted-foreground/80 text-xs tabular-nums">{t('streak.total', { count: streak.total })}</Text>
-        ) : null}
-      </View>
 
       <Button
         size="icon"

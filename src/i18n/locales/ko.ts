@@ -45,7 +45,6 @@ const ko: Translation = {
     },
   },
   home: {
-    thisWeek: '이번 주',
     thisWeekCount: '이번 주 {{count}}일',
     checkIn: '인증',
     checkedIn: '완료',
@@ -295,6 +294,7 @@ const ko: Translation = {
   },
   habit: {
     name: '이름',
+    reorder: '순서 바꾸기',
     moveUp: '위로',
     moveDown: '아래로',
     recordsGroup: '기록',
