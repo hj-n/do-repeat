@@ -8,7 +8,7 @@ import { TopBar } from '@/components/top-bar';
 import { Separator } from '@/components/ui/separator';
 import { Text } from '@/components/ui/text';
 import { photoSource } from '@/data/sample-photos';
-import { HabitNameEditor } from '@/features/habits/name-editor';
+import { HabitTitleInput } from '@/features/habits/name-editor';
 import { PlaceChanger } from '@/features/habits/place-changer';
 import { QuestionEditor } from '@/features/questions/question-editor';
 import { Figure } from '@/features/stats/figure';
@@ -21,7 +21,7 @@ import { useAppStore, useHabit, useStreak } from '@/store/app-store';
 
 const RECENT_COUNT = 7;
 
-/** 반복 자세히: 장소(주소), 매일 질문 설정, 최근 기록 */
+/** 반복 자세히: 제목(바로 수정), 장소, 매일 질문 설정, 최근 기록 */
 export default function HabitScreen() {
   const { t, i18n } = useTranslation();
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -35,10 +35,14 @@ export default function HabitScreen() {
     .sort((a, b) => b.day.localeCompare(a.day))
     .slice(0, RECENT_COUNT);
   const questions = habit.questions ?? [];
+  // 제목 아래: 분류 · 장소 이름 (장소가 있을 때만). 분류가 제목과 같으면(예: 운동) 장소만
+  const category = t(`categories.${habitCategory(habit)}`);
+  const subtitle = [category === habitTitle(habit, t) ? null : category, habit.place?.name].filter(Boolean).join(' · ');
 
   return (
     <Screen>
-      <TopBar title={habitTitle(habit, t)} subtitle={t(`method.${habit.method}`)} />
+      {/* 이름이 바뀌면 입력칸을 새로 그려요 (key) */}
+      <TopBar title={<HabitTitleInput key={habitTitle(habit, t)} habit={habit} />} subtitle={subtitle || undefined} />
 
       {/* 지금 연속 · 가장 길었던 연속 · 지금까지 한 날 */}
       <View className="flex-row gap-x-6">
@@ -46,15 +50,6 @@ export default function HabitScreen() {
         <Figure label={t('habit.best')} value={t('stats.loggedDays', { count: streak.best })} />
         <Figure label={t('habit.total')} value={t('streak.times', { count: streak.total })} />
       </View>
-
-      {/* 이름은 바꿀 수 있고, 분류는 만들 때 정한 그대로예요 (둘러보기에서 이 분류로 묶여요) */}
-      <Section title={t('habit.name')}>
-        <HabitNameEditor habit={habit} />
-        <View className="flex-row items-baseline gap-2 pt-3">
-          <Text className="text-muted-foreground text-sm">{t('category.label')}</Text>
-          <Text className="text-sm font-semibold">{t(`categories.${habitCategory(habit)}`)}</Text>
-        </View>
-      </Section>
 
       <Section title={t('habit.place')} optional>
         <PlaceChanger habit={habit} />

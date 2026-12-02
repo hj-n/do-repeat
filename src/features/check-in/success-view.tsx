@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AccessibilityInfo, Animated, Image, Linking, StyleSheet, View } from 'react-native';
 
+import { ConfirmDelete } from '@/components/confirm-delete';
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
@@ -136,9 +137,11 @@ function PhotoAttachment({ checkInId, optional }: { checkInId: string; optional:
       <View className="flex-row items-end gap-4">
         <Image source={photoSource(photoUri)} className="h-32 w-24 rounded-lg" accessibilityIgnoresInvertColors />
         {optional ? (
-          <Button variant="link" className="px-0" onPress={() => setCheckInPhoto(checkInId, undefined)}>
-            <Text>{t('checkIn.removePhoto')}</Text>
-          </Button>
+          <ConfirmDelete onConfirm={() => setCheckInPhoto(checkInId, undefined)}>
+            <Button variant="link" className="px-0">
+              <Text>{t('checkIn.removePhoto')}</Text>
+            </Button>
+          </ConfirmDelete>
         ) : null}
       </View>
     );

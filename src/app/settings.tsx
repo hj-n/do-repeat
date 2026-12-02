@@ -6,6 +6,7 @@ import { Pressable, View } from 'react-native';
 
 import { Screen } from '@/components/screen';
 import { TopBar } from '@/components/top-bar';
+import { ConfirmDelete } from '@/components/confirm-delete';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
@@ -38,7 +39,6 @@ export default function SettingsScreen() {
   const acceptOutgoingRequests = useAppStore((s) => s.acceptOutgoingRequests);
   const resetAll = useAppStore((s) => s.resetAll);
   const [done, setDone] = useState<string | null>(null);
-  const [confirmReset, setConfirmReset] = useState(false);
 
   const languages: { value: LanguageSetting; label: string }[] = [
     { value: 'system', label: t('settings.languageSystemCurrent', { language: t(`language.${deviceLanguage()}`) }) },
@@ -156,27 +156,16 @@ export default function SettingsScreen() {
               <Text className="text-foreground">{tool.label}</Text>
             </Button>
           ))}
-          {confirmReset ? (
-            <View className="flex-row flex-wrap items-center gap-4 py-1.5">
-              <Text className="font-semibold">{t('settings.resetConfirm')}</Text>
-              <Button variant="link" className="h-auto px-0" onPress={() => setConfirmReset(false)}>
-                <Text className="text-foreground">{t('settings.resetNo')}</Text>
-              </Button>
-              <Button
-                variant="link"
-                className="h-auto px-0"
-                onPress={() => {
-                  resetAll();
-                  router.replace('/onboarding');
-                }}>
-                <Text className="text-foreground">{t('settings.resetYes')}</Text>
-              </Button>
-            </View>
-          ) : (
-            <Button variant="link" className="h-auto px-0 py-1.5" onPress={() => setConfirmReset(true)}>
+          <ConfirmDelete
+            title={t('settings.resetConfirm')}
+            onConfirm={() => {
+              resetAll();
+              router.replace('/onboarding');
+            }}>
+            <Button variant="link" className="h-auto self-start px-0 py-1.5">
               <Text className="text-foreground">{t('settings.reset')}</Text>
             </Button>
-          )}
+          </ConfirmDelete>
           {done ? (
             <Text variant="muted" className="text-xs">
               {t('settings.toolDone', { tool: done })}

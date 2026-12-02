@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
 
+import { ConfirmDelete } from '@/components/confirm-delete';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { findPerson } from '@/data/sample-people';
@@ -35,9 +36,11 @@ export function CommentRow({ comment }: { comment: Comment }) {
           </Text>
           <Text className="text-muted-foreground text-xs">{timeAgo(comment.at, t, i18n.language)}</Text>
           {isMine ? (
-            <Button variant="link" size="sm" className="h-auto px-0" onPress={() => deleteComment(comment.id)}>
-              <Text className="text-muted-foreground text-xs">{t('post.deleteComment')}</Text>
-            </Button>
+            <ConfirmDelete description={comment.text} onConfirm={() => deleteComment(comment.id)}>
+              <Button variant="link" size="sm" className="h-auto px-0">
+                <Text className="text-muted-foreground text-xs">{t('post.deleteComment')}</Text>
+              </Button>
+            </ConfirmDelete>
           ) : null}
         </View>
         <Text>{comment.text}</Text>

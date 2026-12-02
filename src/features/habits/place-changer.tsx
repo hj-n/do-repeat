@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, View } from 'react-native';
 
+import { ConfirmDelete } from '@/components/confirm-delete';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { DEFAULT_RADIUS } from '@/lib/habits';
@@ -18,7 +19,7 @@ type Step =
 
 /**
  * 반복 자세히 > 장소 (선택).
- * 없으면 [추가], 있으면 이름·주소와 [수정] [삭제].
+ * 없으면 [추가], 있으면 이름·주소와 [수정] [삭제] (삭제는 한 번 물어봐요).
  * 추가·수정은 지금 있는 곳을 찾아 보여주고 [저장] [취소] (연속과 총 횟수는 그대로).
  */
 export function PlaceChanger({ habit }: { habit: Habit }) {
@@ -79,8 +80,9 @@ export function PlaceChanger({ habit }: { habit: Habit }) {
 
       {step.kind === 'found' ? (
         <View className="flex-row gap-2 pt-1">
-          <Button size="sm" className="rounded-full px-4" onPress={() => apply(step.coords, step.info)}>
-            <Text>{t('common.save')}</Text>
+          {/* 설정 같은 화면이라 색 없이 검정 */}
+          <Button size="sm" className="bg-foreground rounded-full px-4" onPress={() => apply(step.coords, step.info)}>
+            <Text className="text-background">{t('common.save')}</Text>
           </Button>
           <Button size="sm" variant="ghost" className="rounded-full px-4" onPress={() => setStep({ kind: 'idle' })}>
             <Text>{t('common.cancel')}</Text>
@@ -100,12 +102,14 @@ export function PlaceChanger({ habit }: { habit: Habit }) {
               className="h-auto px-0 py-1"
               accessibilityLabel={place ? t('habit.editPlace') : t('habit.addPlace')}
               onPress={locate}>
-              <Text>{place ? t('common.edit') : t('common.add')}</Text>
+              <Text className="text-foreground">{place ? t('common.edit') : t('common.add')}</Text>
             </Button>
             {place ? (
-              <Button variant="link" className="h-auto px-0 py-1" accessibilityLabel={t('habit.deletePlace')} onPress={remove}>
-                <Text className="text-muted-foreground">{t('common.delete')}</Text>
-              </Button>
+              <ConfirmDelete description={place.name} onConfirm={remove}>
+                <Button variant="link" className="h-auto px-0 py-1" accessibilityLabel={t('habit.deletePlace')}>
+                  <Text className="text-muted-foreground">{t('common.delete')}</Text>
+                </Button>
+              </ConfirmDelete>
             ) : null}
           </View>
           {note ? <Text className="text-muted-foreground text-sm">{note}</Text> : null}

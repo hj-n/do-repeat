@@ -38,7 +38,7 @@
       --color-destructive: #c93a40;
       --color-border: #e5e5ea;
       --color-input: #e5e5ea;
-      --color-ring: #2f49d1;
+      --color-ring: #a1a1a6; /* 입력칸 테두리: 강조색 없이 회색 */
       --color-subtle: #c7c7cc;
       /* charts: one hue; the track is a lighter step of the same blue */
       --color-chart: #2f49d1;
@@ -63,7 +63,7 @@
       --color-destructive: #ff7b81;
       --color-border: #38383a;
       --color-input: #38383a;
-      --color-ring: #8496ff;
+      --color-ring: #636366;
       --color-subtle: #48484a;
       /* charts: a slightly deeper blue than primary, checked against the black surface */
       --color-chart: #7a8cf8;
