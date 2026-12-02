@@ -30,6 +30,7 @@ export function sampleActivity(
   const comments: SampleComment[] = [];
   if (peopleIds.length === 0) return { likes, comments };
   for (const c of checkIns) {
+    if (c.bridged) continue;
     const posted = new Date(c.at).getTime();
     if (Number.isNaN(posted) || now - posted > WEEK || posted > now) continue;
     const postId = myCheckInPostId(c);

@@ -11,7 +11,7 @@ import { isCategoryId } from '@/lib/categories';
 import { habitTitle, isPresetId } from '@/lib/habits';
 import { useAppStore } from '@/store/app-store';
 
-/** 온보딩 3단계 (사진 인증): 확인하고 시작 */
+/** 온보딩 2단계: 확인하고 시작. 인증은 사진이 기본이고, 장소는 나중에 반복 자세히에서 더해요 */
 export default function ReadyScreen() {
   const { t } = useTranslation();
   const { preset, custom, category } = useLocalSearchParams<{ preset?: string; custom?: string; category?: string }>();
@@ -34,14 +34,14 @@ export default function ReadyScreen() {
           <Text>{t('common.start')}</Text>
         </Button>
       }>
-      <StepHeader step={3} total={3} />
+      <StepHeader step={2} total={2} />
       <View className="gap-2 pt-4">
         <Text className="text-2xl font-bold tracking-tight">{t('onboarding.ready.title')}</Text>
         <Text className="text-muted-foreground">{t('onboarding.ready.subtitle')}</Text>
       </View>
       <View className="gap-1 pt-6">
         <Text className="text-4xl font-extrabold tracking-tight">{habitTitle(draft, t)}</Text>
-        <Text className="text-muted-foreground">{t('onboarding.method.photoDescription')}</Text>
+        <Text className="text-muted-foreground">{t('onboarding.ready.how')}</Text>
       </View>
     </Screen>
   );

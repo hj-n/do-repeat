@@ -92,6 +92,7 @@ type MyCheckIn = {
   note?: string;
   answers?: Record<string, AnswerValue>;
   method?: VerifyMethod;
+  bridged?: boolean;
 };
 
 /** Builds my posts from my check-ins: one per check-in, plus milestones. */
@@ -109,8 +110,10 @@ export function myPosts(
     let previous: DateKey | null = null;
     for (const c of mine) {
       run = previous !== null && addDays(previous, 1) === c.day ? run + 1 : 1;
-      total += 1;
       previous = c.day;
+      // 광고로 이어간 날: 연속은 이어지지만 게시물은 없어요
+      if (c.bridged) continue;
+      total += 1;
       const ref = { preset: habit.preset, customTitle: habit.customTitle };
       posts.push({
         kind: 'checkIn',

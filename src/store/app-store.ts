@@ -67,6 +67,8 @@ export type CheckIn = {
   answers?: Record<string, AnswerValue>;
   /** 반복의 인증 방법과 다르게 인증한 날 (위치 반복인데 장소에 못 가서 사진으로) */
   method?: VerifyMethod;
+  /** 광고로 이어간 날: 연속에는 들어가고, 총 횟수·게시물에는 안 들어가요 (lib/bridge.ts) */
+  bridged?: boolean;
 };
 
 /** 한마디 최대 글자 수 */
@@ -139,8 +141,12 @@ type AppState = {
   /** 인증에 사진을 붙이거나 뗍니다 (위치 인증에도 사진을 남길 수 있어요) */
   setCheckInPhoto: (checkInId: string, photoUri: string | undefined) => void;
   setHabitCategory: (habitId: string, category: CategoryId) => void;
-  /** 위치 반복의 장소를 바꿔요. 바로 적용되고, 연속과 총 횟수는 그대로예요 */
+  /** 장소를 더하거나 바꿔요 (위치 인증이 켜져요). 바로 적용되고, 연속과 총 횟수는 그대로예요 */
   setHabitPlace: (habitId: string, place: Place) => void;
+  /** 장소를 빼요 (사진으로만 인증) */
+  removeHabitPlace: (habitId: string) => void;
+  /** 놓친 날들을 광고로 이어요 */
+  bridgeDays: (habitId: string, days: DateKey[]) => void;
   setReminders: (patch: Partial<ReminderSettings>) => void;
   addQuestion: (habitId: string, question: Omit<Question, 'id'>) => void;
   removeQuestion: (habitId: string, questionId: string) => void;
@@ -252,7 +258,21 @@ export const useAppStore = create<AppState>()(
         set((s) => ({ habits: s.habits.map((h) => (h.id === habitId ? { ...h, category } : h)) })),
 
       setHabitPlace: (habitId, place) =>
-        set((s) => ({ habits: s.habits.map((h) => (h.id === habitId ? { ...h, place } : h)) })),
+        set((s) => ({ habits: s.habits.map((h) => (h.id === habitId ? { ...h, place, method: 'location' } : h)) })),
+
+      removeHabitPlace: (habitId) =>
+        set((s) => ({
+          habits: s.habits.map((h) => (h.id === habitId ? { ...h, place: undefined, method: 'photo' } : h)),
+        })),
+
+      bridgeDays: (habitId, days) =>
+        set((s) => {
+          const taken = new Set(s.checkIns.filter((c) => c.habitId === habitId).map((c) => c.day));
+          const added: CheckIn[] = days
+            .filter((day) => !taken.has(day))
+            .map((day) => ({ id: newId(), habitId, day, at: `${day}T23:59:00`, bridged: true }));
+          return { checkIns: [...s.checkIns, ...added] };
+        }),
 
       setReminders: (patch) => set((s) => ({ reminders: { ...s.reminders, ...patch } })),
 
@@ -476,7 +496,21 @@ export function useFollowStatus(personId: string): FollowStatus {
   );
 }
 
+/** 연속(이어간 날 포함)과 총 횟수(진짜 인증만) */
 export function useStreak(habitId: string) {
-  const days = useCheckInDays(habitId);
-  return useMemo(() => summarizeStreak(days), [days]);
+  const checkIns = useAppStore((s) => s.checkIns);
+  return useMemo(() => {
+    const mine = checkIns.filter((c) => c.habitId === habitId);
+    const summary = summarizeStreak(mine.map((c) => c.day));
+    return { ...summary, total: new Set(mine.filter((c) => !c.bridged).map((c) => c.day)).size };
+  }, [checkIns, habitId]);
+}
+
+/** 광고로 이어간 날들 */
+export function useBridgedDays(habitId: string): DateKey[] {
+  const checkIns = useAppStore((s) => s.checkIns);
+  return useMemo(
+    () => checkIns.filter((c) => c.habitId === habitId && c.bridged).map((c) => c.day),
+    [checkIns, habitId],
+  );
 }

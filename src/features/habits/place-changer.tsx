@@ -15,15 +15,17 @@ type Step =
   | { kind: 'locating' }
   | { kind: 'found'; coords: Coordinates; info: PlaceInfo | null }
   | { kind: 'problem'; reason: 'denied' | 'unavailable' | 'mocked' }
-  | { kind: 'changed' };
+  | { kind: 'done'; message: 'added' | 'changed' | 'removed' };
 
 /**
- * 반복 자세히 > 장소: 이름·주소와 "여기로 바꾸기".
- * 지금 있는 곳을 찾아 보여주고, 한 번 더 누르면 바로 바뀌어요 (연속과 총 횟수는 그대로).
+ * 반복 자세히 > 장소 (선택).
+ * 없으면 "지금 있는 곳 추가", 있으면 이름·주소와 "여기로 바꾸기" · "장소 빼기".
+ * 지금 있는 곳을 찾아 보여주고, 한 번 더 누르면 바로 적용돼요 (연속과 총 횟수는 그대로).
  */
 export function PlaceChanger({ habit }: { habit: Habit }) {
   const { t } = useTranslation();
   const setHabitPlace = useAppStore((s) => s.setHabitPlace);
+  const removeHabitPlace = useAppStore((s) => s.removeHabitPlace);
   const [step, setStep] = useState<Step>({ kind: 'idle' });
   const place = habit.place;
 
@@ -44,8 +46,24 @@ export function PlaceChanger({ habit }: { habit: Habit }) {
       radius: place?.radius ?? DEFAULT_RADIUS,
       address: info?.address,
     });
-    setStep({ kind: 'changed' });
+    setStep({ kind: 'done', message: place ? 'changed' : 'added' });
   };
+
+  const remove = () => {
+    removeHabitPlace(habit.id);
+    setStep({ kind: 'done', message: 'removed' });
+  };
+
+  const note =
+    step.kind === 'done'
+      ? { added: t('habit.placeAdded'), changed: t('habit.placeChanged'), removed: t('habit.placeRemoved') }[step.message]
+      : step.kind === 'problem'
+        ? step.reason === 'denied'
+          ? t('checkIn.deniedTitle')
+          : step.reason === 'mocked'
+            ? t('checkIn.mockedTitle')
+            : t('checkIn.unavailableTitle')
+        : null;
 
   return (
     <View className="gap-3">
@@ -58,14 +76,14 @@ export function PlaceChanger({ habit }: { habit: Habit }) {
 
       {step.kind === 'found' ? (
         <View className="gap-2">
-          <Text className="text-muted-foreground text-sm">{t('habit.switchTo')}</Text>
+          <Text className="text-muted-foreground text-sm">{place ? t('habit.switchTo') : t('habit.addTo')}</Text>
           <View>
             <Text className="font-semibold">{step.info?.name || t('onboarding.place.defaultName')}</Text>
             {step.info?.address ? <Text className="text-muted-foreground text-sm">{step.info.address}</Text> : null}
           </View>
           <View className="flex-row gap-2 pt-1">
             <Button size="sm" className="rounded-full px-4" onPress={() => apply(step.coords, step.info)}>
-              <Text>{t('habit.switch')}</Text>
+              <Text>{place ? t('habit.switch') : t('habit.add')}</Text>
             </Button>
             <Button size="sm" variant="ghost" className="rounded-full px-4" onPress={() => setStep({ kind: 'idle' })}>
               <Text>{t('habit.cancel')}</Text>
@@ -79,15 +97,17 @@ export function PlaceChanger({ habit }: { habit: Habit }) {
         </View>
       ) : (
         <View className="items-start gap-1">
-          <Button variant="link" className="h-auto px-0 py-1" onPress={locate}>
-            <Text>{t('habit.changePlace')}</Text>
-          </Button>
-          {step.kind === 'changed' ? <Text className="text-muted-foreground text-sm">{t('habit.placeChanged')}</Text> : null}
-          {step.kind === 'problem' ? (
-            <Text className="text-muted-foreground text-sm">
-              {step.reason === 'denied' ? t('checkIn.deniedTitle') : step.reason === 'mocked' ? t('checkIn.mockedTitle') : t('checkIn.unavailableTitle')}
-            </Text>
-          ) : null}
+          <View className="flex-row flex-wrap gap-x-5">
+            <Button variant="link" className="h-auto px-0 py-1" onPress={locate}>
+              <Text>{place ? t('habit.changePlace') : t('habit.addPlace')}</Text>
+            </Button>
+            {place ? (
+              <Button variant="link" className="h-auto px-0 py-1" onPress={remove}>
+                <Text className="text-muted-foreground">{t('habit.removePlace')}</Text>
+              </Button>
+            ) : null}
+          </View>
+          {note ? <Text className="text-muted-foreground text-sm">{note}</Text> : null}
         </View>
       )}
     </View>

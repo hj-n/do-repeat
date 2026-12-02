@@ -6,10 +6,11 @@ import { weekdayInitial } from '@/lib/dates';
 import { thisWeek, toDateKey, type DateKey } from '@/lib/streak';
 import { cn } from '@/lib/utils';
 
-/** 이번 주 요일 글자: 한 날은 대표 색, 안 한 날은 회색, 아직 안 온 날은 더 옅게, 오늘은 밑줄 */
-export function WeekLetters({ days }: { days: DateKey[] }) {
+/** 이번 주 요일 글자: 한 날은 대표 색, 광고로 이어간 날은 옅은 대표 색, 안 한 날은 회색, 아직 안 온 날은 더 옅게, 오늘은 밑줄 */
+export function WeekLetters({ days, bridged = [] }: { days: DateKey[]; bridged?: DateKey[] }) {
   const { t, i18n } = useTranslation();
   const done = new Set(days);
+  const kept = new Set(bridged);
   const today = toDateKey();
   const week = thisWeek(today);
 
@@ -26,7 +27,13 @@ export function WeekLetters({ days }: { days: DateKey[] }) {
           key={day}
           className={cn(
             'w-3 text-center text-xs font-medium',
-            done.has(day) ? 'text-primary font-extrabold' : day > today ? 'text-subtle' : 'text-muted-foreground',
+            kept.has(day)
+              ? 'text-primary/40 font-extrabold'
+              : done.has(day)
+                ? 'text-primary font-extrabold'
+                : day > today
+                  ? 'text-subtle'
+                  : 'text-muted-foreground',
             day === today && 'underline'
           )}>
           {weekdayInitial(day, i18n.language)}

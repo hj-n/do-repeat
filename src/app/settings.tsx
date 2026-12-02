@@ -46,7 +46,7 @@ export default function SettingsScreen() {
     { value: 'ko', label: t('language.ko') },
   ];
   const tools: { label: string; disabled?: boolean; run: () => void }[] = [
-    // 반복 3개(운동 21일, 독서 9일, 물 마시기 6일 연속)로 바꿔요. 지금 반복과 인증은 지워져요
+    // 반복 3개(운동 21일, 독서 9일(어제 놓침), 물 마시기 6일 연속)로 바꿔요. 지금 반복과 인증은 지워져요
     { label: t('settings.loadSample'), run: () => loadSampleData(resolveLanguage(language)) },
     { label: t('settings.fillSample', { count: SAMPLE_DAYS }), disabled: !hasHabits, run: () => fillSampleHistory(SAMPLE_DAYS) },
     { label: t('settings.receiveFollows'), run: () => receiveSampleFollows(SAMPLE_FOLLOWER_IDS) },

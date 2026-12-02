@@ -12,7 +12,9 @@ import { Plus } from '@/lib/icons';
 import { AnswerFields } from '@/features/questions/answer-fields';
 import { takeCheckInPhoto } from '@/lib/photo';
 import { toDateKey } from '@/lib/streak';
-import { NOTE_MAX, useAppStore, useHabit } from '@/store/app-store';
+import { NOTE_MAX, useAppStore, useHabit, useStreak } from '@/store/app-store';
+
+import { BridgeOffer } from './bridge-offer';
 
 import { NoteInput } from './note-input';
 import { Notice } from './notice';
@@ -20,9 +22,6 @@ import { Notice } from './notice';
 type SuccessViewProps = {
   habitId: string;
   habitName: string;
-  streak: number;
-  /** 지금까지 인증한 횟수. 연속이 끊겼다 다시 시작한 날은 도장에 이 숫자를 찍어요 */
-  total: number;
   /** true면 "오늘은 이미 했어요" */
   already?: boolean;
   /** 방금 만든 인증 id. 있으면 한마디(와 사진)를 남기거나 고칠 수 있어요 */
@@ -32,10 +31,12 @@ type SuccessViewProps = {
 };
 
 /** 인증 성공: N일 연속 도장이 찍히는 화면 */
-export function SuccessView({ habitId, habitName, streak, total, already, checkInId, photoOptional }: SuccessViewProps) {
+export function SuccessView({ habitId, habitName, already, checkInId, photoOptional }: SuccessViewProps) {
   const theme = useTheme();
   const { t } = useTranslation();
   const questions = useHabit(habitId)?.questions ?? [];
+  // 도장 숫자는 저장된 기록에서 바로 읽어요 (광고로 이어가면 곧바로 바뀌게)
+  const { current: streak, total } = useStreak(habitId);
   // 다시 시작한 날은 "1 일 연속" 대신 "48 번째"
   const restart = streak <= 1 && total > 1;
   const stampNumber = restart ? total : streak;
@@ -91,6 +92,8 @@ export function SuccessView({ habitId, habitName, streak, total, already, checkI
         {already ? <Text className="text-muted-foreground">{t('success.alreadyTitle')}</Text> : null}
       </View>
 
+      {/* 놓친 날이 있으면: 광고 보고 이어가기 */}
+      <BridgeOffer habitId={habitId} />
       {checkInId ? <PhotoAttachment checkInId={checkInId} optional={!!photoOptional} /> : null}
       {checkInId && questions.length > 0 ? <AnswerFields checkInId={checkInId} questions={questions} /> : null}
       {checkInId ? <NoteEditor checkInId={checkInId} /> : null}

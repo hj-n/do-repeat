@@ -42,7 +42,7 @@ export default function WhatDoYouRepeat() {
     // 직접 쓴 글이 예시 이름과 같으면 예시로 저장
     const matched = preset ?? PRESETS.find((id) => t(`presets.${id}`) === text.trim());
     const params = matched ? { preset: matched } : { custom: text.trim(), category };
-    router.push({ pathname: '/onboarding/method', params });
+    router.push({ pathname: '/onboarding/ready', params });
   };
 
   return (
@@ -54,7 +54,7 @@ export default function WhatDoYouRepeat() {
       }>
       <View className="flex-row items-center gap-4">
         <View className="flex-1">
-          <StepHeader step={1} total={3} canGoBack={hasHabits} />
+          <StepHeader step={1} total={2} canGoBack={hasHabits} />
         </View>
         <LanguageSwitch />
       </View>

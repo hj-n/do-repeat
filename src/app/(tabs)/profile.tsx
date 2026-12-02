@@ -27,7 +27,7 @@ export default function ProfileScreen() {
   const profile = useAppStore((s) => s.profile);
   const social = useAppStore((s) => s.social);
   const habitCount = useAppStore((s) => s.habits.length);
-  const checkInCount = useAppStore((s) => s.checkIns.length);
+  const checkInCount = useAppStore((s) => s.checkIns.filter((c) => !c.bridged).length);
   const [tab, setTab] = useState<ProfileTab>('grid');
   const gridRows = useMemo(
     () => toGridRows(posts.filter((p): p is CheckInPost => p.kind === 'checkIn')),

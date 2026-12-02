@@ -51,11 +51,9 @@ export default function HabitScreen() {
       {/* 둘러보기에서 이 분류로 묶여요 */}
       <CategoryPicker value={habitCategory(habit)} onChange={(category) => setHabitCategory(habit.id, category)} />
 
-      {habit.method === 'location' ? (
-        <Section title={t('habit.place')} hint={t('habit.placePrivate')}>
-          <PlaceChanger habit={habit} />
-        </Section>
-      ) : null}
+      <Section title={t('habit.place')} hint={t('habit.placeHint')}>
+        <PlaceChanger habit={habit} />
+      </Section>
 
       <Section title={t('habit.questions')} hint={t('habit.questionsHint')}>
         <QuestionEditor habit={habit} />
@@ -71,6 +69,18 @@ export default function HabitScreen() {
         {recent.length === 0 ? <Text className="text-muted-foreground">{t('habit.noRecords')}</Text> : null}
         {recent.map((c, i) => {
           const answered = questions.filter((q) => c.answers?.[q.id] !== undefined);
+          if (c.bridged) {
+            // 광고로 이어간 날: 날짜와 한 줄만
+            return (
+              <Fragment key={c.id}>
+                {i > 0 ? <Separator /> : null}
+                <View className="flex-row items-baseline gap-2 py-3">
+                  <Text className="text-muted-foreground text-sm font-semibold">{formatShortDay(c.day, i18n.language)}</Text>
+                  <Text className="text-muted-foreground text-sm">{t('bridge.record')}</Text>
+                </View>
+              </Fragment>
+            );
+          }
           return (
             <Fragment key={c.id}>
               {i > 0 ? <Separator /> : null}

@@ -10,7 +10,6 @@ import { getCurrentPosition } from '@/lib/location';
 import { summarizeStreak } from '@/lib/streak';
 import { useAppStore, useStreak, type Habit } from '@/store/app-store';
 
-import { Notice } from './notice';
 import { PhotoCheckIn } from './photo-check-in';
 import { PreviewPositionControl } from './preview-position-control';
 import { SuccessView } from './success-view';
@@ -24,8 +23,8 @@ type Phase =
   | { kind: 'unavailable' };
 
 /**
- * 위치 인증: 화면을 열면 바로 현재 위치를 확인하고,
- * 등록한 장소 반경 안이면 그 자리에서 인증됩니다.
+ * 장소가 있는 반복: 화면을 열면 바로 현재 위치를 확인하고, 장소 반경 안이면 그 자리에서 인증돼요.
+ * 장소가 아니면(멀거나 위치를 못 쓰면) 같은 화면에서 바로 사진으로 인증해요.
  */
 export function LocationCheckIn({ habit }: { habit: Habit }) {
   const { t } = useTranslation();
@@ -34,8 +33,7 @@ export function LocationCheckIn({ habit }: { habit: Habit }) {
   // 화면을 열 때 이미 인증했는지 (이 화면에서 인증하면 바뀌지 않도록 처음 값만 기억)
   const [alreadyDone] = useState(streak.doneToday);
   const [phase, setPhase] = useState<Phase>({ kind: 'checking' });
-  // 장소에 못 가는 날: 사진으로 대신 (그날 기록은 사진 인증으로 남아요)
-  const [byPhoto, setByPhoto] = useState(false);
+
   const place = habit.place;
 
   /** 현재 위치를 확인하고, 장소 안이면 인증을 기록한 뒤 결과를 돌려줍니다 */
@@ -74,66 +72,54 @@ export function LocationCheckIn({ habit }: { habit: Habit }) {
   };
 
   if (alreadyDone) {
-    return <SuccessView habitId={habit.id} habitName={habitTitle(habit, t)} streak={streak.current} total={streak.total} already />;
-  }
-  if (byPhoto) {
-    return <PhotoCheckIn habit={habit} insteadOfLocation />;
+    return <SuccessView habitId={habit.id} habitName={habitTitle(habit, t)} already />;
   }
   if (phase.kind === 'success') {
     return (
       <SuccessView
         habitId={habit.id}
         habitName={habitTitle(habit, t)}
-        streak={phase.streak}
-        total={phase.total}
         checkInId={phase.checkInId}
         photoOptional
       />
     );
   }
 
-  return (
-    <View className="flex-1 justify-between gap-8">
-      {phase.kind === 'checking' ? (
+  if (phase.kind === 'checking') {
+    return (
+      <View className="flex-1 justify-between gap-8">
         <View className="items-center gap-3 pt-24">
           <ActivityIndicator size="large" colorClassName="accent-primary" />
           <Text className="font-semibold">{t('checkIn.checking')}</Text>
           {place ? <Text className="text-muted-foreground">{place.name}</Text> : null}
         </View>
-      ) : (
-        <View className="gap-4 pt-6">
-          {phase.kind === 'tooFar' && place ? (
-            <Notice
-              title={t('checkIn.tooFarTitle')}
-              body={t('checkIn.tooFar', { distance: formatDistance(phase.distance), place: place.name })}
-            />
-          ) : null}
-          {phase.kind === 'denied' ? <Notice title={t('checkIn.deniedTitle')} body={t('checkIn.denied')} /> : null}
-          {phase.kind === 'mocked' ? <Notice title={t('checkIn.mockedTitle')} body={t('checkIn.mocked')} /> : null}
-          {phase.kind === 'unavailable' ? (
-            <Notice title={t('checkIn.unavailableTitle')} body={t('checkIn.unavailable')} />
-          ) : null}
+        <PreviewPositionControl />
+      </View>
+    );
+  }
 
-          <Button size="lg" onPress={retry}>
-            <Text>{t('common.retry')}</Text>
+  // 장소가 아니면(멀거나, 위치를 못 쓰면) 바로 사진으로: 한 줄 안내 + 사진 인증
+  const away =
+    phase.kind === 'tooFar'
+      ? t('checkIn.away', { distance: formatDistance(phase.distance) })
+      : phase.kind === 'mocked'
+        ? t('checkIn.awayMocked')
+        : t('checkIn.awayNoLocation');
+  return (
+    <View className="flex-1 gap-2">
+      <View className="flex-row flex-wrap items-center gap-x-3">
+        <Text className="text-muted-foreground text-sm">{away}</Text>
+        <Button variant="link" className="h-auto px-0 py-1" onPress={retry}>
+          <Text className="text-sm">{t('checkIn.checkAgain')}</Text>
+        </Button>
+        {phase.kind === 'denied' ? (
+          <Button variant="link" className="h-auto px-0 py-1" onPress={() => Linking.openSettings()}>
+            <Text className="text-sm">{t('common.openSettings')}</Text>
           </Button>
-          {phase.kind === 'denied' ? (
-            <Button variant="link" onPress={() => Linking.openSettings()}>
-              <Text>{t('common.openSettings')}</Text>
-            </Button>
-          ) : null}
-          {phase.kind === 'tooFar' || phase.kind === 'denied' || phase.kind === 'unavailable' ? (
-            <View className="gap-1 pt-2">
-              <Button variant="secondary" size="lg" onPress={() => setByPhoto(true)}>
-                <Text>{t('checkIn.photoInstead')}</Text>
-              </Button>
-              <Text className="text-muted-foreground text-center text-sm">{t('checkIn.photoInsteadHint')}</Text>
-            </View>
-          ) : null}
-        </View>
-      )}
-
-      <PreviewPositionControl onChange={() => phase.kind !== 'checking' && retry()} />
+        ) : null}
+      </View>
+      <PhotoCheckIn habit={habit} insteadOfLocation />
+      <PreviewPositionControl onChange={retry} />
     </View>
   );
 }

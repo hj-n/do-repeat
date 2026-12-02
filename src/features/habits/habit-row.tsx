@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
 
@@ -8,7 +9,8 @@ import { Text } from '@/components/ui/text';
 import { habitTitle } from '@/lib/habits';
 import { Check } from '@/lib/icons';
 import { cn } from '@/lib/utils';
-import { useCheckInDays, useStreak, type Habit } from '@/store/app-store';
+import { bridgeableGap } from '@/lib/bridge';
+import { useBridgedDays, useCheckInDays, useStreak, type Habit } from '@/store/app-store';
 
 import { WeekLetters } from './week-letters';
 
@@ -17,6 +19,10 @@ export function HabitRow({ habit }: { habit: Habit }) {
   const { t } = useTranslation();
   const days = useCheckInDays(habit.id);
   const streak = useStreak(habit.id);
+  const bridged = useBridgedDays(habit.id);
+  // 놓친 날이 1~7일이면 연속이 "멈춤": 오늘 인증하면서 광고로 이을 수 있어요
+  const paused = streak.current === 0;
+  const gap = useMemo(() => (paused ? bridgeableGap(days) : null), [paused, days]);
   const name = habitTitle(habit, t);
   const done = streak.doneToday;
 
@@ -35,15 +41,19 @@ export function HabitRow({ habit }: { habit: Habit }) {
             {habit.place?.name ?? t(`method.${habit.method}`)}
           </Text>
         </View>
-        <WeekLetters days={days} />
+        <WeekLetters days={days} bridged={bridged} />
       </Pressable>
 
       {/* 큰 숫자는 연속, 그 아래 총 횟수. 끊겨도 0 대신 "오늘부터"와 쌓인 횟수가 보여요 */}
       <View
         accessible
         accessibilityLabel={[
-          streak.current > 0 ? t('streak.day', { count: streak.current }) : t('streak.start'),
-          streak.total > 0 ? t('streak.total', { count: streak.total }) : null,
+          streak.current > 0
+            ? t('streak.day', { count: streak.current })
+            : gap
+              ? `${t('streak.day', { count: gap.streakBefore })}, ${t('bridge.missed', { count: gap.missed.length })}`
+              : t('streak.start'),
+          streak.total > 0 && !gap ? t('streak.total', { count: streak.total }) : null,
         ]
           .filter(Boolean)
           .join(', ')}
@@ -53,10 +63,18 @@ export function HabitRow({ habit }: { habit: Habit }) {
             <Text className="text-primary text-2xl leading-7 font-bold tabular-nums">{streak.current}</Text>
             <Text className="text-muted-foreground text-xs font-medium">{t('streak.unit')}</Text>
           </>
+        ) : gap ? (
+          // 멈춤: 숫자는 회색, 아래에 놓친 날
+          <>
+            <Text className="text-muted-foreground text-2xl leading-7 font-bold tabular-nums">{gap.streakBefore}</Text>
+            <Text className="text-muted-foreground text-xs font-medium">{t('streak.unit')}</Text>
+          </>
         ) : (
           <Text className="text-muted-foreground text-sm font-semibold">{t('streak.start')}</Text>
         )}
-        {streak.total > 0 ? (
+        {gap ? (
+          <Text className="text-destructive text-xs font-medium">{t('bridge.missed', { count: gap.missed.length })}</Text>
+        ) : streak.total > 0 ? (
           <Text className="text-muted-foreground/80 text-xs tabular-nums">{t('streak.total', { count: streak.total })}</Text>
         ) : null}
       </View>

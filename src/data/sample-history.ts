@@ -3,7 +3,7 @@
  * 통계 그래프와 피드를 바로 볼 수 있게, 오늘을 기준으로 날짜를 만들어요.
  *
  * - 운동 (위치): 어제까지 21일 연속, 그 전에 5일 하고 끊김. 운동 시간이 점점 늘어요.
- * - 독서 (사진): 어제까지 9일 연속, 그 전에는 띄엄띄엄.
+ * - 독서 (사진): 그저께까지 9일 연속이고 어제 놓쳤어요 (오늘 인증하면 광고로 이을 수 있어요). 그 전에는 띄엄띄엄.
  * - 물 마시기 (사진): 오늘까지 6일 연속.
  */
 import type { AppLanguage } from '@/i18n';
@@ -39,9 +39,9 @@ const NOTES: Record<'exercise' | 'reading' | 'water', Record<number, Copy>> = {
     21: { ko: '다시 시작', en: 'Starting again.' },
   },
   reading: {
-    1: { ko: '한 챕터 끝', en: 'Finished a chapter.' },
-    4: { ko: '자기 전에 조금', en: 'A few pages before bed.' },
-    9: { ko: '새 책 시작', en: 'New book.' },
+    2: { ko: '한 챕터 끝', en: 'Finished a chapter.' },
+    5: { ko: '자기 전에 조금', en: 'A few pages before bed.' },
+    10: { ko: '새 책 시작', en: 'New book.' },
   },
   water: {
     0: { ko: '아침에 한 잔부터', en: 'Started with a glass in the morning.' },
@@ -134,8 +134,8 @@ export function buildSampleData(language: AppLanguage): { habits: Habit[]; check
     ],
     createdAt: createdAt(20),
   };
-  // 어제까지 9일 연속, 그 전에는 11~14일 전, 16일 전, 18~20일 전
-  const readingEntries: Entry[] = [...range(1, 9), ...range(11, 14), 16, ...range(18, 20)].map((d) => ({
+  // 어제(1일 전)는 놓쳤어요: 홈에서 "1일 놓침", 오늘 인증하면 이어가기를 물어봐요
+  const readingEntries: Entry[] = [...range(2, 10), ...range(12, 15), 17, ...range(19, 21)].map((d) => ({
     daysAgo: d,
     time: [22, (d * 23) % 60],
     photo: 'books',
