@@ -82,7 +82,7 @@ export default function FeedScreen() {
             )}
           </>
         }
-        empty={<EmptyState title={t('feed.emptyFollowingTitle')} body={t('feed.emptyFollowing')} />}
+        empty={<EmptyState body={t('feed.emptyFollowing')} />}
       />
     );
   }

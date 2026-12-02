@@ -66,7 +66,6 @@ export default function UserScreen() {
             <View className="items-center gap-2 py-8">
               <Icon as={Lock} className="text-muted-foreground size-6" />
               <Text className="font-semibold">{t('user.lockedTitle')}</Text>
-              <Text className="text-muted-foreground text-center text-sm">{t('user.locked')}</Text>
             </View>
           ) : null}
         </>

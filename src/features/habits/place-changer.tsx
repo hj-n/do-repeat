@@ -14,13 +14,12 @@ type Step =
   | { kind: 'idle' }
   | { kind: 'locating' }
   | { kind: 'found'; coords: Coordinates; info: PlaceInfo | null }
-  | { kind: 'problem'; reason: 'denied' | 'unavailable' | 'mocked' }
-  | { kind: 'done'; message: 'added' | 'changed' | 'removed' };
+  | { kind: 'problem'; reason: 'denied' | 'unavailable' | 'mocked' };
 
 /**
  * 반복 자세히 > 장소 (선택).
- * 없으면 "지금 있는 곳 추가", 있으면 이름·주소와 "여기로 바꾸기" · "장소 빼기".
- * 지금 있는 곳을 찾아 보여주고, 한 번 더 누르면 바로 적용돼요 (연속과 총 횟수는 그대로).
+ * 없으면 [추가], 있으면 이름·주소와 [수정] [삭제].
+ * 추가·수정은 지금 있는 곳을 찾아 보여주고 [저장] [취소] (연속과 총 횟수는 그대로).
  */
 export function PlaceChanger({ habit }: { habit: Habit }) {
   const { t } = useTranslation();
@@ -46,49 +45,46 @@ export function PlaceChanger({ habit }: { habit: Habit }) {
       radius: place?.radius ?? DEFAULT_RADIUS,
       address: info?.address,
     });
-    setStep({ kind: 'done', message: place ? 'changed' : 'added' });
+    setStep({ kind: 'idle' });
   };
 
   const remove = () => {
     removeHabitPlace(habit.id);
-    setStep({ kind: 'done', message: 'removed' });
+    setStep({ kind: 'idle' });
   };
 
   const note =
-    step.kind === 'done'
-      ? { added: t('habit.placeAdded'), changed: t('habit.placeChanged'), removed: t('habit.placeRemoved') }[step.message]
-      : step.kind === 'problem'
-        ? step.reason === 'denied'
-          ? t('checkIn.deniedTitle')
-          : step.reason === 'mocked'
-            ? t('checkIn.mockedTitle')
-            : t('checkIn.unavailableTitle')
-        : null;
+    step.kind === 'problem'
+      ? step.reason === 'denied'
+        ? t('checkIn.deniedTitle')
+        : step.reason === 'mocked'
+          ? t('checkIn.mockedTitle')
+          : t('checkIn.unavailableTitle')
+      : null;
+
+  // 찾은 곳이 있으면 그곳을, 아니면 지금 장소를 보여줘요
+  const shown =
+    step.kind === 'found'
+      ? { name: step.info?.name || t('onboarding.place.defaultName'), address: step.info?.address }
+      : place;
 
   return (
-    <View className="gap-3">
-      {place ? (
+    <View className="gap-2">
+      {shown ? (
         <View>
-          <Text className="font-semibold">{place.name}</Text>
-          {place.address ? <Text className="text-muted-foreground text-sm">{place.address}</Text> : null}
+          <Text className="font-semibold">{shown.name}</Text>
+          {shown.address ? <Text className="text-muted-foreground text-sm">{shown.address}</Text> : null}
         </View>
       ) : null}
 
       {step.kind === 'found' ? (
-        <View className="gap-2">
-          <Text className="text-muted-foreground text-sm">{place ? t('habit.switchTo') : t('habit.addTo')}</Text>
-          <View>
-            <Text className="font-semibold">{step.info?.name || t('onboarding.place.defaultName')}</Text>
-            {step.info?.address ? <Text className="text-muted-foreground text-sm">{step.info.address}</Text> : null}
-          </View>
-          <View className="flex-row gap-2 pt-1">
-            <Button size="sm" className="rounded-full px-4" onPress={() => apply(step.coords, step.info)}>
-              <Text>{place ? t('habit.switch') : t('habit.add')}</Text>
-            </Button>
-            <Button size="sm" variant="ghost" className="rounded-full px-4" onPress={() => setStep({ kind: 'idle' })}>
-              <Text>{t('habit.cancel')}</Text>
-            </Button>
-          </View>
+        <View className="flex-row gap-2 pt-1">
+          <Button size="sm" className="rounded-full px-4" onPress={() => apply(step.coords, step.info)}>
+            <Text>{t('common.save')}</Text>
+          </Button>
+          <Button size="sm" variant="ghost" className="rounded-full px-4" onPress={() => setStep({ kind: 'idle' })}>
+            <Text>{t('common.cancel')}</Text>
+          </Button>
         </View>
       ) : step.kind === 'locating' ? (
         <View className="flex-row items-center gap-2">
@@ -98,12 +94,17 @@ export function PlaceChanger({ habit }: { habit: Habit }) {
       ) : (
         <View className="items-start gap-1">
           <View className="flex-row flex-wrap gap-x-5">
-            <Button variant="link" className="h-auto px-0 py-1" onPress={locate}>
-              <Text>{place ? t('habit.changePlace') : t('habit.addPlace')}</Text>
+            {/* 화면에는 "수정", 읽어주기에는 "장소 수정" */}
+            <Button
+              variant="link"
+              className="h-auto px-0 py-1"
+              accessibilityLabel={place ? t('habit.editPlace') : t('habit.addPlace')}
+              onPress={locate}>
+              <Text>{place ? t('common.edit') : t('common.add')}</Text>
             </Button>
             {place ? (
-              <Button variant="link" className="h-auto px-0 py-1" onPress={remove}>
-                <Text className="text-muted-foreground">{t('habit.removePlace')}</Text>
+              <Button variant="link" className="h-auto px-0 py-1" accessibilityLabel={t('habit.deletePlace')} onPress={remove}>
+                <Text className="text-muted-foreground">{t('common.delete')}</Text>
               </Button>
             ) : null}
           </View>
