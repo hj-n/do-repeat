@@ -59,10 +59,7 @@ export default function WhatDoYouRepeat() {
         <LanguageSwitch />
       </View>
 
-      <View className="gap-2 pt-4">
-        <Text className="text-4xl font-extrabold tracking-tight">{t('onboarding.what.title')}</Text>
-        <Text className="text-muted-foreground">{t('onboarding.what.subtitle')}</Text>
-      </View>
+      <Text className="pt-4 text-4xl font-extrabold tracking-tight">{t('onboarding.what.title')}</Text>
 
       <Input
         value={value}

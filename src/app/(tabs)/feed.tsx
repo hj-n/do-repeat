@@ -74,14 +74,9 @@ export default function FeedScreen() {
           <>
             {top}
             {!followsAnyone ? (
-              <View className="flex-row flex-wrap items-center gap-x-2">
-                <Text variant="muted" className="text-sm">
-                  {t('feed.followingHint')}
-                </Text>
-                <Button variant="link" className="h-auto px-0" onPress={() => router.push('/discover')}>
-                  <Text className="text-sm">{t('feed.findPeople')}</Text>
-                </Button>
-              </View>
+              <Button variant="link" className="h-auto self-start px-0" onPress={() => router.push('/discover')}>
+                <Text className="text-sm">{t('feed.findPeople')}</Text>
+              </Button>
             ) : (
               <></>
             )}

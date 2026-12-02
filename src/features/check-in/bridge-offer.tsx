@@ -15,7 +15,7 @@ export function adLabel(ads: number[], t: TFunction): string {
 }
 
 /**
- * 오늘 인증한 뒤: 놓친 날(1~7일)이 있으면 "놓친 3일을 이어갈까요?"
+ * 오늘 인증한 뒤: 놓친 날(1~7일)이 있으면 "21일 연속, 이어갈까요?" · "3일 놓침 · 광고 30초 2개"
  * 사용자가 고를 때만 광고를 봐요 (보상형). 안 누르면 그냥 새로 시작해요.
  */
 export function BridgeOffer({ habitId }: { habitId: string }) {
@@ -28,8 +28,8 @@ export function BridgeOffer({ habitId }: { habitId: string }) {
   return (
     <View className="gap-3">
       <View className="gap-1">
-        <Text className="text-[17px] font-semibold">{t('bridge.offerTitle', { count: gap.missed.length })}</Text>
-        <Text className="text-muted-foreground">{t('bridge.offerBody', { ad: adLabel(ads, t), streak: gap.streakBefore })}</Text>
+        <Text className="text-[17px] font-semibold">{t('bridge.offerTitle', { count: gap.streakBefore })}</Text>
+        <Text className="text-muted-foreground text-sm">{t('bridge.offerBody', { count: gap.missed.length, ad: adLabel(ads, t) })}</Text>
       </View>
       <Button variant="secondary" size="lg" onPress={() => router.push({ pathname: '/bridge/[id]', params: { id: habitId } })}>
         <Text>{t('bridge.watch')}</Text>

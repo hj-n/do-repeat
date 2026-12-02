@@ -69,10 +69,9 @@ export function PhotoCheckIn({ habit, insteadOfLocation = false }: { habit: Habi
       {photo ? (
         <Image source={{ uri: photo }} className="aspect-[3/4] w-full rounded-xl" accessibilityIgnoresInvertColors />
       ) : (
-        // 사진 찍기 전: 카메라 그림과 한 줄 안내를 가운데에
-        <View className="items-center gap-3 py-16">
+        // 사진 찍기 전: 카메라 그림만 가운데에
+        <View className="items-center py-16">
           <Icon as={Camera} className="text-muted-foreground size-9" strokeWidth={1.5} />
-          <Text className="text-muted-foreground text-center">{t('checkIn.photoHint')}</Text>
         </View>
       )}
 

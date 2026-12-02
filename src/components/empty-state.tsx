@@ -8,7 +8,7 @@ export function EmptyState({ title, body, children }: { title?: string; body: st
   return (
     <View className="items-center gap-1 py-8">
       {title ? <Text className="text-center font-semibold">{title}</Text> : null}
-      <Text className="text-muted-foreground text-center">{body}</Text>
+      <Text className="text-muted-foreground text-center text-sm">{body}</Text>
       {children ? <View className="mt-2">{children}</View> : null}
     </View>
   );

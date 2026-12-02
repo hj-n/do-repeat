@@ -35,11 +35,8 @@ export default function ReadyScreen() {
         </Button>
       }>
       <StepHeader step={2} total={2} />
-      <View className="gap-2 pt-4">
-        <Text className="text-2xl font-bold tracking-tight">{t('onboarding.ready.title')}</Text>
-        <Text className="text-muted-foreground">{t('onboarding.ready.subtitle')}</Text>
-      </View>
-      <View className="gap-1 pt-6">
+      <View className="gap-1 pt-4">
+        <Text className="text-muted-foreground font-medium">{t('onboarding.ready.title')}</Text>
         <Text className="text-4xl font-extrabold tracking-tight">{habitTitle(draft, t)}</Text>
         <Text className="text-muted-foreground">{t('onboarding.ready.how')}</Text>
       </View>

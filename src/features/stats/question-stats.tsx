@@ -31,7 +31,7 @@ export function QuestionStats({ habit }: { habit: Habit }) {
   const anyAnswer = questions.some((q) => answersFor(q).some((v) => v !== undefined));
 
   if (questions.length === 0) return null;
-  if (!anyAnswer) return <Text className="text-muted-foreground">{t('stats.empty')}</Text>;
+  if (!anyAnswer) return <Text className="text-muted-foreground text-sm">{t('stats.empty')}</Text>;
 
   return (
     <View className="gap-8">

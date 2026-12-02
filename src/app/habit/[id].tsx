@@ -56,11 +56,11 @@ export default function HabitScreen() {
         </View>
       </Section>
 
-      <Section title={t('habit.place')} hint={t('habit.placeHint')}>
+      <Section title={t('habit.place')} optional>
         <PlaceChanger habit={habit} />
       </Section>
 
-      <Section title={t('habit.questions')} hint={t('habit.questionsHint')}>
+      <Section title={t('habit.questions')} optional>
         <QuestionEditor habit={habit} />
       </Section>
 
@@ -71,7 +71,7 @@ export default function HabitScreen() {
       ) : null}
 
       <Section title={t('habit.recent')}>
-        {recent.length === 0 ? <Text className="text-muted-foreground">{t('habit.noRecords')}</Text> : null}
+        {recent.length === 0 ? <Text className="text-muted-foreground text-sm">{t('habit.noRecords')}</Text> : null}
         {recent.map((c, i) => {
           const answered = questions.filter((q) => c.answers?.[q.id] !== undefined);
           if (c.bridged) {
@@ -120,18 +120,18 @@ export default function HabitScreen() {
   );
 }
 
-function Section({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
+/** 구역 제목. 없어도 되는 구역은 제목 옆에 작게 "선택" */
+function Section({ title, optional, children }: { title: string; optional?: boolean; children: ReactNode }) {
+  const { t } = useTranslation();
   return (
-    <View className="gap-1">
-      <Text variant="muted" className="font-medium">
-        {title}
-      </Text>
-      {hint ? (
-        <Text variant="muted" className="text-xs">
-          {hint}
+    <View className="gap-2">
+      <View className="flex-row items-baseline gap-1.5">
+        <Text variant="muted" className="font-medium">
+          {title}
         </Text>
-      ) : null}
-      <View className="pt-1">{children}</View>
+        {optional ? <Text className="text-muted-foreground/70 text-xs">{t('common.optional')}</Text> : null}
+      </View>
+      {children}
     </View>
   );
 }

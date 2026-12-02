@@ -37,9 +37,9 @@ export function QuestionEditor({ habit }: { habit: Habit }) {
 
   return (
     <View className="gap-4">
-      <View>
-        {questions.length === 0 ? <Text className="text-muted-foreground py-2">{t('habit.noQuestions')}</Text> : null}
-        {questions.map((q, i) => (
+      {questions.length > 0 ? (
+        <View>
+          {questions.map((q, i) => (
           <Fragment key={q.id}>
             {i > 0 ? <Separator /> : null}
             <View className="flex-row items-center gap-3 py-3">
@@ -54,8 +54,9 @@ export function QuestionEditor({ habit }: { habit: Habit }) {
               </Button>
             </View>
           </Fragment>
-        ))}
-      </View>
+          ))}
+        </View>
+      ) : null}
 
       {full ? (
         <Text variant="muted" className="text-xs">
