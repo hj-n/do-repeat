@@ -295,6 +295,8 @@ const ko: Translation = {
   },
   habit: {
     name: '이름',
+    moveUp: '위로',
+    moveDown: '아래로',
     recordsGroup: '기록',
     settingsGroup: '설정',
     addPlace: '장소 추가',
@@ -309,7 +311,7 @@ const ko: Translation = {
     questionLabel: '질문',
     questionPlaceholder: '몇 시간 잤나요?',
     typeLabel: '답 형식',
-    typeYesNo: '예 / 아니오',
+    typeYesNo: '예/아니오',
     typeNumber: '숫자',
     remove: '삭제',
     limit: '최대 {{count}}개',

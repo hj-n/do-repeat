@@ -153,6 +153,8 @@ type AppState = {
   setReminders: (patch: Partial<ReminderSettings>) => void;
   addQuestion: (habitId: string, question: Omit<Question, 'id'>) => void;
   removeQuestion: (habitId: string, questionId: string) => void;
+  /** 질문 순서 바꾸기 (-1 위로, 1 아래로). 인증 화면, 피드, 통계가 이 순서를 따라요 */
+  moveQuestion: (habitId: string, questionId: string, delta: -1 | 1) => void;
   /** 답을 저장합니다. undefined면 지워요 */
   setAnswer: (checkInId: string, questionId: string, value: AnswerValue | undefined) => void;
   addComment: (postId: string, text: string) => void;
@@ -308,6 +310,19 @@ export const useAppStore = create<AppState>()(
           habits: s.habits.map((h) =>
             h.id === habitId ? { ...h, questions: (h.questions ?? []).filter((q) => q.id !== questionId) } : h,
           ),
+        })),
+
+      moveQuestion: (habitId, questionId, delta) =>
+        set((s) => ({
+          habits: s.habits.map((h) => {
+            if (h.id !== habitId) return h;
+            const questions = [...(h.questions ?? [])];
+            const from = questions.findIndex((q) => q.id === questionId);
+            const to = from + delta;
+            if (from < 0 || to < 0 || to >= questions.length) return h;
+            [questions[from], questions[to]] = [questions[to], questions[from]];
+            return { ...h, questions };
+          }),
         })),
 
       setAnswer: (checkInId, questionId, value) =>

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, View } from 'react-native';
 
 import { ConfirmDelete } from '@/components/confirm-delete';
+import { SectionHeader } from '@/components/section-header';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { DEFAULT_RADIUS } from '@/lib/habits';
@@ -18,9 +19,9 @@ type Step =
   | { kind: 'problem'; reason: 'denied' | 'unavailable' | 'mocked' };
 
 /**
- * 반복 자세히 > 장소 (선택).
- * 없으면 [추가], 있으면 이름·주소와 [수정] [삭제] (삭제는 한 번 물어봐요).
- * 추가·수정은 지금 있는 곳을 찾아 보여주고 [저장] [취소] (연속과 총 횟수는 그대로).
+ * 반복 자세히 > 설정 > 장소 (선택). 제목 줄까지 그려요.
+ * 없으면 제목 오른쪽에 [추가], 있으면 이름·주소 한 줄 오른쪽에 [수정] [삭제] (삭제는 한 번 물어봐요).
+ * 추가·수정은 지금 있는 곳을 찾아 보여주고 오른쪽에 [취소] [저장] (연속과 총 횟수는 그대로).
  */
 export function PlaceChanger({ habit }: { habit: Habit }) {
   const { t } = useTranslation();
@@ -68,53 +69,67 @@ export function PlaceChanger({ habit }: { habit: Habit }) {
     step.kind === 'found'
       ? { name: step.info?.name || t('onboarding.place.defaultName'), address: step.info?.address }
       : place;
+  const busy = step.kind === 'locating' || step.kind === 'found';
 
   return (
     <View className="gap-2">
+      <SectionHeader
+        title={t('habit.place')}
+        optional
+        action={
+          !place && !busy ? (
+            <Button variant="link" className="h-auto px-0 py-0" accessibilityLabel={t('habit.addPlace')} onPress={locate}>
+              <Text className="text-foreground text-sm">{t('common.add')}</Text>
+            </Button>
+          ) : null
+        }
+      />
+
+      {/* 한 줄: 왼쪽에 이름·주소, 오른쪽에 버튼 */}
       {shown ? (
-        <View>
-          <Text className="font-semibold">{shown.name}</Text>
-          {shown.address ? <Text className="text-muted-foreground text-sm">{shown.address}</Text> : null}
+        <View className="flex-row items-center gap-3">
+          <View className="min-w-0 flex-1">
+            <Text className="font-semibold" numberOfLines={1}>
+              {shown.name}
+            </Text>
+            {shown.address ? (
+              <Text className="text-muted-foreground text-sm" numberOfLines={1}>
+                {shown.address}
+              </Text>
+            ) : null}
+          </View>
+          {step.kind === 'found' ? (
+            <View className="flex-row items-center gap-1">
+              <Button variant="ghost" size="sm" className="px-3" onPress={() => setStep({ kind: 'idle' })}>
+                <Text className="text-muted-foreground">{t('common.cancel')}</Text>
+              </Button>
+              {/* 설정 같은 화면이라 색 없이 검정 */}
+              <Button size="sm" className="bg-foreground rounded-full px-4" onPress={() => apply(step.coords, step.info)}>
+                <Text className="text-background">{t('common.save')}</Text>
+              </Button>
+            </View>
+          ) : place && step.kind !== 'locating' ? (
+            <View className="flex-row items-center gap-4">
+              <Button variant="link" className="h-auto px-0 py-1" accessibilityLabel={t('habit.editPlace')} onPress={locate}>
+                <Text className="text-foreground text-sm">{t('common.edit')}</Text>
+              </Button>
+              <ConfirmDelete description={place.name} onConfirm={remove}>
+                <Button variant="link" className="h-auto px-0 py-1" accessibilityLabel={t('habit.deletePlace')}>
+                  <Text className="text-muted-foreground text-sm">{t('common.delete')}</Text>
+                </Button>
+              </ConfirmDelete>
+            </View>
+          ) : null}
         </View>
       ) : null}
 
-      {step.kind === 'found' ? (
-        <View className="flex-row gap-2 pt-1">
-          {/* 설정 같은 화면이라 색 없이 검정 */}
-          <Button size="sm" className="bg-foreground rounded-full px-4" onPress={() => apply(step.coords, step.info)}>
-            <Text className="text-background">{t('common.save')}</Text>
-          </Button>
-          <Button size="sm" variant="ghost" className="rounded-full px-4" onPress={() => setStep({ kind: 'idle' })}>
-            <Text>{t('common.cancel')}</Text>
-          </Button>
-        </View>
-      ) : step.kind === 'locating' ? (
+      {step.kind === 'locating' ? (
         <View className="flex-row items-center gap-2">
           <ActivityIndicator size="small" colorClassName="accent-muted-foreground" />
           <Text className="text-muted-foreground text-sm">{t('onboarding.place.locating')}</Text>
         </View>
-      ) : (
-        <View className="items-start gap-1">
-          <View className="flex-row flex-wrap gap-x-5">
-            {/* 화면에는 "수정", 읽어주기에는 "장소 수정" */}
-            <Button
-              variant="link"
-              className="h-auto px-0 py-1"
-              accessibilityLabel={place ? t('habit.editPlace') : t('habit.addPlace')}
-              onPress={locate}>
-              <Text className="text-foreground">{place ? t('common.edit') : t('common.add')}</Text>
-            </Button>
-            {place ? (
-              <ConfirmDelete description={place.name} onConfirm={remove}>
-                <Button variant="link" className="h-auto px-0 py-1" accessibilityLabel={t('habit.deletePlace')}>
-                  <Text className="text-muted-foreground">{t('common.delete')}</Text>
-                </Button>
-              </ConfirmDelete>
-            ) : null}
-          </View>
-          {note ? <Text className="text-muted-foreground text-sm">{note}</Text> : null}
-        </View>
-      )}
+      ) : null}
+      {note ? <Text className="text-muted-foreground text-sm">{note}</Text> : null}
     </View>
   );
 }

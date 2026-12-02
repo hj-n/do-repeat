@@ -102,7 +102,7 @@ export function SuccessView({ habitId, habitName, already, checkInId, photoOptio
         <Button
           variant="link"
           className="self-start px-0"
-          onPress={() => router.push({ pathname: '/habit/[id]', params: { id: habitId } })}>
+          onPress={() => router.push({ pathname: '/habit/[id]', params: { id: habitId, tab: 'settings' } })}>
           <Icon as={Plus} className="text-primary size-4" />
           <Text>{t('answers.addQuestions')}</Text>
         </Button>

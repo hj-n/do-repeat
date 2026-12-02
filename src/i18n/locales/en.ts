@@ -296,6 +296,8 @@ const en = {
   },
   habit: {
     name: 'Name',
+    moveUp: 'Move up',
+    moveDown: 'Move down',
     recordsGroup: 'Activity',
     settingsGroup: 'Settings',
     addPlace: 'Add place',
@@ -310,7 +312,7 @@ const en = {
     questionLabel: 'Question',
     questionPlaceholder: 'Hours slept?',
     typeLabel: 'Answer type',
-    typeYesNo: 'Yes / No',
+    typeYesNo: 'Yes/No',
     typeNumber: 'Number',
     remove: 'Remove',
     limit: 'Up to {{count}}',
