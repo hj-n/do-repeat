@@ -39,9 +39,9 @@ export function guessQuestion(text: string): { type: Question['type']; unit?: st
 
 /**
  * 질문 글자 폭 (한글·한자 등 넓은 글자는 2, 나머지는 1).
- * 질문 입력칸을 넘지 않게 글자 수 대신 이 폭으로 제한해요 (한글 11자, 영어 22자쯤).
+ * 질문이 두 줄을 넘지 않게 글자 수 대신 이 폭으로 제한해요 (한글 20자, 영어 40자쯤).
  */
-export const QUESTION_WIDTH_MAX = 22;
+export const QUESTION_WIDTH_MAX = 40;
 const WIDE = /[ᄀ-ᅟ⺀-꓏가-힣豈-﫿︰-﹏＀-｠￠-￦]/;
 
 export function textWidth(text: string): number {

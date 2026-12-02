@@ -1,5 +1,5 @@
 import { useLocalSearchParams } from 'expo-router';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
@@ -13,6 +13,7 @@ import { PostCard } from '@/features/feed/post-card';
 import { visiblePostsOf } from '@/features/feed/use-feed';
 import { FollowButton } from '@/features/social/follow-button';
 import { ProfileHeader } from '@/features/social/profile-header';
+import { PersonRepeatList } from '@/features/social/repeat-list';
 import { Lock } from '@/lib/icons';
 import { useFollowStatus } from '@/store/app-store';
 
@@ -23,6 +24,8 @@ export default function UserScreen() {
   const person = findPerson(id);
   const following = useFollowStatus(id ?? '') === 'following';
   const posts = useMemo(() => (person ? visiblePostsOf(person, following) : []), [person, following]);
+  // "반복"을 누르면 무엇을 반복하는지 펼쳐져요
+  const [showRepeats, setShowRepeats] = useState(false);
 
   if (!person) {
     return (
@@ -53,14 +56,19 @@ export default function UserScreen() {
             bio={person.bio}
             isPrivate={person.isPrivate}
             privateLabel={t('profile.privateAccount')}
+            action={<FollowButton person={person} />}
             stats={[
-              { label: t('profile.repeats'), value: person.habits.length },
+              {
+                label: t('profile.repeats'),
+                value: person.habits.length,
+                // 비공개로 잠겨 있으면 무엇을 반복하는지는 안 보여요
+                onPress: locked ? undefined : () => setShowRepeats((v) => !v),
+                open: locked ? undefined : showRepeats,
+              },
               { label: t('profile.followers'), value: person.followerCount + (following ? 1 : 0) },
               { label: t('profile.following'), value: person.followingCount },
             ]}>
-            <View className="flex-row">
-              <FollowButton person={person} />
-            </View>
+            {showRepeats && !locked ? <PersonRepeatList person={person} /> : null}
           </ProfileHeader>
           {locked ? (
             <View className="items-center gap-2 py-8">

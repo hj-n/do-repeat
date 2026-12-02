@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, View } from 'react-native';
+import { View } from 'react-native';
 
 import { EmptyState } from '@/components/empty-state';
 import { ListScreen } from '@/components/list-screen';
@@ -9,13 +9,12 @@ import { TextTabs } from '@/components/text-tabs';
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
-import { Toggle } from '@/components/ui/toggle';
+import { CategoryFilter } from '@/features/feed/category-filter';
 import { FollowingRow } from '@/features/feed/following-row';
 import { PostCard } from '@/features/feed/post-card';
 import { useHasNewActivity } from '@/features/feed/use-activity';
 import { useFollowingList, usePopularFeed, type PopularFilter } from '@/features/feed/use-people';
 import { Heart, Search } from '@/lib/icons';
-import { cn } from '@/lib/utils';
 import { useAppStore } from '@/store/app-store';
 
 type FeedTab = 'explore' | 'following';
@@ -98,33 +97,7 @@ export default function FeedScreen() {
       header={
         <>
           {top}
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} className="-mx-6" contentContainerClassName="gap-2 px-6">
-            {popular.filters.map((id) => {
-              const selected = id === active;
-              const label = id === 'all' ? t('feed.popularAll') : t(`categories.${id}`);
-              return (
-                <Toggle
-                  key={id}
-                  pressed={selected}
-                  onPressedChange={() => setFilter(id)}
-                  aria-label={label}
-                  className={cn(
-                    'rounded-full px-4',
-                    selected
-                      ? 'bg-foreground hover:bg-foreground/90 active:bg-foreground/90'
-                      : 'bg-secondary hover:bg-secondary/80 active:bg-secondary/80'
-                  )}>
-                  <Text
-                    className={cn(
-                      'bg-transparent px-0 text-sm font-semibold',
-                      selected ? 'text-background' : 'text-secondary-foreground'
-                    )}>
-                    {label}
-                  </Text>
-                </Toggle>
-              );
-            })}
-          </ScrollView>
+          <CategoryFilter filters={popular.filters} value={active} onChange={setFilter} />
         </>
       }
       empty={<EmptyState body={t('feed.emptyExplore')} />}

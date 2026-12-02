@@ -196,7 +196,6 @@ const en = {
   profile: {
     edit: 'Edit',
     repeats: 'Repeats',
-    checkIns: 'Check-ins',
     grid: 'Grid',
     posts: 'Posts',
     followers: 'Followers',

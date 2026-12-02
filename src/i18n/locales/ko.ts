@@ -195,7 +195,6 @@ const ko: Translation = {
   profile: {
     edit: '편집',
     repeats: '반복',
-    checkIns: '인증',
     grid: '격자',
     posts: '게시물',
     followers: '팔로워',

@@ -13,6 +13,7 @@ import { PhotoGridRow, toGridRows } from '@/features/feed/photo-grid';
 import { PostCard } from '@/features/feed/post-card';
 import { useMe, useMyPosts } from '@/features/feed/use-feed';
 import { ProfileHeader } from '@/features/social/profile-header';
+import { MyRepeatList } from '@/features/social/repeat-list';
 import { Settings } from '@/lib/icons';
 import type { CheckInPost } from '@/lib/posts';
 import { useAppStore } from '@/store/app-store';
@@ -26,9 +27,10 @@ export default function ProfileScreen() {
   const posts = useMyPosts();
   const profile = useAppStore((s) => s.profile);
   const social = useAppStore((s) => s.social);
-  const habitCount = useAppStore((s) => s.habits.length);
-  const checkInCount = useAppStore((s) => s.checkIns.filter((c) => !c.bridged).length);
+  const habits = useAppStore((s) => s.habits);
   const [tab, setTab] = useState<ProfileTab>('grid');
+  // "반복"을 누르면 무엇을 반복하는지 펼쳐져요
+  const [showRepeats, setShowRepeats] = useState(false);
   const gridRows = useMemo(
     () => toGridRows(posts.filter((p): p is CheckInPost => p.kind === 'checkIn')),
     [posts],
@@ -48,9 +50,13 @@ export default function ProfileScreen() {
         bio={profile.bio}
         isPrivate={profile.isPrivate}
         privateLabel={t('profile.privateAccount')}
+        action={
+          <Button variant="secondary" size="sm" className="rounded-full px-4" onPress={() => router.push('/profile-edit')}>
+            <Text>{t('profile.edit')}</Text>
+          </Button>
+        }
         stats={[
-          { label: t('profile.checkIns'), value: checkInCount },
-          { label: t('profile.repeats'), value: habitCount, onPress: () => router.navigate('/home') },
+          { label: t('profile.repeats'), value: habits.length, onPress: () => setShowRepeats((v) => !v), open: showRepeats },
           {
             label: t('profile.followers'),
             value: social.followers.length,
@@ -62,16 +68,12 @@ export default function ProfileScreen() {
             onPress: () => router.push({ pathname: '/follows', params: { tab: 'following' } }),
           },
         ]}>
-        <View className="flex-row items-center gap-4">
-          <Button variant="secondary" size="sm" className="rounded-full px-4" onPress={() => router.push('/profile-edit')}>
-            <Text>{t('profile.edit')}</Text>
+        {showRepeats ? <MyRepeatList habits={habits} /> : null}
+        {social.incoming.length > 0 ? (
+          <Button variant="link" size="sm" className="self-start px-0" onPress={() => router.push('/requests')}>
+            <Text>{t('profile.requests', { count: social.incoming.length })}</Text>
           </Button>
-          {social.incoming.length > 0 ? (
-            <Button variant="link" size="sm" className="px-0" onPress={() => router.push('/requests')}>
-              <Text>{t('profile.requests', { count: social.incoming.length })}</Text>
-            </Button>
-          ) : null}
-        </View>
+        ) : null}
       </ProfileHeader>
       <TextTabs<ProfileTab>
         value={tab}

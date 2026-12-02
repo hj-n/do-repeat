@@ -1,3 +1,6 @@
+import { useEffect, useRef, useState } from 'react';
+import { Animated, PanResponder, Platform, View, type LayoutChangeEvent } from 'react-native';
+
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Text } from '@/components/ui/text';
 import { cn } from '@/lib/utils';
@@ -8,25 +11,99 @@ type PillTabsProps<T extends string> = {
   options: { value: T; label: string }[];
 };
 
+/** 회색 바탕 안쪽 여백 (p-1) */
+const INSET = 4;
+
 /**
- * shadcn Tabs를 알약 모양 스위치로: 회색 바탕 위에 고른 쪽만 흰 알약 (색 없이).
- * 칸 너비는 같게 나눠요.
+ * shadcn Tabs를 알약 모양 스위치로: 회색 바탕 위 흰 알약이 고른 쪽으로 옆으로 미끄러져요 (색 없이).
+ * 누르거나, 흰 알약을 잡고 옆으로 밀어도 바뀌어요 (iOS 스위치처럼). 칸 너비는 같게 나눠요.
  */
 export function PillTabs<T extends string>({ value, onValueChange, options }: PillTabsProps<T>) {
+  const index = Math.max(0, options.findIndex((o) => o.value === value));
+  const [segment, setSegment] = useState(0);
+  const [thumbX] = useState(() => new Animated.Value(0));
+
+  // 고른 칸으로 흰 알약이 미끄러져 가요
+  useEffect(() => {
+    Animated.spring(thumbX, { toValue: index * segment, useNativeDriver: false, speed: 20, bounciness: 4 }).start();
+  }, [index, segment, thumbX]);
+
+  // 옆으로 밀기: 알약이 손가락을 따라오고, 놓으면 가까운 칸으로
+  const latest = useRef({ index, segment, options, onValueChange });
+  useEffect(() => {
+    latest.current = { index, segment, options, onValueChange };
+  });
+  // ref는 손가락 이벤트 안에서만 읽어요 (그리는 중엔 안 읽음). 컴파일러 규칙이 이 패턴을 구분하지 못해 이 줄만 꺼요
+  // eslint-disable-next-line react-hooks/refs
+  const [swipe] = useState(() =>
+    PanResponder.create({
+      onStartShouldSetPanResponder: () => true,
+      onMoveShouldSetPanResponder: () => true,
+      onPanResponderTerminationRequest: () => false,
+      onPanResponderMove: (_, g) => {
+        const { index: i, segment: w, options: o } = latest.current;
+        thumbX.setValue(Math.min(Math.max(i * w + g.dx, 0), (o.length - 1) * w));
+      },
+      onPanResponderRelease: (_, g) => {
+        const { index: i, segment: w, options: o, onValueChange: change } = latest.current;
+        const next = w > 0 ? Math.round(Math.min(Math.max(i * w + g.dx, 0), (o.length - 1) * w) / w) : i;
+        if (next !== i) change(o[next].value);
+        else Animated.spring(thumbX, { toValue: i * w, useNativeDriver: false, speed: 20, bounciness: 4 }).start();
+      },
+      onPanResponderTerminate: () => {
+        const { index: i, segment: w } = latest.current;
+        Animated.spring(thumbX, { toValue: i * w, useNativeDriver: false }).start();
+      },
+    }),
+  );
+
+  const onLayout = (e: LayoutChangeEvent) => {
+    const width = e.nativeEvent.layout.width - INSET * 2;
+    const next = width / Math.max(1, options.length);
+    if (next !== segment) {
+      setSegment(next);
+      thumbX.setValue(index * next);
+    }
+  };
+
   return (
-    <Tabs value={value} onValueChange={(v) => onValueChange(v as T)}>
-      <TabsList className="h-10 w-full rounded-full p-1 web:w-full native:mr-0">
-        {options.map((option) => (
-          <TabsTrigger
-            key={option.value}
-            value={option.value}
-            className={cn('h-full flex-1 rounded-full', option.value === value && 'shadow-sm')}>
-            <Text className={cn('text-sm', option.value === value ? 'text-foreground font-semibold' : 'text-muted-foreground font-medium')}>
-              {option.label}
-            </Text>
-          </TabsTrigger>
-        ))}
-      </TabsList>
-    </Tabs>
+    // 웹에서 밀 때 글자가 선택되면 밀기가 끊겨서 선택을 막아요
+    <View onLayout={onLayout} className={Platform.select({ web: 'select-none' })}>
+      <Tabs value={value} onValueChange={(v) => onValueChange(v as T)}>
+        <TabsList className="h-10 w-full rounded-full p-1 web:w-full native:mr-0">
+          {/* 흰 알약 (칸 뒤에 깔려 옆으로 움직여요) */}
+          {segment > 0 ? (
+            <Animated.View
+              pointerEvents="none"
+              style={{ position: 'absolute', top: INSET, bottom: INSET, left: INSET, width: segment, transform: [{ translateX: thumbX }] }}>
+              <View className="bg-background dark:bg-input flex-1 rounded-full shadow-sm shadow-black/10" />
+            </Animated.View>
+          ) : null}
+          {options.map((option) => (
+            <TabsTrigger
+              key={option.value}
+              value={option.value}
+              className="h-full flex-1 rounded-full border-transparent bg-transparent shadow-none dark:border-transparent dark:bg-transparent">
+              <Text
+                className={cn(
+                  'text-sm',
+                  option.value === value ? 'text-foreground font-semibold' : 'text-muted-foreground font-medium',
+                )}>
+                {option.label}
+              </Text>
+            </TabsTrigger>
+          ))}
+          {/* 흰 알약 위의 투명한 손잡이: 잡고 밀면 알약이 따라와요 (화면 읽기는 위 칸 버튼을 써요) */}
+          {segment > 0 ? (
+            <Animated.View
+              {...swipe.panHandlers}
+              accessible={false}
+              importantForAccessibility="no-hide-descendants"
+              style={{ position: 'absolute', top: INSET, bottom: INSET, left: INSET, width: segment, transform: [{ translateX: thumbX }], zIndex: 2 }}
+            />
+          ) : null}
+        </TabsList>
+      </Tabs>
+    </View>
   );
 }

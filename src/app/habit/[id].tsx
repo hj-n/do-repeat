@@ -6,6 +6,7 @@ import { Image, View } from 'react-native';
 import { PillTabs } from '@/components/pill-tabs';
 import { Screen } from '@/components/screen';
 import { SectionHeader } from '@/components/section-header';
+import { SlideIn } from '@/components/slide-in';
 import { TopBar } from '@/components/top-bar';
 import { Separator } from '@/components/ui/separator';
 import { Text } from '@/components/ui/text';
@@ -63,73 +64,77 @@ export default function HabitScreen() {
       />
 
       {view === 'settings' ? (
-        // 설정: 장소, 기록 항목 (둘 다 없어도 돼요). 제목 줄은 각자 그려요 (오른쪽 [추가])
-        <View className="gap-8">
-          <PlaceChanger habit={habit} />
-          <QuestionEditor habit={habit} />
-        </View>
-      ) : (
-        // 기록: 연속 · 최고 · 총, 통계, 최근 기록
-        <View className="gap-8">
-          <View className="flex-row gap-x-6">
-            <Figure label={t('habit.current')} value={t('stats.loggedDays', { count: streak.current })} />
-            <Figure label={t('habit.best')} value={t('stats.loggedDays', { count: streak.best })} />
-            <Figure label={t('habit.total')} value={t('streak.times', { count: streak.total })} />
+        // 설정: 장소, 기록 항목 (둘 다 없어도 돼요). 제목 줄은 각자 그려요 (오른쪽 [추가]). 오른쪽에서 밀려 들어와요
+        <SlideIn key="settings" from={1}>
+          <View className="gap-8">
+            <PlaceChanger habit={habit} />
+            <QuestionEditor habit={habit} />
           </View>
+        </SlideIn>
+      ) : (
+        // 기록: 연속 · 최고 · 총, 통계, 최근 기록. 왼쪽에서 밀려 들어와요
+        <SlideIn key="records" from={-1}>
+          <View className="gap-8">
+            <View className="flex-row gap-x-6">
+              <Figure label={t('habit.current')} value={t('stats.loggedDays', { count: streak.current })} />
+              <Figure label={t('habit.best')} value={t('stats.loggedDays', { count: streak.best })} />
+              <Figure label={t('habit.total')} value={t('streak.times', { count: streak.total })} />
+            </View>
 
-          {questions.length > 0 ? (
-            <Section title={`${t('stats.title')} · ${t('stats.range')}`}>
-              <QuestionStats habit={habit} />
-            </Section>
-          ) : null}
+            {questions.length > 0 ? (
+              <Section title={`${t('stats.title')} · ${t('stats.range')}`}>
+                <QuestionStats habit={habit} />
+              </Section>
+            ) : null}
 
-          <Section title={t('habit.recent')}>
-            {recent.length === 0 ? <Text className="text-muted-foreground text-sm">{t('habit.noRecords')}</Text> : null}
-            {recent.map((c, i) => {
-              const answered = questions.filter((q) => c.answers?.[q.id] !== undefined);
-              if (c.bridged) {
-                // 광고로 이어간 날: 날짜와 한 줄만
+            <Section title={t('habit.recent')}>
+              {recent.length === 0 ? <Text className="text-muted-foreground text-sm">{t('habit.noRecords')}</Text> : null}
+              {recent.map((c, i) => {
+                const answered = questions.filter((q) => c.answers?.[q.id] !== undefined);
+                if (c.bridged) {
+                  // 광고로 이어간 날: 날짜와 한 줄만
+                  return (
+                    <Fragment key={c.id}>
+                      {i > 0 ? <Separator /> : null}
+                      <View className="flex-row items-baseline gap-2 py-3">
+                        <Text className="text-muted-foreground text-sm font-semibold">{formatShortDay(c.day, i18n.language)}</Text>
+                        <Text className="text-muted-foreground text-sm">{t('bridge.record')}</Text>
+                      </View>
+                    </Fragment>
+                  );
+                }
                 return (
                   <Fragment key={c.id}>
                     {i > 0 ? <Separator /> : null}
-                    <View className="flex-row items-baseline gap-2 py-3">
-                      <Text className="text-muted-foreground text-sm font-semibold">{formatShortDay(c.day, i18n.language)}</Text>
-                      <Text className="text-muted-foreground text-sm">{t('bridge.record')}</Text>
+                    <View className="flex-row gap-3 py-3">
+                      <View className="flex-1 gap-1">
+                        <View className="flex-row items-baseline gap-2">
+                          <Text className="text-sm font-semibold">{formatShortDay(c.day, i18n.language)}</Text>
+                          <Text className="text-muted-foreground text-sm tabular-nums">{formatClock(c.at, i18n.language)}</Text>
+                        </View>
+                        {answered.map((q) => (
+                          <View key={q.id} className="flex-row gap-2">
+                            <Text className="text-muted-foreground flex-1 text-sm">{q.text}</Text>
+                            <Text className="text-sm font-semibold">{formatAnswer(q, c.answers![q.id], t)}</Text>
+                          </View>
+                        ))}
+                        {c.note ? <Text className="text-sm">{c.note}</Text> : null}
+                      </View>
+                      {c.photoUri ? (
+                        <Image
+                          source={photoSource(c.photoUri)}
+                          className="size-14 rounded-md"
+                          resizeMode="cover"
+                          accessibilityLabel={t('method.photo')}
+                        />
+                      ) : null}
                     </View>
                   </Fragment>
                 );
-              }
-              return (
-                <Fragment key={c.id}>
-                  {i > 0 ? <Separator /> : null}
-                  <View className="flex-row gap-3 py-3">
-                    <View className="flex-1 gap-1">
-                      <View className="flex-row items-baseline gap-2">
-                        <Text className="text-sm font-semibold">{formatShortDay(c.day, i18n.language)}</Text>
-                        <Text className="text-muted-foreground text-sm tabular-nums">{formatClock(c.at, i18n.language)}</Text>
-                      </View>
-                      {answered.map((q) => (
-                        <View key={q.id} className="flex-row gap-2">
-                          <Text className="text-muted-foreground flex-1 text-sm">{q.text}</Text>
-                          <Text className="text-sm font-semibold">{formatAnswer(q, c.answers![q.id], t)}</Text>
-                        </View>
-                      ))}
-                      {c.note ? <Text className="text-sm">{c.note}</Text> : null}
-                    </View>
-                    {c.photoUri ? (
-                      <Image
-                        source={photoSource(c.photoUri)}
-                        className="size-14 rounded-md"
-                        resizeMode="cover"
-                        accessibilityLabel={t('method.photo')}
-                      />
-                    ) : null}
-                  </View>
-                </Fragment>
-              );
-            })}
-          </Section>
-        </View>
+              })}
+            </Section>
+          </View>
+        </SlideIn>
       )}
     </Screen>
   );

@@ -7,7 +7,8 @@ import { Lock } from '@/lib/icons';
 
 import { UserAvatar } from './user-avatar';
 
-type Stat = { label: string; value: number; onPress?: () => void };
+/** 숫자 하나. open이면 그 아래 목록이 펼쳐진 상태 (글자를 진하게) */
+type Stat = { label: string; value: number; onPress?: () => void; open?: boolean };
 
 type ProfileHeaderProps = {
   displayName: string;
@@ -17,12 +18,17 @@ type ProfileHeaderProps = {
   isPrivate: boolean;
   privateLabel: string;
   stats: Stat[];
-  /** 아래 줄 (팔로우 버튼, 편집 등) */
+  /** 이름 줄 오른쪽 버튼 (팔로우, 편집) */
+  action?: ReactNode;
+  /** 숫자 아래 (펼친 반복 목록, 요청 등) */
   children?: ReactNode;
 };
 
-/** 프로필 위쪽: 동그라미, 이름, @아이디, 숫자들을 한 줄로 */
-export function ProfileHeader({ displayName, username, avatarUri, bio, isPrivate, privateLabel, stats, children }: ProfileHeaderProps) {
+/**
+ * 프로필 위쪽: [동그라미 · 이름/@아이디 · 오른쪽 버튼] 한 줄, 소개, 숫자들 한 줄.
+ * 버튼을 이름 옆에 두어 위아래로 늘어놓지 않아요.
+ */
+export function ProfileHeader({ displayName, username, avatarUri, bio, isPrivate, privateLabel, stats, action, children }: ProfileHeaderProps) {
   return (
     <View className="gap-4">
       <View className="flex-row items-center gap-4">
@@ -42,6 +48,7 @@ export function ProfileHeader({ displayName, username, avatarUri, bio, isPrivate
             @{username}
           </Text>
         </View>
+        {action}
       </View>
 
       {bio ? <Text>{bio}</Text> : null}
@@ -52,11 +59,12 @@ export function ProfileHeader({ displayName, username, avatarUri, bio, isPrivate
             key={stat.label}
             disabled={!stat.onPress}
             accessibilityRole={stat.onPress ? 'button' : undefined}
+            accessibilityState={stat.open !== undefined ? { expanded: stat.open } : undefined}
             hitSlop={6}
             onPress={stat.onPress}
             className="flex-row items-baseline gap-1">
             <Text className="font-semibold tabular-nums">{stat.value}</Text>
-            <Text className="text-muted-foreground">{stat.label}</Text>
+            <Text className={stat.open ? 'text-foreground font-medium' : 'text-muted-foreground'}>{stat.label}</Text>
           </Pressable>
         ))}
       </View>
