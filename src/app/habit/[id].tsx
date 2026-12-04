@@ -8,13 +8,13 @@ import { Screen } from '@/components/screen';
 import { SectionHeader } from '@/components/section-header';
 import { SlideIn } from '@/components/slide-in';
 import { TopBar } from '@/components/top-bar';
+import { Text } from '@/components/ui/text';
 import { CoverPicker } from '@/features/habits/cover-picker';
 import { coverOf } from '@/features/habits/habit-cover';
 import { HabitTitleInput } from '@/features/habits/name-editor';
 import { PlaceChanger } from '@/features/habits/place-changer';
 import { RecordCalendar } from '@/features/habits/record-calendar';
 import { QuestionEditor } from '@/features/questions/question-editor';
-import { Figure } from '@/features/stats/figure';
 import { QuestionStats } from '@/features/stats/question-stats';
 import { habitCategory } from '@/lib/categories';
 import { habitTitle } from '@/lib/habits';
@@ -67,11 +67,15 @@ export default function HabitScreen() {
         // 기록: 연속 · 최고 · 총, 통계, 최근 기록. 왼쪽에서 밀려 들어와요
         <SlideIn key="records" from={-1}>
           <View className="gap-8">
-            <View className="flex-row gap-x-6">
-              <Figure label={t('habit.current')} value={t('stats.loggedDays', { count: streak.current })} />
-              <Figure label={t('habit.best')} value={t('stats.loggedDays', { count: streak.best })} />
-              <Figure label={t('habit.total')} value={t('streak.times', { count: streak.total })} />
-            </View>
+            {/* 한 줄: "연속 21일 · 최고 21일 · 총 26번" (연속만 파란색) */}
+            <Text className="text-muted-foreground text-[15px]">
+              {t('habit.current')}{' '}
+              <Text className="text-primary text-[15px] font-semibold">{t('stats.loggedDays', { count: streak.current })}</Text>
+              {` · ${t('habit.best')} `}
+              <Text className="text-foreground text-[15px] font-semibold">{t('stats.loggedDays', { count: streak.best })}</Text>
+              {` · ${t('habit.total')} `}
+              <Text className="text-foreground text-[15px] font-semibold">{t('streak.times', { count: streak.total })}</Text>
+            </Text>
 
             {/* 통계: 제목 줄 오른쪽에서 기간(14일 · 31일 · 3개월 · 6개월 · 1년)을 골라요. 기록 항목이 없으면 안 보여요 */}
             <QuestionStats habit={habit} />

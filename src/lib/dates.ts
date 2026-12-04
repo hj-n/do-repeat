@@ -75,3 +75,8 @@ export function formatDayRange(from: DateKey, to: DateKey, language: string): st
   const [a, b] = [fromDateKey(from), fromDateKey(to)];
   return typeof format.formatRange === 'function' ? format.formatRange(a, b) : `${format.format(a)} – ${format.format(b)}`;
 }
+
+/** "12월 4일" / "Dec 4" */
+export function formatMonthDay(key: DateKey, language: string): string {
+  return new Intl.DateTimeFormat(localeTag(language), { month: 'short', day: 'numeric' }).format(fromDateKey(key));
+}

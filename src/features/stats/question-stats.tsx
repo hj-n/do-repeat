@@ -9,7 +9,7 @@ import { Text } from '@/components/ui/text';
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { localeTag } from '@/i18n';
 import { cheerIndex, cheerKind, yesCheerKind } from '@/lib/cheer';
-import { formatDayRange, formatMonth, formatMonthShort, formatShortDay } from '@/lib/dates';
+import { formatDayRange, formatMonth, formatMonthDay, formatMonthShort, formatShortDay } from '@/lib/dates';
 import { Sparkles } from '@/lib/icons';
 import { withUnit } from '@/lib/questions';
 import { availablePeriods, mean, statsBuckets, statsUnit, type StatsBucket, type StatsPeriod } from '@/lib/stats-period';
@@ -21,10 +21,9 @@ import { DailyBarChart } from './daily-bar-chart';
 /**
  * 기록 항목의 통계. 제목 줄 오른쪽 [14일 ⇅]을 누르면 기간 목록이 아래로 열려요: 14일 · 1개월 · 3개월 · 6개월 · 1년
  * (shadcn Select, `stats-period.ts`). 14일은 늘 있고, 긴 기간은 그만큼 오래된 기록이 있을 때만 목록에 나와요.
- * 질문마다 세 줄로 간단하게, 글자 크기는 모두 같게:
- * 1. 질문 (굵게)
- * 2. 막대를 누른 날의 값(왼쪽, "12월 4일 (금) · 4잔", 주·달 막대는 "11월 3일~9일 · 평균 4잔") + 오른쪽 응원 한마디(✨)
- *    예/아니오 질문은 "13일 중 10일"
+ * 질문마다 간단하게, 줄 수는 늘 같게 (막대를 눌러도 줄이 생기거나 없어지지 않아요):
+ * 1. 질문 (굵게) | 오른쪽에 값: 막대를 누르면 "12월 4일 · 4잔"(주·달 막대는 "11/3~11/9 · 평균 4잔"), 예/아니오는 "13일 중 10일"
+ * 2. 오른쪽에 응원 한마디(✨)
  * 3. 숫자 질문은 막대 그래프(ggaction, daily-bar-chart.tsx: 위에 평균·최고), 예/아니오 질문은 비율 막대
  */
 export function QuestionStats({ habit }: { habit: Habit }) {
@@ -140,6 +139,15 @@ function NumberStat({
   const first = (i: number) => buckets[i].days[0];
   const label = (i: number) =>
     unit === 'month' ? formatMonthShort(first(i), i18n.language) : `${Number(first(i).slice(5, 7))}/${Number(first(i).slice(8, 10))}`;
+  // 질문 옆에 짧게: "12월 4일", "11/3~11/9", "2026년 3월"
+  const slash = (d: DateKey) => `${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))}`;
+  const short = (i: number) => {
+    const days = buckets[i].days;
+    if (unit === 'day') return formatMonthDay(days[0], i18n.language);
+    if (unit === 'week') return `${slash(days[0])}~${slash(days[days.length - 1])}`;
+    return formatMonth(days[0], i18n.language);
+  };
+  // 화면 낭독기로 읽을 때는 길게: "12월 4일 (금)", "11월 3일~9일"
   const when = (i: number) => {
     const days = buckets[i].days;
     if (unit === 'day') return formatShortDay(days[0], i18n.language);
@@ -157,19 +165,19 @@ function NumberStat({
 
   return (
     <View className="gap-2">
-      <Text className="font-semibold">{question.text}</Text>
+      {/* 누른 막대의 값은 질문 오른쪽에 (평균·최고 값은 그래프 위에) */}
+      <QuestionRow title={question.text}>
+        {selected >= 0 ? (
+          <>
+            {short(selected)} · <Value>{valueText(selected)}</Value>
+          </>
+        ) : null}
+      </QuestionRow>
       {average === undefined ? (
         <Text className="text-muted-foreground text-sm">{t('stats.noAnswer')}</Text>
       ) : (
         <>
-          {/* 평균·최고 값은 그래프 위에. 이 줄은 누른 막대의 값(왼쪽)과 응원 한마디(오른쪽) */}
-          <SummaryRow cheer={cheer}>
-            {selected >= 0 ? (
-              <>
-                {when(selected)} · <Value>{valueText(selected)}</Value>
-              </>
-            ) : null}
-          </SummaryRow>
+          <Cheer text={cheer} />
           <DailyBarChart
             labels={buckets.map((_, i) => label(i))}
             values={values}
@@ -196,14 +204,14 @@ function YesNoStat({ question, values }: { question: Question; values: (AnswerVa
 
   return (
     <View className="gap-2">
-      <Text className="font-semibold">{question.text}</Text>
+      <QuestionRow title={question.text}>
+        {answered.length ? <Value>{t('stats.yesOf', { yes, total: answered.length })}</Value> : null}
+      </QuestionRow>
       {answered.length === 0 ? (
         <Text className="text-muted-foreground text-sm">{t('stats.noAnswer')}</Text>
       ) : (
         <>
-          <SummaryRow cheer={cheer}>
-            <Value>{t('stats.yesOf', { yes, total: answered.length })}</Value>
-          </SummaryRow>
+          <Cheer text={cheer} />
           <Progress
             value={share}
             accessibilityLabel={`${question.text}: ${t('stats.yesOf', { yes, total: answered.length })}`}
@@ -216,18 +224,23 @@ function YesNoStat({ question, values }: { question: Question; values: (AnswerVa
   );
 }
 
-/** 요약 한 줄 (작은 회색 글자, 값만 검정) + 오른쪽 응원 한마디. 좁으면 응원은 아래 줄로 */
-function SummaryRow({ cheer, children }: { cheer: string | null; children?: ReactNode }) {
-  if (!children && !cheer) return null;
+/** 질문 한 줄: 왼쪽 질문(굵게), 오른쪽 값(작은 회색 글자, 값만 검정). 값이 생기고 없어져도 줄은 그대로 */
+function QuestionRow({ title, children }: { title: string; children?: ReactNode }) {
   return (
-    <View className="flex-row flex-wrap items-center justify-between gap-x-3 gap-y-1">
-      {children ? <Text className="text-muted-foreground text-sm">{children}</Text> : <View />}
-      {cheer ? (
-        <View className="flex-row items-center gap-1">
-          <Icon as={Sparkles} className="text-primary size-3" />
-          <Text className="text-primary text-xs font-medium">{cheer}</Text>
-        </View>
-      ) : null}
+    <View className="flex-row items-center gap-3">
+      <Text className="flex-1 font-semibold">{title}</Text>
+      {children ? <Text className="text-muted-foreground shrink-0 text-sm">{children}</Text> : null}
+    </View>
+  );
+}
+
+/** 응원 한마디 (오른쪽, ✨ 파란 글자만) */
+function Cheer({ text }: { text: string | null }) {
+  if (!text) return null;
+  return (
+    <View className="flex-row items-center justify-end gap-1">
+      <Icon as={Sparkles} className="text-primary size-3" />
+      <Text className="text-primary text-xs font-medium">{text}</Text>
     </View>
   );
 }
