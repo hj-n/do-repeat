@@ -6,20 +6,21 @@ import { SectionHeader } from '@/components/section-header';
 import { Icon } from '@/components/ui/icon';
 import { Progress } from '@/components/ui/progress';
 import { Text } from '@/components/ui/text';
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { localeTag } from '@/i18n';
 import { cheerIndex, cheerKind, yesCheerKind } from '@/lib/cheer';
 import { formatDayRange, formatMonth, formatMonthShort, formatShortDay } from '@/lib/dates';
 import { Sparkles } from '@/lib/icons';
 import { withUnit } from '@/lib/questions';
-import { mean, STATS_PERIODS, statsBuckets, statsUnit, type StatsBucket, type StatsPeriod } from '@/lib/stats-period';
+import { availablePeriods, mean, statsBuckets, statsUnit, type StatsBucket, type StatsPeriod } from '@/lib/stats-period';
 import type { DateKey } from '@/lib/streak';
 import { useAppStore, type AnswerValue, type Habit, type Question } from '@/store/app-store';
 
 import { DailyBarChart } from './daily-bar-chart';
 
 /**
- * 기록 항목의 통계. 제목 줄 오른쪽에서 기간을 골라요: 14일 · 31일 · 3개월 · 6개월 · 1년 (`stats-period.ts`).
+ * 기록 항목의 통계. 제목 줄 오른쪽 [14일 ⇅]을 누르면 기간 목록이 아래로 열려요: 14일 · 1개월 · 3개월 · 6개월 · 1년
+ * (shadcn Select, `stats-period.ts`). 14일은 늘 있고, 긴 기간은 그만큼 오래된 기록이 있을 때만 목록에 나와요.
  * 질문마다 세 줄로 간단하게, 글자 크기는 모두 같게:
  * 1. 질문 (굵게)
  * 2. 막대를 누른 날의 값(왼쪽, "12월 4일 (금) · 4잔", 주·달 막대는 "11월 3일~9일 · 평균 4잔") + 오른쪽 응원 한마디(✨)
@@ -29,19 +30,26 @@ import { DailyBarChart } from './daily-bar-chart';
 export function QuestionStats({ habit }: { habit: Habit }) {
   const { t } = useTranslation();
   const checkIns = useAppStore((s) => s.checkIns);
-  const [period, setPeriod] = useState<StatsPeriod>('14d');
+  const [picked, setPicked] = useState<StatsPeriod>('14d');
   const questions = habit.questions ?? [];
+  const mine = checkIns.filter((c) => c.habitId === habit.id);
+  const byDay = new Map(mine.map((c) => [c.day, c.answers]));
+  const answerOn = (q: Question, day: DateKey) => byDay.get(day)?.[q.id];
+  // 가장 오래된 답한 날로 고를 수 있는 기간을 정해요 (고른 기간이 없어지면 14일로)
+  const earliest = mine
+    .filter((c) => questions.some((q) => c.answers?.[q.id] !== undefined))
+    .reduce<DateKey | undefined>((min, c) => (min === undefined || c.day < min ? c.day : min), undefined);
+  const periods = availablePeriods(earliest);
+  const period = periods.includes(picked) ? picked : '14d';
   const buckets = statsBuckets(period);
   const days = buckets.flatMap((b) => b.days);
-  const byDay = new Map(checkIns.filter((c) => c.habitId === habit.id).map((c) => [c.day, c.answers]));
-  const answerOn = (q: Question, day: DateKey) => byDay.get(day)?.[q.id];
   const anyAnswer = questions.some((q) => days.some((d) => answerOn(q, d) !== undefined));
 
   if (questions.length === 0) return null;
 
   return (
     <View className="gap-2">
-      <SectionHeader title={t('stats.title')} action={<PeriodPicker value={period} onChange={setPeriod} />} />
+      <SectionHeader title={t('stats.title')} action={<PeriodPicker periods={periods} value={period} onChange={setPicked} />} />
       {anyAnswer ? (
         <View className="gap-8">
           {questions.map((q) =>
@@ -69,32 +77,40 @@ export function QuestionStats({ habit }: { habit: Habit }) {
   );
 }
 
-/** 기간 고르기 (shadcn ToggleGroup, 색 없이) */
-function PeriodPicker({ value, onChange }: { value: StatsPeriod; onChange: (period: StatsPeriod) => void }) {
+/**
+ * 기간 고르기: [14일 ⇅]을 누르면 목록이 열려요 (shadcn Select, 색 없이 체크로).
+ * 고를 게 14일뿐이면 글자만 보여요.
+ */
+function PeriodPicker({
+  periods,
+  value,
+  onChange,
+}: {
+  periods: StatsPeriod[];
+  value: StatsPeriod;
+  onChange: (period: StatsPeriod) => void;
+}) {
   const { t } = useTranslation();
+  const label = (p: StatsPeriod) => t(`stats.period.${p}`);
+  if (periods.length < 2) return <Text className="text-muted-foreground text-sm">{label(value)}</Text>;
   return (
-    <ToggleGroup
-      type="single"
-      variant="outline"
-      size="sm"
-      accessibilityLabel={t('stats.periodLabel')}
-      value={value}
-      onValueChange={(next) => {
-        const found = STATS_PERIODS.find((p) => p === next);
+    <Select
+      value={{ value, label: label(value) }}
+      onValueChange={(option) => {
+        const found = periods.find((p) => p === option?.value);
         if (found) onChange(found);
       }}>
-      {STATS_PERIODS.map((p, i) => (
-        <ToggleGroupItem
-          key={p}
-          value={p}
-          aria-label={t(`stats.periodName.${p}`)}
-          isFirst={i === 0}
-          isLast={i === STATS_PERIODS.length - 1}
-          className="px-2">
-          <Text className="text-xs">{t(`stats.period.${p}`)}</Text>
-        </ToggleGroupItem>
-      ))}
-    </ToggleGroup>
+      <SelectTrigger size="sm" aria-label={`${t('stats.periodLabel')}: ${label(value)}`} className="gap-1.5 pl-2.5 pr-2">
+        <SelectValue placeholder={label(value)} />
+      </SelectTrigger>
+      <SelectContent align="end" className="min-w-28">
+        <SelectGroup>
+          {periods.map((p) => (
+            <SelectItem key={p} value={p} label={label(p)} />
+          ))}
+        </SelectGroup>
+      </SelectContent>
+    </Select>
   );
 }
 

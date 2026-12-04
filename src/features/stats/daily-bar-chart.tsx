@@ -6,6 +6,7 @@ import { Pressable, View } from 'react-native';
 import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
 import { Star } from '@/lib/icons';
+import { cn } from '@/lib/utils';
 import { SvgXml } from 'react-native-svg';
 
 import type { ThemeColors } from '@/constants/theme';
@@ -14,17 +15,18 @@ import { useTheme } from '@/hooks/use-theme';
 const HEIGHT = 150;
 /** ggaction이 축 이름표를 넣을 자리까지 계산한 최소 여백 (x 이름표 처음·끝, y 눈금 3개). 위는 "★ 최고 65분" 자리, 오른쪽은 "평균 / 51.7분" 자리 */
 const MARGIN = { top: 24, right: 46, bottom: 30 } as const;
-/** "★ 최고 65분" 칸 너비 (가장 높은 막대 위 가운데) */
-const BEST_BOX = 88;
 /**
  * 왼쪽 여백은 y 눈금 글자 길이에 따라 달라요 ("5"는 20px, "60"은 26px, "1000"은 38px).
  * 좁은 것부터 그려 보고, ggaction이 "이름표가 안 들어가요"라고 하면 넓혀요.
  */
 const LEFT_MARGINS = [20, 26, 32, 38, 44, 50, 56, 62];
-/** 오른쪽 "평균 / 40.6 min" 자리: 10px 글자 너비 어림값 (한글 10, 나머지 6) + 4. 기본 46보다 길면 넓혀요 */
+/** 10px 굵은 글자 너비 어림값 (한글 10, 나머지 6) */
+function textWidth(text: string): number {
+  return [...text].reduce((sum, ch) => sum + (/[가-힣]/.test(ch) ? 10 : 6), 0);
+}
+/** 오른쪽 "평균 / 40.6 min" 자리: 기본 46보다 길면 넓혀요 */
 function rightMargin(text: string): number {
-  const width = [...text].reduce((sum, ch) => sum + (/[가-힣]/.test(ch) ? 10 : 6), 0);
-  return Math.max(MARGIN.right, Math.ceil(width) + 4);
+  return Math.max(MARGIN.right, Math.ceil(textWidth(text)) + 4);
 }
 const BAR_BAND = 0.5;
 
@@ -163,6 +165,13 @@ export function DailyBarChart({
   const xOf = (i: number) => left + slot * (i + 0.5);
 
   const bestIndex = logged.length >= 2 ? values.lastIndexOf(max) : -1;
+  // "★ 최고 65분"은 막대 위 가운데에 두되, 그래프 칸 안에서만 (오른쪽 "평균" 이름표, 왼쪽 눈금과 안 겹치게)
+  const bestText = `${bestLabel} ${formatValue(max)}`;
+  const bestBox = Math.ceil(textWidth(bestText)) + 16;
+  const bestRaw = xOf(bestIndex) - bestBox / 2;
+  const bestMaxLeft = Math.max(left, left + plotWidth - bestBox);
+  const bestLeft = Math.min(Math.max(bestRaw, left), bestMaxLeft);
+  const bestAlign = bestRaw > bestMaxLeft ? 'justify-end' : bestRaw < left ? 'justify-start' : 'justify-center';
 
   return (
     <View style={{ height: HEIGHT }} onLayout={(e) => setWidth(Math.round(e.nativeEvent.layout.width))}>
@@ -197,15 +206,11 @@ export function DailyBarChart({
           {/* 가장 높은 막대 위 "★ 최고 65분" */}
           {bestIndex >= 0 ? (
             <View
-              className="absolute flex-row items-center justify-center gap-0.5"
-              style={{
-                left: Math.min(Math.max(xOf(bestIndex) - BEST_BOX / 2, 0), Math.max(0, width - BEST_BOX)),
-                width: BEST_BOX,
-                top: yOf(max) - 18,
-              }}>
+              className={cn('absolute flex-row items-center gap-0.5', bestAlign)}
+              style={{ left: bestLeft, width: Math.min(bestBox, plotWidth), top: yOf(max) - 18 }}>
               <Icon as={Star} fill={theme.badgeYear} color={theme.badgeYear} className="size-3" />
               <Text className="text-foreground text-[10px] font-semibold leading-3" numberOfLines={1}>
-                {`${bestLabel} ${formatValue(max)}`}
+                {bestText}
               </Text>
             </View>
           ) : null}

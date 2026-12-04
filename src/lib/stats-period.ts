@@ -1,13 +1,13 @@
 /**
- * 통계 기간: 최근 14일 / 31일 / 3개월 / 6개월 / 1년.
+ * 통계 기간: 최근 14일 / 1개월(30일) / 3개월 / 6개월 / 1년.
  * 막대 하나가 묶는 날:
- * - 14일, 31일: 하루 (그날 답)
+ * - 14일, 1개월: 하루 (그날 답)
  * - 3개월(13주), 6개월(26주): 7일 (그 주 답의 평균). 오늘이 끝인 7일씩 거꾸로 묶어요
  * - 1년: 달 (그 달 답의 평균). 이번 달과 그 전 11달
  */
 import { addDays, lastDays, toDateKey, type DateKey } from './streak';
 
-export const STATS_PERIODS = ['14d', '31d', '3m', '6m', '1y'] as const;
+export const STATS_PERIODS = ['14d', '1m', '3m', '6m', '1y'] as const;
 export type StatsPeriod = (typeof STATS_PERIODS)[number];
 
 export type StatsUnit = 'day' | 'week' | 'month';
@@ -18,7 +18,7 @@ export type StatsBucket = {
 };
 
 export function statsUnit(period: StatsPeriod): StatsUnit {
-  return period === '14d' || period === '31d' ? 'day' : period === '1y' ? 'month' : 'week';
+  return period === '14d' || period === '1m' ? 'day' : period === '1y' ? 'month' : 'week';
 }
 
 /** 기간의 막대들 (왼쪽이 오래된 쪽) */
@@ -26,8 +26,8 @@ export function statsBuckets(period: StatsPeriod, today: DateKey = toDateKey()):
   switch (period) {
     case '14d':
       return lastDays(14, today).map((d) => ({ days: [d] }));
-    case '31d':
-      return lastDays(31, today).map((d) => ({ days: [d] }));
+    case '1m':
+      return lastDays(30, today).map((d) => ({ days: [d] }));
     case '3m':
       return weeks(13, today);
     case '6m':
@@ -35,6 +35,19 @@ export function statsBuckets(period: StatsPeriod, today: DateKey = toDateKey()):
     case '1y':
       return months(12, today);
   }
+}
+
+/**
+ * 고를 수 있는 기간: 14일은 늘, 그보다 긴 기간은 바로 짧은 기간보다 오래된 기록이 있을 때만
+ * (예: 20일 전 기록이 있으면 1개월까지, 40일 전이면 3개월까지). earliest = 가장 오래된 답한 날
+ */
+export function availablePeriods(earliest: DateKey | undefined, today: DateKey = toDateKey()): StatsPeriod[] {
+  return STATS_PERIODS.filter((period, i) => {
+    if (i === 0) return true;
+    if (!earliest) return false;
+    const shorterStart = statsBuckets(STATS_PERIODS[i - 1], today)[0].days[0];
+    return earliest < shorterStart;
+  });
 }
 
 function weeks(count: number, today: DateKey): StatsBucket[] {
