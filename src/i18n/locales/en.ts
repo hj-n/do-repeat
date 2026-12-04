@@ -40,10 +40,6 @@ const en = {
       locating: 'Locating…',
       defaultName: 'My spot',
     },
-    ready: {
-      title: 'All set',
-      how: 'Daily photo check-in',
-    },
   },
   home: {
     thisWeekCount: 'This week: {{count}} of 7',
@@ -294,6 +290,10 @@ const en = {
   },
   habit: {
     name: 'Name',
+    cover: 'Cover',
+    coverAlbum: 'Choose from library',
+    coverOwn: 'My photo',
+    coverOption: 'Picture {{n}}',
     reorder: 'Reorder',
     moveUp: 'Move up',
     moveDown: 'Move down',

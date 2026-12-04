@@ -10,7 +10,7 @@ import { DEFAULT_RADIUS } from '@/lib/habits';
 import { describePlace, getCurrentPosition } from '@/lib/location';
 import type { Coordinates } from '@/lib/geo';
 import type { PlaceInfo } from '@/lib/location-types';
-import { useAppStore, type Habit } from '@/store/app-store';
+import { useAppStore, type Habit, type Place } from '@/store/app-store';
 
 type Step =
   | { kind: 'idle' }
@@ -18,17 +18,35 @@ type Step =
   | { kind: 'found'; coords: Coordinates; info: PlaceInfo | null }
   | { kind: 'problem'; reason: 'denied' | 'unavailable' | 'mocked' };
 
+/** 반복 자세히 > 설정 > 장소: 바로 저장돼요 */
+export function PlaceChanger({ habit }: { habit: Habit }) {
+  const setHabitPlace = useAppStore((s) => s.setHabitPlace);
+  const removeHabitPlace = useAppStore((s) => s.removeHabitPlace);
+  return (
+    <PlacePicker
+      place={habit.place}
+      onSave={(place) => setHabitPlace(habit.id, place)}
+      onRemove={() => removeHabitPlace(habit.id)}
+    />
+  );
+}
+
 /**
- * 반복 자세히 > 설정 > 장소 (선택). 제목 줄까지 그려요.
+ * 장소 (선택). 제목 줄까지 그려요. 반복 자세히와 시작 2단계에서 같이 써요.
  * 없으면 제목 오른쪽에 [추가], 있으면 이름·주소 한 줄 오른쪽에 [수정] [삭제] (삭제는 한 번 물어봐요).
  * 추가·수정은 지금 있는 곳을 찾아 보여주고 오른쪽에 [취소] [저장] (연속과 총 횟수는 그대로).
  */
-export function PlaceChanger({ habit }: { habit: Habit }) {
+export function PlacePicker({
+  place,
+  onSave,
+  onRemove,
+}: {
+  place?: Place;
+  onSave: (place: Place) => void;
+  onRemove: () => void;
+}) {
   const { t } = useTranslation();
-  const setHabitPlace = useAppStore((s) => s.setHabitPlace);
-  const removeHabitPlace = useAppStore((s) => s.removeHabitPlace);
   const [step, setStep] = useState<Step>({ kind: 'idle' });
-  const place = habit.place;
 
   const locate = async () => {
     setStep({ kind: 'locating' });
@@ -40,7 +58,7 @@ export function PlaceChanger({ habit }: { habit: Habit }) {
   };
 
   const apply = (coords: Coordinates, info: PlaceInfo | null) => {
-    setHabitPlace(habit.id, {
+    onSave({
       name: info?.name || t('onboarding.place.defaultName'),
       latitude: coords.latitude,
       longitude: coords.longitude,
@@ -51,7 +69,7 @@ export function PlaceChanger({ habit }: { habit: Habit }) {
   };
 
   const remove = () => {
-    removeHabitPlace(habit.id);
+    onRemove();
     setStep({ kind: 'idle' });
   };
 

@@ -1,4 +1,5 @@
 import { useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
@@ -6,12 +7,20 @@ import { Screen } from '@/components/screen';
 import { StepHeader } from '@/components/step-header';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
+import { defaultCover } from '@/data/sample-photos';
+import { CoverPicker } from '@/features/habits/cover-picker';
+import { HabitCover } from '@/features/habits/habit-cover';
+import { PlacePicker } from '@/features/habits/place-changer';
 import { finishOnboarding } from '@/features/onboarding/finish';
-import { isCategoryId } from '@/lib/categories';
+import { habitCategory, isCategoryId } from '@/lib/categories';
 import { habitTitle, isPresetId } from '@/lib/habits';
-import { useAppStore } from '@/store/app-store';
+import { useAppStore, type Place } from '@/store/app-store';
 
-/** 온보딩 2단계: 확인하고 시작. 인증은 사진이 기본이고, 장소는 나중에 반복 자세히에서 더해요 */
+/**
+ * 온보딩 2단계: 장소(선택)와 대표 사진을 정하고 시작.
+ * 대표 사진은 앨범에서 고르거나, 준비된 그림 중에서 골라요 (처음엔 분류에 맞는 그림).
+ * 장소가 있으면 그곳에선 위치로, 아니면 사진으로 인증해요. 둘 다 나중에 반복 자세히 > 설정에서 바꿀 수 있어요.
+ */
 export default function ReadyScreen() {
   const { t } = useTranslation();
   const { preset, custom, category } = useLocalSearchParams<{ preset?: string; custom?: string; category?: string }>();
@@ -21,9 +30,11 @@ export default function ReadyScreen() {
     customTitle: custom,
     category: isCategoryId(category) ? category : undefined,
   };
+  const [cover, setCover] = useState(() => defaultCover(habitCategory(draft)));
+  const [place, setPlace] = useState<Place | undefined>(undefined);
 
   const start = () => {
-    addHabit({ ...draft, method: 'photo' });
+    addHabit({ ...draft, method: place ? 'location' : 'photo', place, cover });
     finishOnboarding();
   };
 
@@ -35,10 +46,18 @@ export default function ReadyScreen() {
         </Button>
       }>
       <StepHeader step={2} total={2} />
-      <View className="gap-1 pt-4">
-        <Text className="text-muted-foreground font-medium">{t('onboarding.ready.title')}</Text>
-        <Text className="text-4xl font-extrabold tracking-tight">{habitTitle(draft, t)}</Text>
-        <Text className="text-muted-foreground">{t('onboarding.ready.how')}</Text>
+
+      {/* 미리보기: 대표 사진 + 이름 */}
+      <View className="flex-row items-center gap-4 pt-4">
+        <HabitCover uri={cover} className="size-20 rounded-2xl" />
+        <Text className="flex-1 text-3xl font-extrabold tracking-tight" numberOfLines={2}>
+          {habitTitle(draft, t)}
+        </Text>
+      </View>
+
+      <View className="gap-8 pt-2">
+        <PlacePicker place={place} onSave={setPlace} onRemove={() => setPlace(undefined)} />
+        <CoverPicker value={cover} onChange={setCover} />
       </View>
     </Screen>
   );

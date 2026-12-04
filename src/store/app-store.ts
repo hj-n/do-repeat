@@ -49,6 +49,8 @@ export type Habit = {
   questions?: Question[];
   /** 분류: 만들 때 정해지고 바뀌지 않아요 (이름을 바꿔도 그대로) */
   category?: CategoryId;
+  /** 대표 사진: 내 사진이나 준비된 그림(sample:이름). 없으면 분류의 기본 그림 */
+  cover?: string;
   createdAt: string;
 };
 
@@ -144,6 +146,8 @@ type AppState = {
   setCheckInPhoto: (checkInId: string, photoUri: string | undefined) => void;
   /** 이름을 바꿔요 (예시로 만든 반복도). 분류는 그대로예요 */
   renameHabit: (habitId: string, name: string) => void;
+  /** 대표 사진을 바꿔요 */
+  setHabitCover: (habitId: string, cover: string) => void;
   /** 장소를 더하거나 바꿔요 (위치 인증이 켜져요). 바로 적용되고, 연속과 총 횟수는 그대로예요 */
   setHabitPlace: (habitId: string, place: Place) => void;
   /** 장소를 빼요 (사진으로만 인증) */
@@ -264,6 +268,9 @@ export const useAppStore = create<AppState>()(
         set((s) => ({
           checkIns: s.checkIns.map((c) => (c.id === checkInId ? { ...c, photoUri } : c)),
         })),
+
+      setHabitCover: (habitId, cover) =>
+        set((s) => ({ habits: s.habits.map((h) => (h.id === habitId ? { ...h, cover } : h)) })),
 
       renameHabit: (habitId, name) =>
         set((s) => ({

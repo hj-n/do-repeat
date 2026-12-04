@@ -4,6 +4,7 @@
  */
 import type { ImageSourcePropType } from 'react-native';
 
+import type { CategoryId } from '@/lib/categories';
 import type { PresetId } from '@/lib/habits';
 
 export const SAMPLE_PHOTOS = {
@@ -11,6 +12,10 @@ export const SAMPLE_PHOTOS = {
   dumbbell: require('@/assets/sample/dumbbell.png'),
   water: require('@/assets/sample/water.png'),
   notebook: require('@/assets/sample/notebook.png'),
+  laptop: require('@/assets/sample/laptop.png'),
+  sunrise: require('@/assets/sample/sunrise.png'),
+  plant: require('@/assets/sample/plant.png'),
+  palette: require('@/assets/sample/palette.png'),
 } satisfies Record<string, ImageSourcePropType>;
 
 export type SamplePhotoName = keyof typeof SAMPLE_PHOTOS;
@@ -33,6 +38,25 @@ export function samplePhotoFor(preset: PresetId | undefined): SamplePhotoName {
       return 'notebook';
   }
 }
+
+/** 분류마다 기본 대표 그림 (대표 사진을 안 고르면 이걸 써요) */
+const COVER_BY_CATEGORY: Record<CategoryId, SamplePhotoName> = {
+  exercise: 'dumbbell',
+  health: 'water',
+  reading: 'books',
+  study: 'laptop',
+  mind: 'sunrise',
+  journal: 'notebook',
+  life: 'plant',
+  hobby: 'palette',
+};
+
+/** 대표 사진으로 고를 수 있는 그림 (분류 순서) */
+export const COVER_CHOICES: SamplePhotoName[] = ['dumbbell', 'water', 'books', 'laptop', 'sunrise', 'notebook', 'plant', 'palette'];
+
+export const defaultCover = (category: CategoryId) => samplePhotoUri(COVER_BY_CATEGORY[category]);
+
+export const isSamplePhoto = (uri: string) => uri.startsWith(PREFIX);
 
 /** A check-in photo for <Image source>: a real file/URL, or a bundled sample */
 export function photoSource(uri: string): ImageSourcePropType {

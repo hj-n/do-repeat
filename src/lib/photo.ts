@@ -12,7 +12,16 @@ export type PhotoResult =
   | { ok: false; reason: 'canceled' | 'denied' | 'error' };
 
 /** Pick a profile photo from the library, cropped square on phones. */
-export async function pickProfilePhoto(): Promise<PhotoResult> {
+export function pickProfilePhoto(): Promise<PhotoResult> {
+  return pickSquarePhoto();
+}
+
+/** 반복의 대표 사진: 앨범에서 고르고, 휴대폰에서는 정사각형으로 잘라요 */
+export function pickCoverPhoto(): Promise<PhotoResult> {
+  return pickSquarePhoto();
+}
+
+async function pickSquarePhoto(): Promise<PhotoResult> {
   try {
     const result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: 'images',

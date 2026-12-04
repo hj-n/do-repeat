@@ -5,19 +5,33 @@ import { Pressable, View } from 'react-native';
 
 import { Text } from '@/components/ui/text';
 import type { Person } from '@/data/sample-people';
+import { coverOf, HabitCover } from '@/features/habits/habit-cover';
 import { habitTitle } from '@/lib/habits';
 import { bridgeableGap } from '@/lib/bridge';
 import { useCheckInDays, useStreak, type Habit } from '@/store/app-store';
 
 /** 프로필에서 "반복"을 누르면 펼쳐지는 목록: 이름 · N일 연속 (칸 없이 글자만) */
-function RepeatLine({ title, days, missed = 0, onPress }: { title: string; days: number; missed?: number; onPress?: () => void }) {
+function RepeatLine({
+  title,
+  cover,
+  days,
+  missed = 0,
+  onPress,
+}: {
+  title: string;
+  cover: string;
+  days: number;
+  missed?: number;
+  onPress?: () => void;
+}) {
   const { t } = useTranslation();
   return (
     <Pressable
       disabled={!onPress}
       accessibilityRole={onPress ? 'link' : undefined}
       onPress={onPress}
-      className="flex-row items-baseline gap-3 py-1.5">
+      className="flex-row items-center gap-3 py-1.5">
+      <HabitCover uri={cover} className="size-8 rounded-lg" />
       <Text className="min-w-0 flex-1 text-[15px] font-medium" numberOfLines={1}>
         {title}
       </Text>
@@ -39,6 +53,7 @@ function MyRepeatLine({ habit }: { habit: Habit }) {
   return (
     <RepeatLine
       title={habitTitle(habit, t)}
+      cover={coverOf(habit)}
       days={streak.current}
       missed={gap?.missed.length}
       onPress={() => router.push({ pathname: '/habit/[id]', params: { id: habit.id } })}
@@ -61,7 +76,7 @@ export function PersonRepeatList({ person }: { person: Person }) {
   return (
     <View>
       {person.habits.map((habit, i) => (
-        <RepeatLine key={i} title={habitTitle(habit, t)} days={habit.streak} />
+        <RepeatLine key={i} title={habitTitle(habit, t)} cover={coverOf(habit)} days={habit.streak} />
       ))}
     </View>
   );

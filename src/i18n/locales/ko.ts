@@ -39,10 +39,6 @@ const ko: Translation = {
       locating: '위치 찾는 중…',
       defaultName: '내 장소',
     },
-    ready: {
-      title: '준비 완료',
-      how: '매일 사진 인증',
-    },
   },
   home: {
     thisWeekCount: '이번 주 {{count}}일',
@@ -293,6 +289,10 @@ const ko: Translation = {
   },
   habit: {
     name: '이름',
+    cover: '대표 사진',
+    coverAlbum: '앨범에서 선택',
+    coverOwn: '내 사진',
+    coverOption: '그림 {{n}}',
     reorder: '순서 바꾸기',
     moveUp: '위로',
     moveDown: '아래로',

@@ -11,6 +11,8 @@ import { TopBar } from '@/components/top-bar';
 import { Separator } from '@/components/ui/separator';
 import { Text } from '@/components/ui/text';
 import { photoSource } from '@/data/sample-photos';
+import { CoverPicker } from '@/features/habits/cover-picker';
+import { coverOf } from '@/features/habits/habit-cover';
 import { HabitTitleInput } from '@/features/habits/name-editor';
 import { PlaceChanger } from '@/features/habits/place-changer';
 import { QuestionEditor } from '@/features/questions/question-editor';
@@ -28,7 +30,7 @@ type View_ = 'records' | 'settings';
 
 /**
  * 반복 자세히: 제목(바로 수정) 아래 알약 스위치 [기록 | 설정]으로 화면을 바꿔요.
- * 기록: 연속 · 최고 · 총, 통계, 최근 기록 / 설정: 장소, 기록 항목.
+ * 기록: 연속 · 최고 · 총, 통계, 최근 기록 / 설정: 장소, 대표 사진, 기록 항목.
  * ?tab=settings로 열면 설정부터 (인증 화면의 "기록 항목 추가").
  */
 export default function HabitScreen() {
@@ -36,6 +38,7 @@ export default function HabitScreen() {
   const { id, tab } = useLocalSearchParams<{ id: string; tab?: string }>();
   const habit = useHabit(id);
   const checkIns = useAppStore((s) => s.checkIns);
+  const setHabitCover = useAppStore((s) => s.setHabitCover);
   const streak = useStreak(id ?? '');
   const [view, setView] = useState<View_>(tab === 'settings' ? 'settings' : 'records');
   if (!habit) return <Redirect href="/home" />;
@@ -68,6 +71,7 @@ export default function HabitScreen() {
         <SlideIn key="settings" from={1}>
           <View className="gap-8">
             <PlaceChanger habit={habit} />
+            <CoverPicker value={coverOf(habit)} onChange={(cover) => setHabitCover(habit.id, cover)} />
             <QuestionEditor habit={habit} />
           </View>
         </SlideIn>
