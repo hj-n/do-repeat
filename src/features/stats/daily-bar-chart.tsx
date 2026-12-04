@@ -28,6 +28,8 @@ type DailyBarChartProps = {
   labels: string[];
   /** 칸마다 값. 답이 없는 날은 undefined (빈칸으로 남아요) */
   values: (number | undefined)[];
+  /** 평균 점선 자리 (없으면 막대 값들의 평균). 주·달 막대일 때 모든 답의 평균을 넘겨요 */
+  average?: number;
   selected: number;
   onSelect: (index: number) => void;
   /** 칸을 화면 낭독기로 읽을 때: "11월 20일, 7 시간" */
@@ -114,11 +116,21 @@ function fitChart(width: number, labels: string[], values: (number | undefined)[
 }
 
 /**
- * 날짜별 막대 그래프. 그래프는 ggaction으로 그려 SVG로 받고, react-native-svg로 보여줘요.
+ * 날짜별 막대 그래프 (칸은 하루, 한 주, 한 달 모두 돼요). 그래프는 ggaction으로 그려 SVG로 받고, react-native-svg로 보여줘요.
  * 위에 가볍게 얹어요: 가장 높은 막대 위 "★ 최고 65분", 평균 점선과 오른쪽 "평균 51.7분" (응원 한마디는 그래프 바로 위 줄에, question-stats.tsx).
  * 고른 날은 막대 뒤에 옅은 기둥으로 표시하고, 칸마다 누를 수 있어요.
  */
-export function DailyBarChart({ labels, values, selected, onSelect, describe, averageLabel, bestLabel, formatValue }: DailyBarChartProps) {
+export function DailyBarChart({
+  labels,
+  values,
+  average: givenAverage,
+  selected,
+  onSelect,
+  describe,
+  averageLabel,
+  bestLabel,
+  formatValue,
+}: DailyBarChartProps) {
   const theme = useTheme();
   const [width, setWidth] = useState(0);
 
@@ -134,7 +146,7 @@ export function DailyBarChart({ labels, values, selected, onSelect, describe, av
   const yOf = (v: number) => MARGIN.top + plotHeight * (1 - v / yMax);
   const xOf = (i: number) => left + slot * (i + 0.5);
 
-  const average = logged.length ? logged.reduce((a, b) => a + b, 0) / logged.length : 0;
+  const average = givenAverage ?? (logged.length ? logged.reduce((a, b) => a + b, 0) / logged.length : 0);
   const bestIndex = logged.length >= 2 ? values.lastIndexOf(max) : -1;
 
   return (

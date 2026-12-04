@@ -323,7 +323,9 @@ const ko: Translation = {
   },
   stats: {
     title: '통계',
-    range: '최근 14일',
+    periodLabel: '기간',
+    period: { '14d': '14일', '31d': '31일', '3m': '3개월', '6m': '6개월', '1y': '1년' },
+    periodName: { '14d': '최근 14일', '31d': '최근 31일', '3m': '최근 3개월', '6m': '최근 6개월', '1y': '최근 1년' },
     loggedDays_one: '{{count}}일',
     loggedDays_other: '{{count}}일',
     yesOf: '{{total}}일 중 {{yes}}일',

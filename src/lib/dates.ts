@@ -58,3 +58,20 @@ export function timeOf(at: string): number {
 
 /** 최근 것이 먼저 (정렬용) */
 export const newestFirst = (a: { at: string }, b: { at: string }) => timeOf(b.at) - timeOf(a.at);
+
+/** "3월" / "Mar" (통계 1년 막대 아래) */
+export function formatMonthShort(key: DateKey, language: string): string {
+  return new Intl.DateTimeFormat(localeTag(language), { month: 'short' }).format(fromDateKey(key));
+}
+
+/** "2026년 3월" / "March 2026" */
+export function formatMonth(key: DateKey, language: string): string {
+  return new Intl.DateTimeFormat(localeTag(language), { year: 'numeric', month: 'long' }).format(fromDateKey(key));
+}
+
+/** "11월 3일~9일" / "Nov 3 – 9" (통계 주 막대). formatRange가 없는 기기에서는 두 날짜를 이어 써요 */
+export function formatDayRange(from: DateKey, to: DateKey, language: string): string {
+  const format = new Intl.DateTimeFormat(localeTag(language), { month: 'short', day: 'numeric' });
+  const [a, b] = [fromDateKey(from), fromDateKey(to)];
+  return typeof format.formatRange === 'function' ? format.formatRange(a, b) : `${format.format(a)} – ${format.format(b)}`;
+}

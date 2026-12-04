@@ -36,7 +36,6 @@ export default function HabitScreen() {
   const [view, setView] = useState<View_>(tab === 'settings' ? 'settings' : 'records');
   if (!habit) return <Redirect href="/home" />;
 
-  const questions = habit.questions ?? [];
   // 제목 아래: 분류 · 장소 이름 (장소가 있을 때만). 분류가 제목과 같으면(예: 운동) 장소만
   const category = t(`categories.${habitCategory(habit)}`);
   const subtitle = [category === habitTitle(habit, t) ? null : category, habit.place?.name].filter(Boolean).join(' · ');
@@ -74,11 +73,8 @@ export default function HabitScreen() {
               <Figure label={t('habit.total')} value={t('streak.times', { count: streak.total })} />
             </View>
 
-            {questions.length > 0 ? (
-              <Section title={`${t('stats.title')} · ${t('stats.range')}`}>
-                <QuestionStats habit={habit} />
-              </Section>
-            ) : null}
+            {/* 통계: 제목 줄 오른쪽에서 기간(14일 · 31일 · 3개월 · 6개월 · 1년)을 골라요. 기록 항목이 없으면 안 보여요 */}
+            <QuestionStats habit={habit} />
 
             <Section title={t('habit.recent')}>
               <RecordCalendar habit={habit} />

@@ -2,97 +2,168 @@ import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
+import { SectionHeader } from '@/components/section-header';
 import { Icon } from '@/components/ui/icon';
 import { Progress } from '@/components/ui/progress';
 import { Text } from '@/components/ui/text';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { localeTag } from '@/i18n';
-import { formatShortDay } from '@/lib/dates';
 import { cheerIndex, cheerKind, yesCheerKind } from '@/lib/cheer';
+import { formatDayRange, formatMonth, formatMonthShort, formatShortDay } from '@/lib/dates';
 import { Sparkles } from '@/lib/icons';
 import { withUnit } from '@/lib/questions';
-import { lastDays, type DateKey } from '@/lib/streak';
+import { mean, STATS_PERIODS, statsBuckets, statsUnit, type StatsBucket, type StatsPeriod } from '@/lib/stats-period';
+import type { DateKey } from '@/lib/streak';
 import { useAppStore, type AnswerValue, type Habit, type Question } from '@/store/app-store';
 
 import { DailyBarChart } from './daily-bar-chart';
 
-/** 통계를 보는 기간 */
-export const STATS_DAYS = 14;
-
 /**
- * 기록 항목의 통계 (최근 14일). 질문마다 세 줄로 간단하게, 글자 크기는 모두 같게:
+ * 기록 항목의 통계. 제목 줄 오른쪽에서 기간을 골라요: 14일 · 31일 · 3개월 · 6개월 · 1년 (`stats-period.ts`).
+ * 질문마다 세 줄로 간단하게, 글자 크기는 모두 같게:
  * 1. 질문 (굵게)
- * 2. 요약(작게) + 오른쪽에 응원 한마디(✨, 파란 글자만, 테두리 없이)
- *    숫자 질문: "평균 6잔 · 최고 8잔", 막대를 누르면 그날 값 ("12월 4일 (금) · 4잔"), 다시 누르면 요약으로
- *    예/아니오 질문: "13일 중 10일"
- * 3. 숫자 질문은 날짜별 막대(ggaction, daily-bar-chart.tsx), 예/아니오 질문은 비율 막대
+ * 2. 막대를 누른 날의 값(왼쪽, "12월 4일 (금) · 4잔", 주·달 막대는 "11월 3일~9일 · 평균 4잔") + 오른쪽 응원 한마디(✨)
+ *    예/아니오 질문은 "13일 중 10일"
+ * 3. 숫자 질문은 막대 그래프(ggaction, daily-bar-chart.tsx: 위에 평균·최고), 예/아니오 질문은 비율 막대
  */
 export function QuestionStats({ habit }: { habit: Habit }) {
   const { t } = useTranslation();
   const checkIns = useAppStore((s) => s.checkIns);
+  const [period, setPeriod] = useState<StatsPeriod>('14d');
   const questions = habit.questions ?? [];
-  const days = lastDays(STATS_DAYS);
+  const buckets = statsBuckets(period);
+  const days = buckets.flatMap((b) => b.days);
   const byDay = new Map(checkIns.filter((c) => c.habitId === habit.id).map((c) => [c.day, c.answers]));
-  const answersFor = (q: Question) => days.map((d) => byDay.get(d)?.[q.id]);
-  const anyAnswer = questions.some((q) => answersFor(q).some((v) => v !== undefined));
+  const answerOn = (q: Question, day: DateKey) => byDay.get(day)?.[q.id];
+  const anyAnswer = questions.some((q) => days.some((d) => answerOn(q, d) !== undefined));
 
   if (questions.length === 0) return null;
-  if (!anyAnswer) return <Text className="text-muted-foreground text-sm">{t('stats.empty')}</Text>;
 
   return (
-    <View className="gap-8">
-      {questions.map((q) =>
-        q.type === 'number' ? (
-          <NumberStat key={q.id} question={q} days={days} values={answersFor(q)} />
-        ) : (
-          <YesNoStat key={q.id} question={q} values={answersFor(q)} />
-        ),
+    <View className="gap-2">
+      <SectionHeader title={t('stats.title')} action={<PeriodPicker value={period} onChange={setPeriod} />} />
+      {anyAnswer ? (
+        <View className="gap-8">
+          {questions.map((q) =>
+            q.type === 'number' ? (
+              // 기간을 바꾸면 고른 막대는 풀어요
+              <NumberStat
+                key={`${q.id}-${period}`}
+                question={q}
+                period={period}
+                buckets={buckets}
+                valueOn={(day) => {
+                  const v = answerOn(q, day);
+                  return typeof v === 'number' ? v : undefined;
+                }}
+              />
+            ) : (
+              <YesNoStat key={q.id} question={q} values={days.map((d) => answerOn(q, d))} />
+            ),
+          )}
+        </View>
+      ) : (
+        <Text className="text-muted-foreground text-sm">{t('stats.empty')}</Text>
       )}
     </View>
   );
 }
 
-function NumberStat({ question, days, values }: { question: Question; days: DateKey[]; values: (AnswerValue | undefined)[] }) {
+/** 기간 고르기 (shadcn ToggleGroup, 색 없이) */
+function PeriodPicker({ value, onChange }: { value: StatsPeriod; onChange: (period: StatsPeriod) => void }) {
+  const { t } = useTranslation();
+  return (
+    <ToggleGroup
+      type="single"
+      variant="outline"
+      size="sm"
+      accessibilityLabel={t('stats.periodLabel')}
+      value={value}
+      onValueChange={(next) => {
+        const found = STATS_PERIODS.find((p) => p === next);
+        if (found) onChange(found);
+      }}>
+      {STATS_PERIODS.map((p, i) => (
+        <ToggleGroupItem
+          key={p}
+          value={p}
+          aria-label={t(`stats.periodName.${p}`)}
+          isFirst={i === 0}
+          isLast={i === STATS_PERIODS.length - 1}
+          className="px-2">
+          <Text className="text-xs">{t(`stats.period.${p}`)}</Text>
+        </ToggleGroupItem>
+      ))}
+    </ToggleGroup>
+  );
+}
+
+function NumberStat({
+  question,
+  period,
+  buckets,
+  valueOn,
+}: {
+  question: Question;
+  period: StatsPeriod;
+  buckets: StatsBucket[];
+  valueOn: (day: DateKey) => number | undefined;
+}) {
   const { t, i18n } = useTranslation();
-  const numbers = values.map((v) => (typeof v === 'number' ? v : undefined));
-  const logged = numbers.filter((v): v is number => v !== undefined);
-  // 처음엔 아무 날도 안 골라서 요약이 보여요. 막대를 누르면 그날 값, 같은 막대를 다시 누르면 요약으로
+  const unit = statsUnit(period);
+  // 막대 값: 하루면 그날 답, 주·달이면 그 안의 답 평균
+  const values = buckets.map((b) => mean(b.days.map(valueOn)));
+  // 평균선은 기간 안 모든 답의 평균
+  const average = mean(buckets.flatMap((b) => b.days.map(valueOn)));
+  // 처음엔 아무 막대도 안 골라요. 막대를 누르면 그 값, 같은 막대를 다시 누르면 풀려요
   const [selected, setSelected] = useState(-1);
 
   // "평균 51.7분": 한글 단위는 숫자에 붙여요
   const format = (n: number) =>
     withUnit(new Intl.NumberFormat(localeTag(i18n.language), { maximumFractionDigits: 1 }).format(n), question.unit);
-  const selectedValue = selected >= 0 ? numbers[selected] : undefined;
+  const first = (i: number) => buckets[i].days[0];
+  const label = (i: number) =>
+    unit === 'month' ? formatMonthShort(first(i), i18n.language) : `${Number(first(i).slice(5, 7))}/${Number(first(i).slice(8, 10))}`;
+  const when = (i: number) => {
+    const days = buckets[i].days;
+    if (unit === 'day') return formatShortDay(days[0], i18n.language);
+    if (unit === 'week') return formatDayRange(days[0], days[days.length - 1], i18n.language);
+    return formatMonth(days[0], i18n.language);
+  };
+  const valueText = (i: number) => {
+    const v = values[i];
+    if (v === undefined) return t('stats.noAnswer');
+    return unit === 'day' ? format(v) : `${t('cheer.average')} ${format(Math.round(v * 10) / 10)}`;
+  };
   // 상승/하락 대신 응원 한마디 (종류마다 15개, 날마다 바뀌어요)
-  const kind = cheerKind(numbers);
+  const kind = cheerKind(values);
   const cheer = kind ? t(`cheer.${kind}${cheerIndex(question.id)}` as 'cheer.up1') : null;
 
   return (
     <View className="gap-2">
       <Text className="font-semibold">{question.text}</Text>
-      {logged.length === 0 ? (
+      {average === undefined ? (
         <Text className="text-muted-foreground text-sm">{t('stats.noAnswer')}</Text>
       ) : (
         <>
-          {/* 평균·최고 값은 그래프 위에. 이 줄은 누른 날의 값(왼쪽)과 응원 한마디(오른쪽) */}
+          {/* 평균·최고 값은 그래프 위에. 이 줄은 누른 막대의 값(왼쪽)과 응원 한마디(오른쪽) */}
           <SummaryRow cheer={cheer}>
             {selected >= 0 ? (
               <>
-                {formatShortDay(days[selected], i18n.language)} ·{' '}
-                <Value>{selectedValue === undefined ? t('stats.noAnswer') : format(selectedValue)}</Value>
+                {when(selected)} · <Value>{valueText(selected)}</Value>
               </>
             ) : null}
           </SummaryRow>
           <DailyBarChart
-            labels={days.map((d) => `${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))}`)}
-            values={numbers}
+            labels={buckets.map((_, i) => label(i))}
+            values={values}
+            average={average}
             selected={selected}
             onSelect={(i) => setSelected((current) => (current === i ? -1 : i))}
             averageLabel={t('cheer.average')}
             bestLabel={t('cheer.best')}
-            formatValue={format}
-            describe={(i) =>
-              `${formatShortDay(days[i], i18n.language)}, ${numbers[i] === undefined ? t('stats.noAnswer') : format(numbers[i]!)}`
-            }
+            formatValue={(n) => format(Math.round(n * 10) / 10)}
+            describe={(i) => `${when(i)}, ${valueText(i)}`}
           />
         </>
       )}

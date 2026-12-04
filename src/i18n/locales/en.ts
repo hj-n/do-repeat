@@ -324,7 +324,9 @@ const en = {
   },
   stats: {
     title: 'Stats',
-    range: 'Last 14 days',
+    periodLabel: 'Period',
+    period: { '14d': '14D', '31d': '31D', '3m': '3M', '6m': '6M', '1y': '1Y' },
+    periodName: { '14d': 'Last 14 days', '31d': 'Last 31 days', '3m': 'Last 3 months', '6m': 'Last 6 months', '1y': 'Last year' },
     loggedDays_one: '{{count}} day',
     loggedDays_other: '{{count}} days',
     yesOf: '{{yes}} of {{total}} days',
