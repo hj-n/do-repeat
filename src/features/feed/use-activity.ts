@@ -3,6 +3,7 @@ import { useMemo } from 'react';
 import { sampleActivity } from '@/data/sample-activity';
 import { findPerson, type Person, type SampleComment } from '@/data/sample-people';
 import { useAppStore } from '@/store/app-store';
+import { newestFirst, timeOf } from '@/lib/dates';
 
 /** 게시물 하나에 모인 반응 (좋아요와 댓글을 한 알림으로 합쳐요) */
 export type ActivityGroup = {
@@ -37,7 +38,7 @@ export function useActivity(): ActivityGroup[] {
       const person = findPerson(comment.authorId);
       if (person) reactions.push({ postId: comment.postId, person, at: comment.at, text: comment.text });
     }
-    reactions.sort((a, b) => b.at.localeCompare(a.at));
+    reactions.sort(newestFirst);
 
     const groups = new Map<string, ActivityGroup>();
     for (const r of reactions) {
@@ -59,5 +60,5 @@ export function useActivity(): ActivityGroup[] {
 export function useHasNewActivity(): boolean {
   const groups = useActivity();
   const seenAt = useAppStore((s) => s.activitySeenAt);
-  return groups.length > 0 && (!seenAt || groups[0].latestAt > seenAt);
+  return groups.length > 0 && (!seenAt || timeOf(groups[0].latestAt) > timeOf(seenAt));
 }

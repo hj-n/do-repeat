@@ -19,19 +19,26 @@ export function useCheckInDays(authorId: string, isMe: boolean): number {
 }
 
 /**
- * 이름 옆 인증 뱃지: 채운 대표 색 도장 안에 흰 체크, 옆에 단계("30일").
- * compact면 도장만 (게시물, 피드 한 줄). 7일 전에는 안 보여요.
+ * 이름 옆 인증 뱃지: 채운 도장 안에 하얀 체크, 옆에 단계("1개월", "6개월", "1년").
+ * 1개월 회색, 6개월 대표 색, 1년 금색이고 1년은 조금 더 커요.
+ * compact면 도장만 (게시물, 피드 한 줄). 1개월 전에는 안 보여요.
  */
 export function CheckInBadge({ authorId, isMe, compact = false }: { authorId: string; isMe: boolean; compact?: boolean }) {
   const { t } = useTranslation();
   const theme = useTheme();
   const tier = badgeTier(useCheckInDays(authorId, isMe));
   if (!tier) return null;
+  const color = tier === 'year' ? theme.badgeYear : tier === 'halfYear' ? theme.accent : theme.badgeMonth;
+  const size = tier === 'year' ? (compact ? 'size-[18px]' : 'size-6') : compact ? 'size-4' : 'size-5';
   return (
-    <View accessible accessibilityLabel={t('badge.label', { days: tier })} className="flex-row items-center gap-0.5">
-      {/* 도장은 대표 색으로 채우고, 선(체크)은 바탕색이라 하얗게 뚫려 보여요 */}
-      <Icon as={BadgeCheck} fill={theme.accent} strokeWidth={2.2} className={cn('text-background', compact ? 'size-4' : 'size-5')} />
-      {compact ? null : <Text className="text-primary text-sm font-semibold tabular-nums">{t('badge.tier', { days: tier })}</Text>}
+    <View accessible accessibilityLabel={t('badge.label', { tier: t(`badge.${tier}`) })} className="flex-row items-center gap-0.5">
+      {/* 도장은 단계 색으로 채우고, 선(체크)은 바탕색이라 하얗게 뚫려 보여요 */}
+      <Icon as={BadgeCheck} fill={color} strokeWidth={2.2} className={cn('text-background', size)} />
+      {compact ? null : (
+        <Text className="text-sm font-semibold" style={{ color }}>
+          {t(`badge.${tier}`)}
+        </Text>
+      )}
     </View>
   );
 }

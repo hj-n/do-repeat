@@ -5,6 +5,7 @@ import { habitCategory, type CategoryId } from '@/lib/categories';
 import type { Post, PostAuthor } from '@/lib/posts';
 import { toDateKey } from '@/lib/streak';
 import { useAppStore } from '@/store/app-store';
+import { newestFirst } from '@/lib/dates';
 
 import { useSampleActivity } from './use-activity';
 import { useMe, useMyPosts, visiblePostsOf } from './use-feed';
@@ -51,9 +52,7 @@ export function useFeedList(mode: FeedMode, filter: PopularFilter, groupBasis: s
     const friendIds = new Set(groupBasis);
     const friends = SAMPLE_PEOPLE.filter((p) => friendIds.has(p.id));
     const strangers = SAMPLE_PEOPLE.filter((p) => !friendIds.has(p.id));
-    const friendPosts = [...mine, ...friends.flatMap((p) => visiblePostsOf(p, following.includes(p.id)))].sort((a, b) =>
-      b.at.localeCompare(a.at),
-    );
+    const friendPosts = [...mine, ...friends.flatMap((p) => visiblePostsOf(p, following.includes(p.id)))].sort(newestFirst);
     const strangerPosts = rankPopular({
       candidates: strangers.flatMap((p) => visiblePostsOf(p, following.includes(p.id))),
       likes,
@@ -90,14 +89,14 @@ export function useFeedList(mode: FeedMode, filter: PopularFilter, groupBasis: s
     };
     const friendRows: FollowingRow[] = [];
     for (const [id, posts] of byAuthor(a)) {
-      const sorted = [...posts].sort((x, y) => y.at.localeCompare(x.at));
+      const sorted = [...posts].sort(newestFirst);
       const row = toRow(id === me.id ? me : sorted[0].author, sorted, findPerson(id));
       if (row) friendRows.push(row);
     }
-    friendRows.sort((x, y) => (x.doneToday !== y.doneToday ? (x.doneToday ? -1 : 1) : y.latest.at.localeCompare(x.latest.at)));
+    friendRows.sort((x, y) => (x.doneToday !== y.doneToday ? (x.doneToday ? -1 : 1) : newestFirst(x.latest, y.latest)));
     const strangerRows: FollowingRow[] = [];
     for (const [id, posts] of byAuthor(b)) {
-      const sorted = [...posts].sort((x, y) => y.at.localeCompare(x.at));
+      const sorted = [...posts].sort(newestFirst);
       const row = toRow(sorted[0].author, sorted, findPerson(id));
       if (row) strangerRows.push(row);
     }

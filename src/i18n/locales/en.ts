@@ -195,7 +195,6 @@ const en = {
   profile: {
     edit: 'Edit',
     repeats: 'Repeats',
-    grid: 'Grid',
     posts: 'Posts',
     followers: 'Followers',
     following: 'Following',
@@ -346,8 +345,10 @@ const en = {
     noAnswer: 'No answer',
   },
   badge: {
-    label: '{{days}}-day check-in badge',
-    tier: '{{days}}d',
+    label: '{{tier}} check-in badge',
+    month: '1 month',
+    halfYear: '6 months',
+    year: '1 year',
   },
   language: {
     en: 'English',

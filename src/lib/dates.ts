@@ -47,3 +47,14 @@ export function formatShortDay(key: DateKey, language: string): string {
     fromDateKey(key),
   );
 }
+
+/**
+ * 시각 문자열 → 밀리초. 인증 시각은 UTC("…Z")로도, 현지 시각("2026-12-04T15:30:00")으로도 저장돼서
+ * 글자로 비교하면 순서가 틀려요. 항상 이걸로 비교해요.
+ */
+export function timeOf(at: string): number {
+  return new Date(at).getTime();
+}
+
+/** 최근 것이 먼저 (정렬용) */
+export const newestFirst = (a: { at: string }, b: { at: string }) => timeOf(b.at) - timeOf(a.at);

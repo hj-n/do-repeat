@@ -16,7 +16,36 @@ export const SAMPLE_PHOTOS = {
   sunrise: require('@/assets/sample/sunrise.png'),
   plant: require('@/assets/sample/plant.png'),
   palette: require('@/assets/sample/palette.png'),
+  sneakers: require('@/assets/sample/sneakers.png'),
+  yoga: require('@/assets/sample/yoga.png'),
+  apple: require('@/assets/sample/apple.png'),
+  latte: require('@/assets/sample/latte.png'),
+  pencil: require('@/assets/sample/pencil.png'),
+  moon: require('@/assets/sample/moon.png'),
+  guitar: require('@/assets/sample/guitar.png'),
 } satisfies Record<string, ImageSourcePropType>;
+
+/** 예시 사람들의 프로필 사진 (`avatar:<이름>`으로 저장) */
+export const SAMPLE_AVATARS = {
+  girl: require('@/assets/avatars/girl.png'),
+  cap: require('@/assets/avatars/cap.png'),
+  bear: require('@/assets/avatars/bear.png'),
+  bunny: require('@/assets/avatars/bunny.png'),
+  cat: require('@/assets/avatars/cat.png'),
+  shiba: require('@/assets/avatars/shiba.png'),
+  frog: require('@/assets/avatars/frog.png'),
+  penguin: require('@/assets/avatars/penguin.png'),
+  avocado: require('@/assets/avatars/avocado.png'),
+  daisy: require('@/assets/avatars/daisy.png'),
+  latte: require('@/assets/avatars/latte.png'),
+  mountain: require('@/assets/avatars/mountain.png'),
+  sunset: require('@/assets/avatars/sunset.png'),
+  wave: require('@/assets/avatars/wave.png'),
+} satisfies Record<string, ImageSourcePropType>;
+
+export type SampleAvatarName = keyof typeof SAMPLE_AVATARS;
+const AVATAR_PREFIX = 'avatar:';
+export const sampleAvatarUri = (name: SampleAvatarName) => `${AVATAR_PREFIX}${name}`;
 
 export type SamplePhotoName = keyof typeof SAMPLE_PHOTOS;
 
@@ -51,8 +80,17 @@ const COVER_BY_CATEGORY: Record<CategoryId, SamplePhotoName> = {
   hobby: 'palette',
 };
 
-/** 대표 사진으로 고를 수 있는 그림 (분류 순서) */
-export const COVER_CHOICES: SamplePhotoName[] = ['dumbbell', 'water', 'books', 'laptop', 'sunrise', 'notebook', 'plant', 'palette'];
+/** 대표 사진으로 고를 수 있는 그림 (분류 순서: 운동, 건강, 독서, 공부, 마음, 기록, 생활, 취미) */
+export const COVER_CHOICES: SamplePhotoName[] = [
+  'dumbbell', 'sneakers', 'yoga',
+  'water', 'apple',
+  'books',
+  'laptop', 'pencil',
+  'sunrise', 'moon',
+  'notebook',
+  'plant', 'latte',
+  'palette', 'guitar',
+];
 
 export const defaultCover = (category: CategoryId) => samplePhotoUri(COVER_BY_CATEGORY[category]);
 
@@ -63,6 +101,10 @@ export function photoSource(uri: string): ImageSourcePropType {
   if (uri.startsWith(PREFIX)) {
     const sample = SAMPLE_PHOTOS[uri.slice(PREFIX.length) as SamplePhotoName];
     if (sample) return sample;
+  }
+  if (uri.startsWith(AVATAR_PREFIX)) {
+    const avatar = SAMPLE_AVATARS[uri.slice(AVATAR_PREFIX.length) as SampleAvatarName];
+    if (avatar) return avatar;
   }
   return { uri };
 }

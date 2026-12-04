@@ -5,23 +5,18 @@ import { View } from 'react-native';
 
 import { EmptyState } from '@/components/empty-state';
 import { ListScreen } from '@/components/list-screen';
-import { TextTabs } from '@/components/text-tabs';
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
 import { PhotoGridRow, toGridRows } from '@/features/feed/photo-grid';
-import { PostCard } from '@/features/feed/post-card';
 import { useMe, useMyPosts } from '@/features/feed/use-feed';
 import { CheckInBadge } from '@/features/social/check-in-badge';
 import { ProfileHeader } from '@/features/social/profile-header';
 import { MyRepeatList } from '@/features/social/repeat-list';
 import { Settings } from '@/lib/icons';
-import type { CheckInPost } from '@/lib/posts';
 import { useAppStore } from '@/store/app-store';
 
-type ProfileTab = 'grid' | 'posts';
-
-/** 내 프로필: 이름, 숫자, 그리고 내 기록 (사진 격자 / 게시물) */
+/** 내 프로필: 이름, 숫자, 그리고 내 기록 격자 (칸을 누르면 게시물로 쭉) */
 export default function ProfileScreen() {
   const { t } = useTranslation();
   const me = useMe();
@@ -29,13 +24,9 @@ export default function ProfileScreen() {
   const profile = useAppStore((s) => s.profile);
   const social = useAppStore((s) => s.social);
   const habits = useAppStore((s) => s.habits);
-  const [tab, setTab] = useState<ProfileTab>('grid');
   // "반복"을 누르면 무엇을 반복하는지 펼쳐져요
   const [showRepeats, setShowRepeats] = useState(false);
-  const gridRows = useMemo(
-    () => toGridRows(posts.filter((p): p is CheckInPost => p.kind === 'checkIn')),
-    [posts],
-  );
+  const gridRows = useMemo(() => toGridRows(posts), [posts]);
 
   const header = (
     <>
@@ -77,38 +68,16 @@ export default function ProfileScreen() {
           </Button>
         ) : null}
       </ProfileHeader>
-      <TextTabs<ProfileTab>
-        value={tab}
-        onValueChange={setTab}
-        options={[
-          { value: 'grid', label: t('profile.grid') },
-          { value: 'posts', label: t('profile.posts') },
-        ]}
-      />
     </>
   );
-
-  if (tab === 'grid') {
-    return (
-      <ListScreen
-        edges={['top', 'left', 'right']}
-        divided="grid"
-        data={gridRows}
-        keyExtractor={(row) => row[0].id}
-        renderItem={(row) => <PhotoGridRow row={row} />}
-        header={header}
-        empty={<EmptyState body={t('profile.noPosts')} />}
-      />
-    );
-  }
 
   return (
     <ListScreen
       edges={['top', 'left', 'right']}
-      divided
-      data={posts}
-      keyExtractor={(p) => p.id}
-      renderItem={(post) => <PostCard post={post} />}
+      divided="grid"
+      data={gridRows}
+      keyExtractor={(row) => row[0].id}
+      renderItem={(row) => <PhotoGridRow row={row} author="me" />}
       header={header}
       empty={<EmptyState body={t('profile.noPosts')} />}
     />

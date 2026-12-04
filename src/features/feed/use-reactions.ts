@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 
 import { sampleComments, sampleLikeCount } from '@/data/sample-people';
 import { useAppStore, type Comment } from '@/store/app-store';
+import { timeOf } from '@/lib/dates';
 
 import { useSampleActivity } from './use-activity';
 
@@ -15,7 +16,7 @@ export function useComments(postId: string): Comment[] {
         ...sampleComments().filter((c) => c.postId === postId),
         ...activity.comments.filter((c) => c.postId === postId),
         ...mine.filter((c) => c.postId === postId),
-      ].sort((a, b) => a.at.localeCompare(b.at)),
+      ].sort((a, b) => timeOf(a.at) - timeOf(b.at)),
     [mine, activity, postId],
   );
 }

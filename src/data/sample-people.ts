@@ -7,7 +7,7 @@ import type { ImageSourcePropType } from 'react-native';
 import type { PresetId, VerifyMethod } from '@/lib/habits';
 import { isMilestone, type Post, type Visibility } from '@/lib/posts';
 
-import { SAMPLE_PHOTOS } from './sample-photos';
+import { sampleAvatarUri, SAMPLE_PHOTOS } from './sample-photos';
 
 const photos = SAMPLE_PHOTOS;
 
@@ -17,7 +17,8 @@ type SampleHabit = {
   customTitle?: string;
   method: VerifyMethod;
   placeName?: string;
-  photo?: ImageSourcePropType;
+  /** 사진 (여러 장이면 날마다 돌아가며) */
+  photo?: ImageSourcePropType | ImageSourcePropType[];
   /** Streak as of the latest check-in */
   streak: number;
   /** Latest check-in was this many hours ago */
@@ -37,6 +38,8 @@ export type Person = {
   followerCount: number;
   followingCount: number;
   bio?: string;
+  /** 프로필 사진 (avatar:이름) */
+  avatar?: string;
   habits: SampleHabit[];
 };
 
@@ -60,82 +63,82 @@ export function personCheckInDays(person: Person): number {
 
 export const SAMPLE_PEOPLE: Person[] = [
   {
-    id: 'u_mina', username: 'mina.runs', displayName: 'Mina',
+    id: 'u_mina', username: 'mina.runs', displayName: 'Mina', avatar: sampleAvatarUri('girl'),
     isPrivate: false, checkInVisibility: 'public', milestoneVisibility: 'public',
     followerCount: 214, followingCount: 180, bio: 'Morning runs by the river.',
     habits: [
-      { preset: 'exercise', method: 'location', placeName: 'Han River Park', streak: 30, hoursAgo: 1.5, note: 'Easy 5k along the river this morning.' },
-      { preset: 'reading', method: 'photo', photo: photos.books, streak: 12, hoursAgo: 9, note: '오늘은 40쪽. 주말이면 다 읽을 듯' },
+      { preset: 'exercise', method: 'location', placeName: 'Han River Park', photo: [photos.sneakers, photos.sunrise], streak: 30, hoursAgo: 1.5, note: 'Easy 5k along the river this morning.' },
+      { preset: 'reading', method: 'photo', photo: [photos.books, photos.latte], streak: 12, hoursAgo: 9, note: '오늘은 40쪽. 주말이면 다 읽을 듯' },
     ],
   },
   {
-    id: 'u_jun', username: 'jun_reads', displayName: '준',
+    id: 'u_jun', username: 'jun_reads', displayName: '준', avatar: sampleAvatarUri('bear'),
     isPrivate: true, checkInVisibility: 'public', milestoneVisibility: 'public',
     followerCount: 88, followingCount: 102, bio: '출퇴근길 독서',
-    habits: [{ preset: 'reading', method: 'photo', photo: photos.books, streak: 45, hoursAgo: 3, note: '출근길 지하철에서 한 챕터' }],
+    habits: [{ preset: 'reading', method: 'photo', photo: [photos.moon, photos.books, photos.latte], streak: 45, hoursAgo: 3, note: '출근길 지하철에서 한 챕터' }],
   },
   {
-    id: 'u_alex', username: 'alex.lifts', displayName: 'Alex',
+    id: 'u_alex', username: 'alex.lifts', displayName: 'Alex', avatar: sampleAvatarUri('mountain'),
     isPrivate: false, checkInVisibility: 'public', milestoneVisibility: 'public',
     followerCount: 530, followingCount: 211, bio: 'Lifting 5x a week. Coffee after.',
     habits: [
-      { preset: 'exercise', method: 'location', placeName: 'Iron Works Gym', photo: photos.dumbbell, streak: 100, hoursAgo: 4, note: 'Leg day. 100 days without skipping one.' },
-      { preset: 'water', method: 'photo', photo: photos.water, streak: 7, hoursAgo: 6 },
+      { preset: 'exercise', method: 'location', placeName: 'Iron Works Gym', photo: [photos.dumbbell, photos.sneakers], streak: 100, hoursAgo: 4, note: 'Leg day. 100 days without skipping one.' },
+      { preset: 'water', method: 'photo', photo: [photos.water, photos.apple], streak: 7, hoursAgo: 6 },
     ],
   },
   {
-    id: 'u_sora', username: 'sora', displayName: '소라',
+    id: 'u_sora', username: 'sora', displayName: '소라', avatar: sampleAvatarUri('daisy'),
     isPrivate: true, checkInVisibility: 'public', milestoneVisibility: 'public',
     followerCount: 41, followingCount: 63,
-    habits: [{ preset: 'journal', method: 'photo', photo: photos.notebook, streak: 21, hoursAgo: 13 }],
+    habits: [{ preset: 'journal', method: 'photo', photo: [photos.notebook, photos.pencil], streak: 21, hoursAgo: 13 }],
   },
   {
-    id: 'u_leo', username: 'leo.walks', displayName: 'Leo',
+    id: 'u_leo', username: 'leo.walks', displayName: 'Leo', avatar: sampleAvatarUri('shiba'),
     isPrivate: false, checkInVisibility: 'public', milestoneVisibility: 'public',
     followerCount: 152, followingCount: 149,
-    habits: [{ preset: 'walk', method: 'location', placeName: 'Riverside Trail', streak: 50, hoursAgo: 2.5 }],
+    habits: [{ preset: 'walk', method: 'location', placeName: 'Riverside Trail', photo: [photos.sunrise, photos.sneakers], streak: 50, hoursAgo: 2.5 }],
   },
   {
-    id: 'u_hana', username: 'hana_daily', displayName: '하나',
+    id: 'u_hana', username: 'hana_daily', displayName: '하나', avatar: sampleAvatarUri('bunny'),
     isPrivate: false, checkInVisibility: 'public', milestoneVisibility: 'public',
     followerCount: 97, followingCount: 120, bio: '작은 습관 모으는 중',
     habits: [
-      { preset: 'water', method: 'photo', photo: photos.water, streak: 9, hoursAgo: 0.4, note: '오늘 벌써 네 잔째' },
-      { preset: 'study', method: 'photo', photo: photos.notebook, streak: 3, hoursAgo: 7 },
+      { preset: 'water', method: 'photo', photo: [photos.water, photos.apple], streak: 9, hoursAgo: 0.4, note: '오늘 벌써 네 잔째' },
+      { preset: 'study', method: 'photo', photo: [photos.pencil, photos.laptop], streak: 3, hoursAgo: 7 },
     ],
   },
   {
-    id: 'u_daniel', username: 'daniel.k', displayName: 'Daniel',
+    id: 'u_daniel', username: 'daniel.k', displayName: 'Daniel', avatar: sampleAvatarUri('cap'),
     isPrivate: false, checkInVisibility: 'private', milestoneVisibility: 'public',
     followerCount: 305, followingCount: 98,
-    habits: [{ preset: 'exercise', method: 'photo', photo: photos.dumbbell, streak: 30, hoursAgo: 11 }],
+    habits: [{ preset: 'exercise', method: 'photo', photo: [photos.dumbbell, photos.yoga], streak: 30, hoursAgo: 11 }],
   },
   {
-    id: 'u_yuna', username: 'yuna.studies', displayName: '유나',
+    id: 'u_yuna', username: 'yuna.studies', displayName: '유나', avatar: sampleAvatarUri('cat'),
     isPrivate: true, checkInVisibility: 'public', milestoneVisibility: 'public',
     followerCount: 66, followingCount: 70,
     habits: [{ preset: 'study', method: 'location', placeName: '중앙도서관', streak: 200, hoursAgo: 5 }],
   },
   // 직접 이름을 쓴 사람들: 이름은 달라도 분류(운동, 취미 …)로 둘러보기에서 같이 묶여요
   {
-    id: 'u_theo', username: 'theo.runs', displayName: 'Theo',
+    id: 'u_theo', username: 'theo.runs', displayName: 'Theo', avatar: sampleAvatarUri('wave'),
     isPrivate: false, checkInVisibility: 'public', milestoneVisibility: 'public',
     followerCount: 188, followingCount: 140, bio: 'Running before the city wakes up.',
-    habits: [{ customTitle: 'Morning run', method: 'location', placeName: 'Hyde Park', streak: 64, hoursAgo: 3, note: 'Foggy one today.' }],
+    habits: [{ customTitle: 'Morning run', method: 'location', placeName: 'Hyde Park', photo: [photos.sunrise], streak: 64, hoursAgo: 3, note: 'Foggy one today.' }],
   },
   {
-    id: 'u_minho', username: 'minho.gym', displayName: '민호',
+    id: 'u_minho', username: 'minho.gym', displayName: '민호', avatar: sampleAvatarUri('frog'),
     isPrivate: false, checkInVisibility: 'public', milestoneVisibility: 'public',
     followerCount: 74, followingCount: 81,
-    habits: [{ customTitle: '헬스', method: 'photo', photo: photos.dumbbell, streak: 18, hoursAgo: 9 }],
+    habits: [{ customTitle: '헬스', method: 'photo', photo: [photos.dumbbell, photos.apple], streak: 18, hoursAgo: 9 }],
   },
   {
-    id: 'u_jiwoo', username: 'jiwoo.yoga', displayName: '지우',
+    id: 'u_jiwoo', username: 'jiwoo.yoga', displayName: '지우', avatar: sampleAvatarUri('sunset'),
     isPrivate: false, checkInVisibility: 'public', milestoneVisibility: 'public',
     followerCount: 59, followingCount: 77,
     habits: [
-      { customTitle: '아침 요가', method: 'location', placeName: '동네 요가원', streak: 12, hoursAgo: 26 },
-      { customTitle: '피아노 연습', method: 'photo', photo: photos.notebook, streak: 5, hoursAgo: 20 },
+      { customTitle: '아침 요가', method: 'location', placeName: '동네 요가원', photo: [photos.yoga], streak: 12, hoursAgo: 26 },
+      { customTitle: '피아노 연습', method: 'photo', photo: [photos.guitar, photos.moon], streak: 5, hoursAgo: 20 },
     ],
   },
 ];
@@ -155,7 +158,7 @@ export function samplePosts(now = Date.now()): Post[] {
   if (cache && now - cache.builtAt < HOUR) return cache.posts;
   const posts: Post[] = [];
   for (const person of SAMPLE_PEOPLE) {
-    const author = { id: person.id, username: person.username, displayName: person.displayName, isMe: false };
+    const author = { id: person.id, username: person.username, displayName: person.displayName, avatarUri: person.avatar, isMe: false };
     person.habits.forEach((habit, h) => {
       for (let k = 0; k < 3; k++) {
         const days = habit.streak - k;
@@ -171,7 +174,7 @@ export function samplePosts(now = Date.now()): Post[] {
           // 예시 사용자는 연속만 알아서, 총 횟수는 연속과 같다고 봐요
           total: days,
           placeName: habit.placeName,
-          photo: habit.photo,
+          photo: Array.isArray(habit.photo) ? habit.photo[k % habit.photo.length] : habit.photo,
           note: k === 0 ? habit.note : undefined,
         });
         if (isMilestone(days)) {

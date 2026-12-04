@@ -194,7 +194,6 @@ const ko: Translation = {
   profile: {
     edit: '편집',
     repeats: '반복',
-    grid: '격자',
     posts: '게시물',
     followers: '팔로워',
     following: '팔로잉',
@@ -345,8 +344,10 @@ const ko: Translation = {
     noAnswer: '답 없음',
   },
   badge: {
-    label: '인증 {{days}}일 뱃지',
-    tier: '{{days}}일',
+    label: '인증 {{tier}} 뱃지',
+    month: '1개월',
+    halfYear: '6개월',
+    year: '1년',
   },
   language: {
     en: 'English',

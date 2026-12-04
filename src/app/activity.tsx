@@ -12,7 +12,7 @@ import { checkInCaption } from '@/features/feed/post-card';
 import { useActivity, type ActivityGroup } from '@/features/feed/use-activity';
 import { useMyPosts } from '@/features/feed/use-feed';
 import { UserAvatar } from '@/features/social/user-avatar';
-import { timeAgo } from '@/lib/dates';
+import { timeAgo, timeOf } from '@/lib/dates';
 import { habitTitle } from '@/lib/habits';
 import { useAppStore } from '@/store/app-store';
 
@@ -53,7 +53,7 @@ export default function ActivityScreen() {
             caption={caption}
             photo={post?.kind === 'checkIn' ? post.photo : undefined}
             when={timeAgo(group.latestAt, t, i18n.language)}
-            isNew={!seenBefore || group.latestAt > seenBefore}
+            isNew={!seenBefore || timeOf(group.latestAt) > timeOf(seenBefore)}
           />
         );
       }}
@@ -103,6 +103,7 @@ function Row({
           <UserAvatar
             key={person.id}
             name={person.displayName}
+            uri={person.avatar}
             className={i ? 'border-background -ml-3 size-9 border-2' : 'border-background size-9 border-2'}
             textClassName="text-xs"
           />

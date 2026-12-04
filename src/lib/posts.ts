@@ -7,6 +7,7 @@ import type { ImageSourcePropType } from 'react-native';
 
 import { photoSource } from '@/data/sample-photos';
 import type { AnswerValue, Question } from '@/store/app-store';
+import { newestFirst } from '@/lib/dates';
 
 import type { PresetId, VerifyMethod } from './habits';
 import { addDays, type DateKey } from './streak';
@@ -151,7 +152,7 @@ export function myPosts(
 /** Newest first; a milestone sits above the check-in that earned it. */
 export function sortPosts(posts: Post[]): Post[] {
   return [...posts].sort((a, b) => {
-    const byTime = b.at.localeCompare(a.at);
+    const byTime = newestFirst(a, b);
     if (byTime !== 0) return byTime;
     return a.kind === b.kind ? 0 : a.kind === 'milestone' ? -1 : 1;
   });

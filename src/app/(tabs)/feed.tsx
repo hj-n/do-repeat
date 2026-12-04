@@ -19,13 +19,14 @@ import { useAppStore } from '@/store/app-store';
 
 /**
  * 피드 (반쯤 SNS, 한 화면)
- * - 알약 스위치 [요약 | 게시물]: 사람마다 한 줄로 보거나, 게시물을 쭉 보거나
+ * - 오른쪽 위 작은 알약 [게시물 | 요약]: 게시물을 쭉(기본) 보거나, 사람마다 한 줄로 보거나
  * - 나와 팔로우한 사람이 먼저(최근 순), 아래 "추천"에 팔로우하지 않은 사람(반응 많은 순, 옆에 팔로우 버튼)
  * - 분류로 거르기 (글자 + 밑줄)
  */
 export default function FeedScreen() {
   const { t } = useTranslation();
-  const [mode, setMode] = useState<FeedMode>('summary');
+  // 게시물이 먼저 (요약은 오른쪽 위 작은 스위치로)
+  const [mode, setMode] = useState<FeedMode>('posts');
   const [filter, setFilter] = useState<PopularFilter>('all');
   const following = useAppStore((s) => s.social.following);
   // 누가 위(팔로잉)로 가는지는 화면에 들어올 때 정해요: 팔로우를 눌러도 그 자리에서 튀지 않게
@@ -62,6 +63,17 @@ export default function FeedScreen() {
         <>
           <View className="flex-row items-center pt-2">
             <Text className="flex-1 text-4xl font-extrabold tracking-tight">{t('feed.title')}</Text>
+            <View className="mr-1">
+              <PillTabs<FeedMode>
+                compact
+                value={mode}
+                onValueChange={setMode}
+                options={[
+                  { value: 'posts', label: t('feed.posts') },
+                  { value: 'summary', label: t('feed.summary') },
+                ]}
+              />
+            </View>
             <Button
               variant="ghost"
               size="icon"
@@ -75,14 +87,6 @@ export default function FeedScreen() {
               <Icon as={Search} className="size-6" />
             </Button>
           </View>
-          <PillTabs<FeedMode>
-            value={mode}
-            onValueChange={setMode}
-            options={[
-              { value: 'summary', label: t('feed.summary') },
-              { value: 'posts', label: t('feed.posts') },
-            ]}
-          />
           <CategoryFilter filters={feed.filters} value={active} onChange={setFilter} />
         </>
       }

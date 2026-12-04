@@ -15,6 +15,7 @@ import { habitCategory, type CategoryId } from '@/lib/categories';
 import type { PresetId, VerifyMethod } from '@/lib/habits';
 import type { Visibility } from '@/lib/posts';
 import { addDays, summarizeStreak, toDateKey, type DateKey } from '@/lib/streak';
+import { newestFirst } from '@/lib/dates';
 
 import { appStorage } from './storage';
 
@@ -198,7 +199,7 @@ function keepablePhotos(checkIns: CheckIn[]): CheckIn[] {
   const kept = new Set(
     checkIns
       .filter((c) => c.photoUri?.startsWith('data:') && c.photoUri.length <= WEB_PHOTO_MAX)
-      .sort((a, b) => b.at.localeCompare(a.at))
+      .sort(newestFirst)
       .slice(0, WEB_PHOTOS_KEPT)
       .map((c) => c.id),
   );

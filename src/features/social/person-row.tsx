@@ -17,7 +17,7 @@ export function PersonRow({ person, right, subtitle }: { person: Person; right?:
         accessibilityRole="link"
         onPress={() => router.push({ pathname: '/user/[id]', params: { id: person.id } })}
         className="flex-1 flex-row items-center gap-3">
-        <UserAvatar name={person.displayName} className="size-10" />
+        <UserAvatar name={person.displayName} uri={person.avatar} className="size-10" />
         <View className="flex-1">
           <View className="flex-row items-center gap-1">
             <Text className="font-semibold" numberOfLines={1}>

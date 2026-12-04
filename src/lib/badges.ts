@@ -1,12 +1,18 @@
 /**
- * 인증 뱃지: 지금까지 인증한 날 수(모든 반복을 합쳐 하루는 한 번)에 따라 단계가 올라가요.
- * 7일 · 30일 · 50일 · 100일 · 200일 · 365일 (달성 게시물의 단계와 같아요). 7일 전에는 없어요.
+ * 인증 뱃지: 지금까지 인증한 날 수(모든 반복을 합쳐 하루는 한 번)가
+ * 1개월(30일) · 6개월(180일) · 1년(365일)을 넘으면 붙어요. 그 전에는 없어요.
+ * 단계마다 색이 달라요: 1개월 회색, 6개월 대표 색, 1년 금색 (조금 더 커요).
  */
-export const BADGE_TIERS = [7, 30, 50, 100, 200, 365] as const;
+export type BadgeTier = 'month' | 'halfYear' | 'year';
 
-export function badgeTier(days: number): number | null {
-  for (let i = BADGE_TIERS.length - 1; i >= 0; i--) if (days >= BADGE_TIERS[i]) return BADGE_TIERS[i];
-  return null;
+export const BADGE_TIERS: { tier: BadgeTier; days: number }[] = [
+  { tier: 'year', days: 365 },
+  { tier: 'halfYear', days: 180 },
+  { tier: 'month', days: 30 },
+];
+
+export function badgeTier(days: number): BadgeTier | null {
+  return BADGE_TIERS.find((b) => days >= b.days)?.tier ?? null;
 }
 
 /** 인증한 날 수: 광고로 이어간 날은 빼고, 같은 날 여러 반복은 하루로 */

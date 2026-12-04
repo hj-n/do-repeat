@@ -9,7 +9,7 @@ import { TopBar } from '@/components/top-bar';
 import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
 import { canSeeAccount, findPerson } from '@/data/sample-people';
-import { PostCard } from '@/features/feed/post-card';
+import { PhotoGridRow, toGridRows } from '@/features/feed/photo-grid';
 import { visiblePostsOf } from '@/features/feed/use-feed';
 import { CheckInBadge } from '@/features/social/check-in-badge';
 import { FollowButton } from '@/features/social/follow-button';
@@ -18,7 +18,7 @@ import { PersonRepeatList } from '@/features/social/repeat-list';
 import { Lock } from '@/lib/icons';
 import { useFollowStatus } from '@/store/app-store';
 
-/** 다른 사람 프로필: 비공개 계정은 팔로우가 수락되기 전까지 잠겨 있어요 */
+/** 다른 사람 프로필: 기록은 격자 (칸을 누르면 게시물로 쭉). 비공개 계정은 팔로우가 수락되기 전까지 잠겨 있어요 */
 export default function UserScreen() {
   const { t } = useTranslation();
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -44,16 +44,17 @@ export default function UserScreen() {
 
   return (
     <ListScreen
-      divided
-      data={posts}
-      keyExtractor={(p) => p.id}
-      renderItem={(post) => <PostCard post={post} />}
+      divided="grid"
+      data={toGridRows(posts)}
+      keyExtractor={(row) => row[0].id}
+      renderItem={(row) => <PhotoGridRow row={row} author={person.id} />}
       header={
         <>
           <TopBar title={`@${person.username}`} fallback="/feed" />
           <ProfileHeader
             displayName={person.displayName}
             username={person.username}
+            avatarUri={person.avatar}
             bio={person.bio}
             isPrivate={person.isPrivate}
             privateLabel={t('profile.privateAccount')}

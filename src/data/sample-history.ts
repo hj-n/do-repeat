@@ -114,8 +114,8 @@ export function buildSampleData(language: AppLanguage): { habits: Habit[]; check
   const exerciseEntries: Entry[] = [...range(1, 21), ...range(24, 28)].map((d) => ({
     daysAgo: d,
     time: [18 + (d % 3), (d * 17) % 60],
-    // 위치 인증이지만 가끔 사진도 붙여요
-    photo: d % 5 === 1 ? 'dumbbell' : undefined,
+    // 위치 인증이지만 사흘에 한 번쯤 사진도 붙여요 (그림은 날마다 돌아가며)
+    photo: d % 3 === 1 ? (['dumbbell', 'sneakers', 'yoga'] as const)[Math.floor(d / 3) % 3] : undefined,
     answers: {
       // 30분쯤에서 시작해 한 시간 넘게까지 늘어요. 9일 전, 16일 전은 답을 안 했어요
       'sample-q-minutes':
@@ -138,7 +138,7 @@ export function buildSampleData(language: AppLanguage): { habits: Habit[]; check
   const readingEntries: Entry[] = [...range(2, 10), ...range(12, 15), 17, ...range(19, 21)].map((d) => ({
     daysAgo: d,
     time: [22, (d * 23) % 60],
-    photo: 'books',
+    photo: (['books', 'latte', 'moon'] as const)[d % 3],
     answers: {
       'sample-q-pages': 12 + ((d * 13) % 30),
       'sample-q-focus': d % 3 !== 0,
@@ -158,7 +158,7 @@ export function buildSampleData(language: AppLanguage): { habits: Habit[]; check
   const waterEntries: Entry[] = range(0, 5).map((d) => ({
     daysAgo: d,
     time: [21, (d * 11) % 60],
-    photo: 'water',
+    photo: (['water', 'apple'] as const)[d % 2],
     answers: { 'sample-q-glasses': [4, 7, 5, 8, 6, 6][d] },
   }));
 
