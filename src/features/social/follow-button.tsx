@@ -20,7 +20,6 @@ export function FollowButton({ person, quiet = false }: { person: Person; quiet?
       <Button
         size="sm"
         variant={quiet ? 'secondary' : 'default'}
-        className="rounded-full px-4"
         onPress={() => follow(person.id, person.isPrivate)}>
         <Text>{t('user.follow')}</Text>
       </Button>
@@ -30,7 +29,6 @@ export function FollowButton({ person, quiet = false }: { person: Person; quiet?
     <Button
       size="sm"
       variant={quiet ? 'ghost' : 'secondary'}
-      className="rounded-full px-4"
       onPress={() => unfollow(person.id)}>
       <Text className={quiet ? 'text-muted-foreground' : undefined}>{status === 'requested' ? t('user.requested') : t('user.following')}</Text>
     </Button>

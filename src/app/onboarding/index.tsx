@@ -96,7 +96,7 @@ export default function WhatDoYouRepeat() {
                 }}
                 aria-label={label}
                 className={cn(
-                  'rounded-full px-4',
+                  'px-3',
                   // hover/active colors too, so the web preview keeps the chosen chip blue under the mouse
                   selected
                     ? 'bg-primary hover:bg-primary/90 active:bg-primary/90'

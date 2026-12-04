@@ -9,7 +9,6 @@ import { Text } from '@/components/ui/text';
 import { SAMPLE_PEOPLE } from '@/data/sample-people';
 import { NoteInput } from '@/features/check-in/note-input';
 import { pickProfilePhoto } from '@/lib/photo';
-import { cn } from '@/lib/utils';
 import { BIO_MAX, useAppStore } from '@/store/app-store';
 
 import { UserAvatar } from './user-avatar';
@@ -18,9 +17,10 @@ const USERNAME = /^[a-z0-9._]{3,20}$/;
 
 /**
  * 프로필 고치기 상태: 사진, 이름, @아이디, 소개. 이름과 아이디는 따로 정해요.
- * - 이름: 꼭 써야 하고, 다른 사람과 같아도 돼요
+ * - 이름: 꼭 써야 해요 (다른 사람과 같아도 돼요)
  * - 아이디: 영문 소문자·숫자·._ 3~20자, 모든 사용자 중에 하나뿐이어야 해요
  *   (지금은 예시 사람들과만 비교해요. 서버가 생기면 서버에서 겹치는지 확인해요)
+ * 칸 아래 설명은 두지 않고, 틀렸을 때만 짧게 알려줘요 (이름은 한 번 고친 뒤부터).
  * save()는 둘 다 올바를 때만 저장하고 true
  */
 export function useProfileForm() {
@@ -32,6 +32,8 @@ export function useProfileForm() {
   const [avatarUri, setAvatarUri] = useState(profile.avatarUri);
   const [bio, setBio] = useState(profile.bio ?? '');
   const [photoError, setPhotoError] = useState(false);
+  // 처음부터 "이름 필요"를 띄우지 않게, 이름 칸을 한 번 고친 뒤부터 알려줘요 (버튼은 그전에도 꺼져 있어요)
+  const [nameTouched, setNameTouched] = useState(false);
 
   const clean = username.trim().toLowerCase();
   const usernameError = !USERNAME.test(clean)
@@ -61,7 +63,10 @@ export function useProfileForm() {
   return {
     fallbackName: profile.username,
     displayName,
-    setDisplayName,
+    setDisplayName: (value: string) => {
+      setDisplayName(value);
+      setNameTouched(true);
+    },
     username,
     setUsername,
     avatarUri,
@@ -71,7 +76,7 @@ export function useProfileForm() {
     photoError,
     choosePhoto,
     error,
-    nameError,
+    nameError: nameTouched ? nameError : null,
     usernameError,
     save,
   };
@@ -106,7 +111,7 @@ export function ProfileFields({ form }: { form: ReturnType<typeof useProfileForm
           placeholder={t('editProfile.displayName')}
           maxLength={30}
         />
-        <Text className="text-muted-foreground text-xs">{form.nameError ?? t('editProfile.nameHint')}</Text>
+        {form.nameError ? <FieldMessage>{form.nameError}</FieldMessage> : null}
       </View>
       <View className="gap-2">
         <Label nativeID="username">{t('editProfile.username')}</Label>
@@ -120,9 +125,7 @@ export function ProfileFields({ form }: { form: ReturnType<typeof useProfileForm
           autoCorrect={false}
           maxLength={20}
         />
-        <Text className={cn('text-xs', form.usernameError ? 'text-foreground font-medium' : 'text-muted-foreground')}>
-          {form.usernameError ?? t('editProfile.usernameHint')}
-        </Text>
+        {form.usernameError ? <FieldMessage>{form.usernameError}</FieldMessage> : null}
       </View>
       <NoteInput
         label={t('editProfile.bio')}
@@ -133,4 +136,9 @@ export function ProfileFields({ form }: { form: ReturnType<typeof useProfileForm
       />
     </>
   );
+}
+
+/** 칸 아래 틀렸을 때 한 줄 (shadcn FormMessage처럼 작게, 색은 빨강 대신 검정) */
+function FieldMessage({ children }: { children: string }) {
+  return <Text className="text-foreground text-sm font-medium">{children}</Text>;
 }

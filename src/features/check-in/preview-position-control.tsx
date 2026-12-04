@@ -34,9 +34,6 @@ export function PreviewPositionControl({ onChange }: { onChange?: (p: PreviewPos
           <Text numberOfLines={1}>{t('settings.previewOutside')}</Text>
         </ToggleGroupItem>
       </ToggleGroup>
-      <Text variant="muted" className="text-xs">
-        {t('settings.previewNote')}
-      </Text>
     </View>
   );
 }

@@ -126,7 +126,7 @@ export default function PostScreen() {
                 maxLength={COMMENT_MAX}
                 returnKeyType="send"
                 onSubmitEditing={send}
-                className="flex-1 rounded-full"
+                className="flex-1"
               />
               <Button variant="link" disabled={!canSend} onPress={send} className="px-2">
                 <Text>{t('post.send')}</Text>

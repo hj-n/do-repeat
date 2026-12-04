@@ -122,7 +122,7 @@ export function PlacePicker({
                 <Text className="text-muted-foreground">{t('common.cancel')}</Text>
               </Button>
               {/* 설정 같은 화면이라 색 없이 검정 */}
-              <Button size="sm" className="bg-foreground rounded-full px-4" onPress={() => apply(step.coords, step.info)}>
+              <Button size="sm" className="bg-foreground" onPress={() => apply(step.coords, step.info)}>
                 <Text className="text-background">{t('common.save')}</Text>
               </Button>
             </View>

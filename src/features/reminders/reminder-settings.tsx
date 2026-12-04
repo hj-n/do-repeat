@@ -10,7 +10,7 @@ import { Text } from '@/components/ui/text';
 import { requestArrivalPermission, type ArrivalPermission } from '@/lib/arrival';
 import { formatClock } from '@/lib/dates';
 import { planReminders } from '@/lib/reminder-plan';
-import { ensureNotificationPermission, remindersSupported } from '@/lib/reminders';
+import { ensureNotificationPermission } from '@/lib/reminders';
 import { toDateKey } from '@/lib/streak';
 import { cn } from '@/lib/utils';
 import { useAppStore } from '@/store/app-store';
@@ -50,7 +50,6 @@ export function ReminderSettings() {
       <Row
         id="daily-reminders"
         label={t('settings.dailyReminders')}
-        note={t('settings.dailyRemindersNote')}
         checked={reminders.daily}
         onChange={toggleDaily}
       />
@@ -67,7 +66,6 @@ export function ReminderSettings() {
           <Row
             id="arrival-reminders"
             label={t('settings.arrivalReminders')}
-            note={t('settings.arrivalRemindersNote')}
             checked={reminders.arrival}
             onChange={toggleArrival}
           />
@@ -85,11 +83,6 @@ export function ReminderSettings() {
           ) : null}
         </>
       ) : null}
-      {!remindersSupported ? (
-        <Text variant="muted" className="pb-1 text-xs">
-          {t('settings.previewNoNotify')}
-        </Text>
-      ) : null}
     </View>
   );
 }
@@ -98,25 +91,20 @@ export function ReminderSettings() {
 function Row({
   id,
   label,
-  note,
   checked,
   onChange,
 }: {
   id: string;
   label: string;
-  note: string;
   checked: boolean;
   onChange: (value: boolean) => void;
 }) {
   return (
-    <View className="flex-row items-center gap-4 py-3">
-      <View className="flex-1 gap-0.5">
+    <View className="min-h-12 flex-row items-center gap-4 py-2">
+      <View className="flex-1">
         <Label nativeID={id} onPress={() => onChange(!checked)}>
           {label}
         </Label>
-        <Text variant="muted" className="text-xs">
-          {note}
-        </Text>
       </View>
       <Switch
         aria-labelledby={id}

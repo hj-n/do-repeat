@@ -44,7 +44,7 @@ export function CategoryPicker({ value, onChange }: { value: CategoryId; onChang
                   setOpen(false);
                 }}
                 aria-label={t(`categories.${id}`)}
-                className="bg-secondary hover:bg-secondary/80 active:bg-secondary/80 flex-row gap-1 rounded-full px-4">
+                className="bg-secondary hover:bg-secondary/80 active:bg-secondary/80 flex-row gap-1 px-3">
                 {selected ? <Icon as={Check} className="text-foreground size-4" /> : null}
                 <Text
                   className={cn(

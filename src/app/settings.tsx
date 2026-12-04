@@ -22,8 +22,13 @@ import { cn } from '@/lib/utils';
 import { useAppStore, type Visibility } from '@/store/app-store';
 
 const SAMPLE_DAYS = 12;
+/** 설정 한 줄: 높이 48, 왼쪽 이름 · 오른쪽 조절 */
+const ROW = 'min-h-12 flex-row items-center gap-4 py-2';
 
-/** 설정: 공개, 언어, 개발용. 색 없이 굵기와 체크로만 표시해요 */
+/**
+ * 설정: 공개, 알림, 언어, 개발용. 색 없이 굵기와 체크로만 표시해요.
+ * 줄은 모두 같은 높이(48)와 같은 글자(shadcn Label: 14 medium), 오른쪽에 스위치·토글·라디오.
+ */
 export default function SettingsScreen() {
   const { t } = useTranslation();
   const language = useAppStore((s) => s.language);
@@ -31,7 +36,6 @@ export default function SettingsScreen() {
   const profile = useAppStore((s) => s.profile);
   const updateProfile = useAppStore((s) => s.updateProfile);
   const hasHabits = useAppStore((s) => s.habits.length > 0);
-  const hasIncoming = useAppStore((s) => s.social.incoming.length > 0);
   const hasOutgoing = useAppStore((s) => s.social.outgoing.length > 0);
   const fillSampleHistory = useAppStore((s) => s.fillSampleHistory);
   const loadSampleData = useAppStore((s) => s.loadSampleData);
@@ -58,18 +62,11 @@ export default function SettingsScreen() {
       <TopBar title={t('settings.title')} fallback="/profile" />
 
       <Section title={t('settings.privacy')}>
-        <View className="flex-row items-center gap-4 py-3">
-          <View className="flex-1 gap-0.5">
+        <View className={ROW}>
+          <View className="flex-1">
             <Label nativeID="private-account" onPress={() => updateProfile({ isPrivate: !profile.isPrivate })}>
               {t('settings.privateAccount')}
             </Label>
-            <Text variant="muted" className="text-xs">
-              {profile.isPrivate && hasIncoming
-                ? t('settings.publicAcceptsRequests')
-                : profile.isPrivate
-                  ? t('settings.privateAccountNote')
-                  : t('settings.publicAccountNote')}
-            </Text>
           </View>
           <Switch
             aria-labelledby="private-account"
@@ -87,12 +84,15 @@ export default function SettingsScreen() {
         ).map(([key, label]) => (
           <Fragment key={key}>
             <Separator />
-            <View className="flex-row items-center gap-4 py-3">
-              <Text className="flex-1">{label}</Text>
+            <View className={ROW}>
+              <View className="flex-1">
+                <Label nativeID={key}>{label}</Label>
+              </View>
               <ToggleGroup
                 type="single"
                 variant="outline"
                 size="sm"
+                aria-labelledby={key}
                 accessibilityLabel={label}
                 value={profile[key]}
                 onValueChange={(value) => {
@@ -119,12 +119,12 @@ export default function SettingsScreen() {
           {languages.map((option, i) => (
             <Fragment key={option.value}>
               {i > 0 ? <Separator /> : null}
-              <Pressable onPress={() => setLanguage(option.value)} className="flex-row items-center gap-4 py-3.5">
+              <Pressable onPress={() => setLanguage(option.value)} className={ROW}>
                 <View className="flex-1">
                   <Label
                     nativeID={`lang-${option.value}`}
                     onPress={() => setLanguage(option.value)}
-                    className={cn('text-base', option.value === language ? 'font-bold' : 'font-normal')}>
+                    className={cn(option.value === language && 'font-bold')}>
                     {option.label}
                   </Label>
                 </View>
@@ -147,13 +147,13 @@ export default function SettingsScreen() {
             <Button
               key={tool.label}
               variant="link"
-              className="h-auto px-0 py-1.5"
+              className="h-auto px-0 py-2"
               disabled={tool.disabled}
               onPress={() => {
                 tool.run();
                 setDone(tool.label);
               }}>
-              <Text className="text-foreground">{tool.label}</Text>
+              <Text className="text-foreground text-sm font-medium">{tool.label}</Text>
             </Button>
           ))}
           <ConfirmDelete
@@ -162,8 +162,8 @@ export default function SettingsScreen() {
               resetAll();
               router.replace('/onboarding');
             }}>
-            <Button variant="link" className="h-auto self-start px-0 py-1.5">
-              <Text className="text-foreground">{t('settings.reset')}</Text>
+            <Button variant="link" className="h-auto self-start px-0 py-2">
+              <Text className="text-foreground text-sm font-medium">{t('settings.reset')}</Text>
             </Button>
           </ConfirmDelete>
           {done ? (

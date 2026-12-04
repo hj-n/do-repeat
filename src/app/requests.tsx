@@ -27,10 +27,10 @@ export default function RequestsScreen() {
           person={person}
           right={
             <View className="flex-row gap-1">
-              <Button size="sm" className="rounded-full px-4" onPress={() => accept(person.id)}>
+              <Button size="sm" onPress={() => accept(person.id)}>
                 <Text>{t('requests.accept')}</Text>
               </Button>
-              <Button size="sm" variant="secondary" className="rounded-full px-4" onPress={() => decline(person.id)}>
+              <Button size="sm" variant="secondary" onPress={() => decline(person.id)}>
                 <Text>{t('requests.decline')}</Text>
               </Button>
             </View>

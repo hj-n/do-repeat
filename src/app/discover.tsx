@@ -5,7 +5,6 @@ import { EmptyState } from '@/components/empty-state';
 import { ListScreen } from '@/components/list-screen';
 import { TopBar } from '@/components/top-bar';
 import { Input } from '@/components/ui/input';
-import { Text } from '@/components/ui/text';
 import { SAMPLE_PEOPLE } from '@/data/sample-people';
 import { FollowButton } from '@/features/social/follow-button';
 import { PersonRow } from '@/features/social/person-row';
@@ -34,9 +33,6 @@ export default function DiscoverScreen() {
             autoCorrect={false}
             returnKeyType="search"
           />
-          <Text variant="muted" className="text-xs">
-            {t('feed.sampleNote')}
-          </Text>
         </>
       }
       empty={<EmptyState body={t('discover.noResults', { query: query.trim() })} />}

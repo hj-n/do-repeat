@@ -53,7 +53,7 @@ export default function ProfileScreen() {
         privateLabel={t('profile.privateAccount')}
         badge={<CheckInBadge authorId={me.id} isMe />}
         action={
-          <Button variant="secondary" size="sm" className="rounded-full px-4" onPress={() => router.push('/profile-edit')}>
+          <Button variant="secondary" size="sm" onPress={() => router.push('/profile-edit')}>
             <Text>{t('profile.edit')}</Text>
           </Button>
         }

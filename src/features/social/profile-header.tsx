@@ -37,7 +37,7 @@ export function ProfileHeader({ displayName, username, avatarUri, bio, isPrivate
         <UserAvatar name={displayName} uri={avatarUri} className="size-16" textClassName="text-2xl" />
         <View className="flex-1 gap-0.5">
           <View className="flex-row items-center gap-1">
-            <Text className="shrink text-2xl font-bold tracking-tight" numberOfLines={1}>
+            <Text className="shrink text-2xl font-semibold tracking-tight" numberOfLines={1}>
               {displayName}
             </Text>
             {badge}
