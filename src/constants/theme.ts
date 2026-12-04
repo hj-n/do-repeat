@@ -39,6 +39,8 @@ export const Colors = {
     /** 그래프: 막대 색, 격자선 (global.css의 --color-chart, --color-border와 같은 값) */
     chart: '#2F49D1',
     grid: '#E5E5EA',
+    /** 광고로 이어간 날의 막대 (양옆 평균, 연한 회색) */
+    chartMuted: '#D1D1D6',
     /** 인증 뱃지: 1개월 회색, 6개월은 대표 색, 1년 금색 */
     badgeMonth: '#A1A1A6',
     badgeYear: '#D9A21B',
@@ -61,6 +63,7 @@ export const Colors = {
     dangerSoft: '#3A1E21',
     chart: '#7A8CF8',
     grid: '#38383A',
+    chartMuted: '#48484A',
     badgeMonth: '#8E8E93',
     badgeYear: '#F2C14E',
   },

@@ -45,14 +45,26 @@ export default function HabitScreen() {
       {/* 이름이 바뀌면 입력칸을 새로 그려요 (key) */}
       <TopBar title={<HabitTitleInput key={habitTitle(habit, t)} habit={habit} />} subtitle={subtitle || undefined} />
 
-      <PillTabs<View_>
-        value={view}
-        onValueChange={setView}
-        options={[
-          { value: 'records', label: t('habit.recordsGroup') },
-          { value: 'settings', label: t('habit.settingsGroup') },
-        ]}
-      />
+      {/* 한 줄: 왼쪽 "연속 21일 · 최고 21일 · 총 26번"(연속만 파란색), 오른쪽 작은 [기록 | 설정] 스위치. 두 화면 모두 같은 자리 */}
+      <View className="flex-row items-center gap-3">
+        <Text className="text-muted-foreground flex-1 text-sm">
+          {t('habit.current')}{' '}
+          <Text className="text-primary text-sm font-semibold">{t('stats.loggedDays', { count: streak.current })}</Text>
+          {` · ${t('habit.best')} `}
+          <Text className="text-foreground text-sm font-semibold">{t('stats.loggedDays', { count: streak.best })}</Text>
+          {` · ${t('habit.total')} `}
+          <Text className="text-foreground text-sm font-semibold">{t('streak.times', { count: streak.total })}</Text>
+        </Text>
+        <PillTabs<View_>
+          compact
+          value={view}
+          onValueChange={setView}
+          options={[
+            { value: 'records', label: t('habit.recordsGroup') },
+            { value: 'settings', label: t('habit.settingsGroup') },
+          ]}
+        />
+      </View>
 
       {view === 'settings' ? (
         // 설정: 장소, 기록 항목 (둘 다 없어도 돼요). 제목 줄은 각자 그려요 (오른쪽 [추가]). 오른쪽에서 밀려 들어와요
@@ -64,20 +76,10 @@ export default function HabitScreen() {
           </View>
         </SlideIn>
       ) : (
-        // 기록: 연속 · 최고 · 총, 통계, 최근 기록. 왼쪽에서 밀려 들어와요
+        // 기록: 통계, 최근 기록. 왼쪽에서 밀려 들어와요
         <SlideIn key="records" from={-1}>
           <View className="gap-8">
-            {/* 한 줄: "연속 21일 · 최고 21일 · 총 26번" (연속만 파란색) */}
-            <Text className="text-muted-foreground text-[15px]">
-              {t('habit.current')}{' '}
-              <Text className="text-primary text-[15px] font-semibold">{t('stats.loggedDays', { count: streak.current })}</Text>
-              {` · ${t('habit.best')} `}
-              <Text className="text-foreground text-[15px] font-semibold">{t('stats.loggedDays', { count: streak.best })}</Text>
-              {` · ${t('habit.total')} `}
-              <Text className="text-foreground text-[15px] font-semibold">{t('streak.times', { count: streak.total })}</Text>
-            </Text>
-
-            {/* 통계: 제목 줄 오른쪽에서 기간(14일 · 31일 · 3개월 · 6개월 · 1년)을 골라요. 기록 항목이 없으면 안 보여요 */}
+            {/* 통계: 제목 줄 오른쪽 "14일 ⇅"으로 기간(14일 · 1개월 · 3개월 · 6개월 · 1년)을 골라요. 기록 항목이 없으면 안 보여요 */}
             <QuestionStats habit={habit} />
 
             <Section title={t('habit.recent')}>

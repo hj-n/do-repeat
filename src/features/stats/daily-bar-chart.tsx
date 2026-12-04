@@ -29,12 +29,15 @@ function rightMargin(text: string): number {
   return Math.max(MARGIN.right, Math.ceil(textWidth(text)) + 4);
 }
 const BAR_BAND = 0.5;
+const NO_FILL: (number | undefined)[] = [];
 
 type DailyBarChartProps = {
   /** x축 칸 이름 (날짜), 왼쪽이 오래된 날 */
   labels: string[];
   /** 칸마다 값. 답이 없는 날은 undefined (빈칸으로 남아요) */
   values: (number | undefined)[];
+  /** 광고로 이어간 날의 어림값 (양옆 평균). 연한 회색 막대로, 평균·최고에는 안 넣어요 */
+  filled?: (number | undefined)[];
   /** 평균 점선 자리 (없으면 막대 값들의 평균). 주·달 막대일 때 모든 답의 평균을 넘겨요 */
   average?: number;
   selected: number;
@@ -64,6 +67,7 @@ function drawChart(
   right: number,
   labels: string[],
   values: (number | undefined)[],
+  filled: (number | undefined)[],
   yMax: number,
   theme: ThemeColors,
 ): string | null {
@@ -76,15 +80,28 @@ function drawChart(
           tokens: { background: 'transparent', text: theme.textMuted, mutedText: theme.textMuted, axis: theme.grid, grid: theme.grid },
         },
       })
-      .createData({ values: labels.map((label, i) => ({ day: label, value: values[i] ?? null })) })
+      .createData({
+        values: labels.map((label, i) => ({
+          day: label,
+          value: values[i] ?? filled[i] ?? null,
+          kind: values[i] === undefined && filled[i] !== undefined ? 'filled' : 'answer',
+        })),
+      })
       .createBarPlot({
         x: { field: 'day', fieldType: 'nominal', scale: { domain: labels } },
         // y축을 직접 정해서, 막대 꼭대기 위치를 알고 별·평균선을 얹어요
         y: { field: 'value', scale: { domain: [0, yMax] } },
         missing: 'skip',
         width: { band: BAR_BAND },
+        // 답한 날은 대표 색, 광고로 이어간 날은 연한 회색
+        color: {
+          field: 'kind',
+          fieldType: 'nominal',
+          scale: { domain: ['answer', 'filled'], range: [theme.chart, theme.chartMuted] },
+          layout: 'stack',
+        },
         // 막대 끝만 4px 둥글게, 바닥은 반듯하게
-        bar: { fill: theme.chart, cornerRadiusTopLeft: 4, cornerRadiusTopRight: 4 },
+        bar: { cornerRadiusTopLeft: 4, cornerRadiusTopRight: 4 },
         guides: {
           axes: {
             x: {
@@ -103,6 +120,7 @@ function drawChart(
             },
           },
           grid: { horizontal: { color: theme.grid, lineWidth: 1 }, vertical: false },
+          legend: false,
         },
       });
 
@@ -118,12 +136,13 @@ function fitChart(
   right: number,
   labels: string[],
   values: (number | undefined)[],
+  filled: (number | undefined)[],
   yMax: number,
   theme: ThemeColors,
 ) {
   for (const left of LEFT_MARGINS) {
     if (width <= left + right) break;
-    const svg = drawChart(width, left, right, labels, values, yMax, theme);
+    const svg = drawChart(width, left, right, labels, values, filled, yMax, theme);
     if (svg) return { svg, left };
   }
   // 너무 좁은 화면 등 ggaction이 그릴 수 없을 때는 그래프만 빼요 (위의 숫자 요약과 기록은 그대로)
@@ -138,6 +157,7 @@ function fitChart(
 export function DailyBarChart({
   labels,
   values,
+  filled = NO_FILL,
   average: givenAverage,
   selected,
   onSelect,
@@ -155,7 +175,10 @@ export function DailyBarChart({
   const average = givenAverage ?? (logged.length ? logged.reduce((a, b) => a + b, 0) / logged.length : 0);
   const averageText = formatValue(Math.round(average * 10) / 10);
   const right = logged.length >= 2 ? rightMargin(averageText) : MARGIN.right;
-  const drawn = useMemo(() => fitChart(width, right, labels, values, yMax, theme), [width, right, labels, values, yMax, theme]);
+  const drawn = useMemo(
+    () => fitChart(width, right, labels, values, filled, yMax, theme),
+    [width, right, labels, values, filled, yMax, theme],
+  );
 
   const left = drawn?.left ?? LEFT_MARGINS[0];
   const plotWidth = width - left - right;

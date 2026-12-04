@@ -33,6 +33,8 @@ export function QuestionStats({ habit }: { habit: Habit }) {
   const questions = habit.questions ?? [];
   const mine = checkIns.filter((c) => c.habitId === habit.id);
   const byDay = new Map(mine.map((c) => [c.day, c.answers]));
+  // 광고로 이어간 날: 그래프에 양옆 평균으로 연한 회색 막대
+  const bridged = new Set(mine.filter((c) => c.bridged).map((c) => c.day));
   const answerOn = (q: Question, day: DateKey) => byDay.get(day)?.[q.id];
   // 가장 오래된 답한 날로 고를 수 있는 기간을 정해요 (고른 기간이 없어지면 14일로)
   const earliest = mine
@@ -59,6 +61,7 @@ export function QuestionStats({ habit }: { habit: Habit }) {
                 question={q}
                 period={period}
                 buckets={buckets}
+                bridged={bridged}
                 valueOn={(day) => {
                   const v = answerOn(q, day);
                   return typeof v === 'number' ? v : undefined;
@@ -77,7 +80,7 @@ export function QuestionStats({ habit }: { habit: Habit }) {
 }
 
 /**
- * 기간 고르기: [14일 ⇅]을 누르면 목록이 열려요 (shadcn Select, 색 없이 체크로).
+ * 기간 고르기: "14일 ⇅"(칸 없이 글자)을 누르면 목록이 열려요 (shadcn Select, 색 없이 체크로).
  * 고를 게 14일뿐이면 글자만 보여요.
  */
 function PeriodPicker({
@@ -99,7 +102,11 @@ function PeriodPicker({
         const found = periods.find((p) => p === option?.value);
         if (found) onChange(found);
       }}>
-      <SelectTrigger size="sm" aria-label={`${t('stats.periodLabel')}: ${label(value)}`} className="gap-1.5 pl-2.5 pr-2">
+      {/* 칸 없이 글자 + ⇅ (답 형식 고르기와 같은 모양) */}
+      <SelectTrigger
+        size="sm"
+        aria-label={`${t('stats.periodLabel')}: ${label(value)}`}
+        className="h-auto gap-1 border-0 bg-transparent px-0 py-0 shadow-none sm:h-auto dark:bg-transparent web:hover:bg-transparent">
         <SelectValue placeholder={label(value)} />
       </SelectTrigger>
       <SelectContent align="end" className="min-w-28">
@@ -117,17 +124,26 @@ function NumberStat({
   question,
   period,
   buckets,
+  bridged,
   valueOn,
 }: {
   question: Question;
   period: StatsPeriod;
   buckets: StatsBucket[];
+  bridged: Set<DateKey>;
   valueOn: (day: DateKey) => number | undefined;
 }) {
   const { t, i18n } = useTranslation();
   const unit = statsUnit(period);
   // 막대 값: 하루면 그날 답, 주·달이면 그 안의 답 평균
   const values = buckets.map((b) => mean(b.days.map(valueOn)));
+  // 광고로 이어간 날(하루 막대만): 왼쪽·오른쪽에서 가장 가까운 답의 평균 (한쪽만 있으면 그 값)
+  const filled = values.map((v, i) => {
+    if (unit !== 'day' || v !== undefined || !bridged.has(buckets[i].days[0])) return undefined;
+    const before = values.slice(0, i).findLast((x) => x !== undefined);
+    const after = values.slice(i + 1).find((x) => x !== undefined);
+    return mean([before, after]);
+  });
   // 평균선은 기간 안 모든 답의 평균
   const average = mean(buckets.flatMap((b) => b.days.map(valueOn)));
   // 처음엔 아무 막대도 안 골라요. 막대를 누르면 그 값, 같은 막대를 다시 누르면 풀려요
@@ -156,7 +172,7 @@ function NumberStat({
   };
   const valueText = (i: number) => {
     const v = values[i];
-    if (v === undefined) return t('stats.noAnswer');
+    if (v === undefined) return filled[i] !== undefined ? t('bridge.record') : t('stats.noAnswer');
     return unit === 'day' ? format(v) : `${t('cheer.average')} ${format(Math.round(v * 10) / 10)}`;
   };
   // 상승/하락 대신 응원 한마디 (종류마다 15개, 날마다 바뀌어요)
@@ -181,6 +197,7 @@ function NumberStat({
           <DailyBarChart
             labels={buckets.map((_, i) => label(i))}
             values={values}
+            filled={filled}
             average={average}
             selected={selected}
             onSelect={(i) => setSelected((current) => (current === i ? -1 : i))}
