@@ -24,6 +24,11 @@ export type PostAuthor = {
 
 export type HabitRef = { preset?: PresetId; customTitle?: string };
 
+/** 같은 반복인지 가르는 열쇠 (프로필에서 반복 하나만 골라 볼 때): 기본 반복이면 그 id, 직접 쓴 반복이면 이름 */
+export function habitKey(habit: HabitRef): string {
+  return habit.preset ? `p:${habit.preset}` : `c:${habit.customTitle ?? ''}`;
+}
+
 type PostBase = {
   id: string;
   author: PostAuthor;

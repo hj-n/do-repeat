@@ -192,31 +192,40 @@ export function canSeeAccount(person: Person, following: boolean): boolean {
   return !person.isPrivate || following;
 }
 
-/** Comments from sample people: [post id, author id, text, minutes after the post] */
-const COMMENT_SEEDS: [string, string, string, number][] = [
+/**
+ * Comments from sample people: [post id, author id, text, minutes after the post, reply to (seed index)].
+ * A reply points at the seed index of the comment it answers (one level only).
+ */
+const COMMENT_SEEDS: [string, string, string, number, number?][] = [
   ['u_mina-0-0-m', 'u_alex', 'Congrats on 30 days!', 12],
   ['u_mina-0-0-m', 'u_hana', '대단해요 👏', 40],
   ['u_mina-0-0', 'u_leo', 'Nice route. Which bridge do you start from?', 30],
   ['u_mina-1-0', 'u_jun', '무슨 책이에요?', 25],
-  ['u_mina-1-0', 'u_mina', '소설이에요! 거의 다 읽었어요', 48],
+  ['u_mina-1-0', 'u_mina', '소설이에요! 거의 다 읽었어요', 48, 3],
   ['u_alex-0-0-m', 'u_leo', '100 days, legend.', 20],
   ['u_alex-0-0-m', 'u_mina', 'See you at the gym tomorrow', 55],
   ['u_leo-0-0-m', 'u_daniel', 'Halfway to 100!', 30],
   ['u_hana-0-0', 'u_mina', '저도 물 마시기 같이 해요', 5],
   ['u_jun-0-0', 'u_sora', '45일째 멋져요', 15],
   ['u_yuna-0-0-m', 'u_jun', '200일 축하해!', 35],
+  ['u_mina-0-0-m', 'u_mina', 'Thank you Alex!', 30, 0],
+  ['u_mina-0-0', 'u_mina', '@leo.walks Banpo Bridge! Join anytime 🙂', 52, 2],
+  ['u_alex-0-0-m', 'u_alex', 'Thanks Leo 💪', 41, 5],
+  ['u_alex-0-0-m', 'u_alex', '@mina.runs 7am as usual', 70, 6],
+  ['u_jun-0-0', 'u_jun', '고마워요!', 32, 9],
+  ['u_yuna-0-0-m', 'u_yuna', '고마워 🙌', 50, 10],
 ];
 
-export type SampleComment = { id: string; postId: string; authorId: string; text: string; at: string };
+export type SampleComment = { id: string; postId: string; authorId: string; text: string; at: string; parentId?: string };
 
 /** Sample comments, timed relative to their posts (never in the future). */
 export function sampleComments(now = Date.now()): SampleComment[] {
   const byId = new Map(samplePosts(now).map((p) => [p.id, p]));
-  return COMMENT_SEEDS.flatMap(([postId, authorId, text, minutes], i) => {
+  return COMMENT_SEEDS.flatMap(([postId, authorId, text, minutes, replyTo], i) => {
     const post = byId.get(postId);
     if (!post) return [];
     const at = Math.min(new Date(post.at).getTime() + minutes * 60_000, now - 60_000);
-    return [{ id: `sc-${i}`, postId, authorId, text, at: new Date(at).toISOString() }];
+    return [{ id: `sc-${i}`, postId, authorId, text, at: new Date(at).toISOString(), ...(replyTo !== undefined ? { parentId: `sc-${replyTo}` } : {}) }];
   });
 }
 

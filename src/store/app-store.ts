@@ -83,8 +83,8 @@ export const BIO_MAX = 80;
 /** 댓글 최대 글자 수 */
 export const COMMENT_MAX = 200;
 
-/** 게시물에 단 댓글. authorId가 'me'면 내 댓글 */
-export type Comment = { id: string; postId: string; authorId: string; text: string; at: string };
+/** 게시물에 단 댓글. authorId가 'me'면 내 댓글. parentId가 있으면 그 댓글에 단 답글 (답글은 한 단계만) */
+export type Comment = { id: string; postId: string; authorId: string; text: string; at: string; parentId?: string };
 
 export type { Visibility };
 
@@ -162,7 +162,8 @@ type AppState = {
   moveQuestion: (habitId: string, questionId: string, to: number) => void;
   /** 답을 저장합니다. undefined면 지워요 */
   setAnswer: (checkInId: string, questionId: string, value: AnswerValue | undefined) => void;
-  addComment: (postId: string, text: string) => void;
+  /** parentId: 답글이면 원래 댓글 id */
+  addComment: (postId: string, text: string, parentId?: string) => void;
   deleteComment: (commentId: string) => void;
   toggleLike: (postId: string) => void;
   setLanguage: (language: LanguageSetting) => void;
@@ -344,15 +345,23 @@ export const useAppStore = create<AppState>()(
           }),
         })),
 
-      addComment: (postId, text) => {
+      addComment: (postId, text, parentId) => {
         const clean = text.trim().slice(0, COMMENT_MAX);
         if (!clean) return;
-        const comment: Comment = { id: newId(), postId, authorId: 'me', text: clean, at: new Date().toISOString() };
+        const comment: Comment = {
+          id: newId(),
+          postId,
+          authorId: 'me',
+          text: clean,
+          at: new Date().toISOString(),
+          ...(parentId ? { parentId } : {}),
+        };
         set((s) => ({ comments: [...s.comments, comment] }));
       },
 
+      // 댓글을 지우면 거기 단 내 답글도 같이 지워요
       deleteComment: (commentId) =>
-        set((s) => ({ comments: s.comments.filter((c) => c.id !== commentId) })),
+        set((s) => ({ comments: s.comments.filter((c) => c.id !== commentId && c.parentId !== commentId) })),
 
       toggleLike: (postId) =>
         set((s) => ({ likes: s.likes.includes(postId) ? without(s.likes, postId) : [...s.likes, postId] })),

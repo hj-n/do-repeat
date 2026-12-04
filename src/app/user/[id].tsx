@@ -16,6 +16,7 @@ import { FollowButton } from '@/features/social/follow-button';
 import { ProfileHeader } from '@/features/social/profile-header';
 import { PersonRepeatList } from '@/features/social/repeat-list';
 import { Lock } from '@/lib/icons';
+import { habitKey } from '@/lib/posts';
 import { useFollowStatus } from '@/store/app-store';
 
 /** 다른 사람 프로필: 기록은 격자 (칸을 누르면 게시물로 쭉). 비공개 계정은 팔로우가 수락되기 전까지 잠겨 있어요 */
@@ -25,8 +26,10 @@ export default function UserScreen() {
   const person = findPerson(id);
   const following = useFollowStatus(id ?? '') === 'following';
   const posts = useMemo(() => (person ? visiblePostsOf(person, following) : []), [person, following]);
-  // "반복"을 누르면 무엇을 반복하는지 펼쳐져요
+  // "반복"을 누르면 무엇을 반복하는지 펼쳐지고, 하나를 누르면 격자에 그 반복만 (접으면 다시 전체)
   const [showRepeats, setShowRepeats] = useState(false);
+  const [habitFilter, setHabitFilter] = useState<string | null>(null);
+  const shown = useMemo(() => (habitFilter ? posts.filter((p) => habitKey(p.habit) === habitFilter) : posts), [posts, habitFilter]);
 
   if (!person) {
     return (
@@ -45,9 +48,9 @@ export default function UserScreen() {
   return (
     <ListScreen
       divided="grid"
-      data={toGridRows(posts)}
+      data={toGridRows(shown)}
       keyExtractor={(row) => row[0].id}
-      renderItem={(row) => <PhotoGridRow row={row} author={person.id} />}
+      renderItem={(row) => <PhotoGridRow row={row} author={person.id} habit={habitFilter} />}
       header={
         <>
           <TopBar title={`@${person.username}`} fallback="/feed" />
@@ -65,13 +68,18 @@ export default function UserScreen() {
                 label: t('profile.repeats'),
                 value: person.habits.length,
                 // 비공개로 잠겨 있으면 무엇을 반복하는지는 안 보여요
-                onPress: locked ? undefined : () => setShowRepeats((v) => !v),
+                onPress: locked
+                  ? undefined
+                  : () => {
+                      setShowRepeats((v) => !v);
+                      setHabitFilter(null);
+                    },
                 open: locked ? undefined : showRepeats,
               },
               { label: t('profile.followers'), value: person.followerCount + (following ? 1 : 0) },
               { label: t('profile.following'), value: person.followingCount },
             ]}>
-            {showRepeats && !locked ? <PersonRepeatList person={person} /> : null}
+            {showRepeats && !locked ? <PersonRepeatList person={person} selected={habitFilter} onSelect={setHabitFilter} /> : null}
           </ProfileHeader>
           {locked ? (
             <View className="items-center gap-2 py-8">

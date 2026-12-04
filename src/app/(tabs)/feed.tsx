@@ -20,7 +20,7 @@ import { useAppStore } from '@/store/app-store';
 /**
  * 피드 (반쯤 SNS, 한 화면)
  * - 오른쪽 위 작은 알약 [게시물 | 요약]: 게시물을 쭉(기본) 보거나, 사람마다 한 줄로 보거나
- * - 나와 팔로우한 사람이 먼저(최근 순), 아래 "추천"에 팔로우하지 않은 사람(반응 많은 순, 옆에 팔로우 버튼)
+ * - 나와 팔로우한 사람(최근 순) 사이사이에 팔로우하지 않은 사람(반응 많은 순)을 섞어요. 그 사람 옆엔 팔로우 버튼
  * - 분류로 거르기 (글자 + 밑줄)
  */
 export default function FeedScreen() {
@@ -29,7 +29,7 @@ export default function FeedScreen() {
   const [mode, setMode] = useState<FeedMode>('posts');
   const [filter, setFilter] = useState<PopularFilter>('all');
   const following = useAppStore((s) => s.social.following);
-  // 누가 위(팔로잉)로 가는지는 화면에 들어올 때 정해요: 팔로우를 눌러도 그 자리에서 튀지 않게
+  // 누가 팔로잉인지는 화면에 들어올 때 정해요: 팔로우를 눌러도 순서가 그 자리에서 튀지 않게
   const [groupBasis, setGroupBasis] = useState(following);
   useFocusEffect(
     useCallback(() => {
@@ -46,14 +46,8 @@ export default function FeedScreen() {
       divided={mode === 'posts' ? true : 'tight'}
       data={feed.items}
       keyExtractor={(item) => item.key}
-      skipSeparator={(a, b) => a.type === 'suggested' || b.type === 'suggested'}
       renderItem={(item) =>
-        item.type === 'suggested' ? (
-          // 여기부터 팔로우하지 않은 사람
-          <View className={mode === 'posts' ? 'pb-3 pt-8' : 'pb-1 pt-6'}>
-            <Text className="text-muted-foreground text-sm font-semibold">{t('feed.suggested')}</Text>
-          </View>
-        ) : item.type === 'row' ? (
+        item.type === 'row' ? (
           <FollowingRow row={item.row} />
         ) : (
           <PostCard post={item.post} showFollow />

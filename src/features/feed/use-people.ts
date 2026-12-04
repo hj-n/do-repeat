@@ -26,16 +26,30 @@ function hash(text: string): number {
   return h >>> 0;
 }
 
-/** 피드 한 칸: 게시물, 사람 한 줄(요약), 또는 "추천" 구분 */
-export type FeedItem =
-  | { type: 'post'; key: string; post: Post }
-  | { type: 'row'; key: string; row: FollowingRow }
-  | { type: 'suggested'; key: string };
+/** 피드 한 칸: 게시물, 또는 사람 한 줄(요약) */
+export type FeedItem = { type: 'post'; key: string; post: Post } | { type: 'row'; key: string; row: FollowingRow };
+
+/**
+ * 팔로잉 2~3개마다 팔로우하지 않은 사람 하나를 끼워 섞어요 (2, 3, 2, 3 …).
+ * 한쪽이 먼저 떨어지면 남은 쪽을 이어서 보여줘요.
+ */
+export function interleave<T>(following: T[], others: T[]): T[] {
+  const out: T[] = [];
+  let f = 0;
+  let o = 0;
+  for (let round = 0; f < following.length || o < others.length; round++) {
+    const take = round % 2 === 0 ? 2 : 3;
+    for (let k = 0; k < take && f < following.length; k++) out.push(following[f++]);
+    if (o < others.length) out.push(others[o++]);
+  }
+  return out;
+}
 
 export type FeedMode = 'summary' | 'posts';
 
 /**
- * 피드 (한 화면): 나와 팔로우한 사람이 먼저(최근 순), 그 아래 "추천"으로 팔로우하지 않은 사람(반응 많은 순).
+ * 피드 (한 화면): 나와 팔로우한 사람(최근 순) 사이사이에 팔로우하지 않은 사람(반응 많은 순)을 섞어요.
+ * 팔로우하지 않은 사람 옆에는 [팔로우] 버튼이 있어서 구분돼요.
  * - 게시물: 게시물을 쭉 / 요약: 사람마다 한 줄
  * - 분류로 거르기: "전체"와 게시물이 있는 분류 (내 반복의 분류가 먼저)
  * - 누가 팔로우 중인지는 groupBasis로 나눠요: 화면에 들어올 때 정해서, 팔로우를 눌러도 순서가 바로 튀지 않아요
@@ -74,14 +88,13 @@ export function useFeedList(mode: FeedMode, filter: PopularFilter, groupBasis: s
     const match = (p: Post) => active === 'all' || habitCategory(p.habit) === active;
     const a = groups.friendPosts.filter(match);
     const b = groups.strangerPosts.filter(match).slice(0, POPULAR_MAX);
-    const suggested: FeedItem[] = b.length > 0 && a.length > 0 ? [{ type: 'suggested', key: 'suggested' }] : [];
 
     if (mode === 'posts') {
       const toItem = (post: Post): FeedItem => ({ type: 'post', key: post.id, post });
-      return { filters: groups.filters, items: [...a.map(toItem), ...suggested, ...b.map(toItem)] };
+      return { filters: groups.filters, items: interleave(a, b).map(toItem) };
     }
 
-    // 요약: 사람마다 한 줄. 팔로잉(나 포함)은 오늘 한 사람이 위에 최근 순, 추천은 반응 많은 순
+    // 요약: 사람마다 한 줄. 팔로잉(나 포함)은 오늘 한 사람이 위에 최근 순, 팔로우하지 않은 사람은 반응 많은 순으로 섞어요
     const byAuthor = (posts: Post[]) => {
       const map = new Map<string, Post[]>();
       for (const p of posts) map.set(p.author.id, [...(map.get(p.author.id) ?? []), p]);
@@ -101,7 +114,7 @@ export function useFeedList(mode: FeedMode, filter: PopularFilter, groupBasis: s
       if (row) strangerRows.push(row);
     }
     const toItem = (row: FollowingRow): FeedItem => ({ type: 'row', key: row.id, row });
-    return { filters: groups.filters, items: [...friendRows.map(toItem), ...suggested, ...strangerRows.map(toItem)] };
+    return { filters: groups.filters, items: interleave(friendRows, strangerRows).map(toItem) };
   }, [groups, filter, mode, me]);
 }
 
