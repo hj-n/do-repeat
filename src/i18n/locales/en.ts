@@ -36,6 +36,9 @@ const en = {
       examples: 'Examples',
       trySample: 'Try sample data',
     },
+    profile: {
+      title: 'Your profile',
+    },
     place: {
       locating: 'Locating…',
       defaultName: 'My spot',
@@ -167,10 +170,10 @@ const en = {
   },
   feed: {
     title: 'Feed',
-    following: 'Following',
-    explore: 'Explore',
+    summary: 'Summary',
+    posts: 'Posts',
+    suggested: 'Suggested',
     findPeople: 'Find people',
-    emptyFollowing: 'Not following anyone',
     emptyExplore: 'No posts',
     streakCaption: '{{habit}} · {{days}}-day streak',
     /** The day a streak restarts: show the running total, not a 1 */
@@ -341,6 +344,10 @@ const en = {
     trend_down: 'Down',
     trend_flat: 'Steady',
     noAnswer: 'No answer',
+  },
+  badge: {
+    label: '{{days}}-day check-in badge',
+    tier: '{{days}}d',
   },
   language: {
     en: 'English',

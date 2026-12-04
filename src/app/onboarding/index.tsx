@@ -54,7 +54,7 @@ export default function WhatDoYouRepeat() {
       }>
       <View className="flex-row items-center gap-4">
         <View className="flex-1">
-          <StepHeader step={1} total={2} canGoBack={hasHabits} />
+          <StepHeader step={1} total={hasHabits ? 2 : 3} canGoBack={hasHabits} />
         </View>
         <LanguageSwitch />
       </View>

@@ -12,6 +12,7 @@ import { Text } from '@/components/ui/text';
 import { PhotoGridRow, toGridRows } from '@/features/feed/photo-grid';
 import { PostCard } from '@/features/feed/post-card';
 import { useMe, useMyPosts } from '@/features/feed/use-feed';
+import { CheckInBadge } from '@/features/social/check-in-badge';
 import { ProfileHeader } from '@/features/social/profile-header';
 import { MyRepeatList } from '@/features/social/repeat-list';
 import { Settings } from '@/lib/icons';
@@ -50,6 +51,7 @@ export default function ProfileScreen() {
         bio={profile.bio}
         isPrivate={profile.isPrivate}
         privateLabel={t('profile.privateAccount')}
+        badge={<CheckInBadge authorId={me.id} isMe />}
         action={
           <Button variant="secondary" size="sm" className="rounded-full px-4" onPress={() => router.push('/profile-edit')}>
             <Text>{t('profile.edit')}</Text>

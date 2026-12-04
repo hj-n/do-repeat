@@ -4,23 +4,29 @@ import { Image, Pressable, View } from 'react-native';
 
 import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
+import { CheckInBadge } from '@/features/social/check-in-badge';
+import { FollowButton } from '@/features/social/follow-button';
 import { UserAvatar } from '@/features/social/user-avatar';
 import { timeAgo } from '@/lib/dates';
 import { habitTitle } from '@/lib/habits';
 import { Heart, MessageCircle } from '@/lib/icons';
 import { cn } from '@/lib/utils';
+import { useFollowStatus } from '@/store/app-store';
 
 import { checkInCaption } from './post-card';
 import type { FollowingRow as Row } from './use-people';
 import { useComments, useLike } from './use-reactions';
 
 /**
- * 팔로잉 한 줄: 동그라미 · 이름 · 언제 / 가장 최근 활동 / 다른 반복 / 반응, 오른쪽에 사진.
+ * 피드 요약의 사람 한 줄: 동그라미 · 이름 · 언제 / 가장 최근 활동 / 다른 반복 / 반응, 오른쪽에 사진.
+ * 팔로우하지 않은 사람은 사진 대신 [팔로우] 버튼 (인스타그램 추천처럼).
  * 오늘 아직 안 한 사람은 흐리게. 줄을 누르면 그 게시물(좋아요·댓글), 동그라미는 프로필.
  */
 export function FollowingRow({ row }: { row: Row }) {
   const { t, i18n } = useTranslation();
   const { latest, author } = row;
+  const status = useFollowStatus(author.id);
+  const showFollow = !author.isMe && !!row.person && status !== 'following';
   const like = useLike(latest.id);
   const commentCount = useComments(latest.id).length;
   const habit = habitTitle(latest.habit, t);
@@ -39,10 +45,11 @@ export function FollowingRow({ row }: { row: Row }) {
         <UserAvatar name={author.displayName} uri={author.avatarUri} className="size-10" />
       </Pressable>
       <View className="flex-1 gap-0.5">
-        <View className="flex-row items-baseline gap-1.5">
+        <View className="flex-row items-center gap-1.5">
           <Text className="shrink text-[15px] font-semibold" numberOfLines={1}>
             {author.displayName}
           </Text>
+          <CheckInBadge authorId={author.id} isMe={author.isMe} compact />
           {author.isMe ? <Text className="text-muted-foreground text-[13px]">{t('feed.me')}</Text> : null}
           <Text className="text-muted-foreground text-[13px]">{timeAgo(latest.at, t, i18n.language)}</Text>
         </View>
@@ -71,7 +78,11 @@ export function FollowingRow({ row }: { row: Row }) {
           </View>
         ) : null}
       </View>
-      {latest.kind === 'checkIn' && latest.photo ? (
+      {showFollow && row.person ? (
+        <View className="self-center">
+          <FollowButton person={row.person} quiet />
+        </View>
+      ) : latest.kind === 'checkIn' && latest.photo ? (
         <Image
           source={latest.photo}
           className={cn('size-12 rounded-md', !row.doneToday && 'opacity-50')}

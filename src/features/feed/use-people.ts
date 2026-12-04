@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 
-import { sampleComments, sampleLikeCount, SAMPLE_PEOPLE, type Person } from '@/data/sample-people';
+import { findPerson, sampleComments, sampleLikeCount, SAMPLE_PEOPLE, type Person } from '@/data/sample-people';
 import { habitCategory, type CategoryId } from '@/lib/categories';
 import type { Post, PostAuthor } from '@/lib/posts';
 import { toDateKey } from '@/lib/streak';
@@ -25,44 +25,101 @@ function hash(text: string): number {
   return h >>> 0;
 }
 
+/** 피드 한 칸: 게시물, 사람 한 줄(요약), 또는 "추천" 구분 */
+export type FeedItem =
+  | { type: 'post'; key: string; post: Post }
+  | { type: 'row'; key: string; row: FollowingRow }
+  | { type: 'suggested'; key: string };
+
+export type FeedMode = 'summary' | 'posts';
+
 /**
- * 둘러보기: 최근 3일 동안 반응이 많은 공개 게시물 (내 것도 섞여요).
- * 점수 = 반응(좋아요 + 댓글×3) ÷ 지난 시간, 사진 있는 인증과 달성 게시물은 조금 더.
- * 날마다 바뀌는 무작위를 살짝 섞어서 매번 같은 사람만 위에 있지 않게.
- * 분류 칩은 "전체"와, 게시물이 있는 분류 (내 반복의 분류가 먼저).
+ * 피드 (한 화면): 나와 팔로우한 사람이 먼저(최근 순), 그 아래 "추천"으로 팔로우하지 않은 사람(반응 많은 순).
+ * - 게시물: 게시물을 쭉 / 요약: 사람마다 한 줄
+ * - 분류로 거르기: "전체"와 게시물이 있는 분류 (내 반복의 분류가 먼저)
+ * - 누가 팔로우 중인지는 groupBasis로 나눠요: 화면에 들어올 때 정해서, 팔로우를 눌러도 순서가 바로 튀지 않아요
  */
-export function usePopularFeed(): { filters: PopularFilter[]; posts: Map<PopularFilter, Post[]> } {
+export function useFeedList(mode: FeedMode, filter: PopularFilter, groupBasis: string[]): { filters: PopularFilter[]; items: FeedItem[] } {
   const following = useAppStore((s) => s.social.following);
   const myHabits = useAppStore((s) => s.habits);
   const likes = useAppStore((s) => s.likes);
+  const me = useMe();
   const mine = useMyPosts();
   const activity = useSampleActivity();
 
-  return useMemo(
-    () => rankPopular({ following, myHabits, likes, mine, activity }),
-    [following, myHabits, likes, mine, activity],
-  );
+  const groups = useMemo(() => {
+    const friendIds = new Set(groupBasis);
+    const friends = SAMPLE_PEOPLE.filter((p) => friendIds.has(p.id));
+    const strangers = SAMPLE_PEOPLE.filter((p) => !friendIds.has(p.id));
+    const friendPosts = [...mine, ...friends.flatMap((p) => visiblePostsOf(p, following.includes(p.id)))].sort((a, b) =>
+      b.at.localeCompare(a.at),
+    );
+    const strangerPosts = rankPopular({
+      candidates: strangers.flatMap((p) => visiblePostsOf(p, following.includes(p.id))),
+      likes,
+      activity,
+    });
+    // 분류: 전체, 내 반복의 분류, 나머지는 게시물 많은 순
+    const counts = new Map<CategoryId, number>();
+    for (const p of [...friendPosts, ...strangerPosts]) {
+      const c = habitCategory(p.habit);
+      counts.set(c, (counts.get(c) ?? 0) + 1);
+    }
+    const myCategories = [...new Set(myHabits.map((h) => habitCategory(h)))].filter((c) => counts.has(c));
+    const rest = [...counts.keys()].filter((c) => !myCategories.includes(c)).sort((a, b) => counts.get(b)! - counts.get(a)!);
+    return { friendPosts, strangerPosts, friends, filters: ['all', ...myCategories, ...rest] as PopularFilter[] };
+  }, [groupBasis, mine, following, likes, activity, myHabits]);
+
+  return useMemo(() => {
+    const active = groups.filters.includes(filter) ? filter : 'all';
+    const match = (p: Post) => active === 'all' || habitCategory(p.habit) === active;
+    const a = groups.friendPosts.filter(match);
+    const b = groups.strangerPosts.filter(match).slice(0, POPULAR_MAX);
+    const suggested: FeedItem[] = b.length > 0 && a.length > 0 ? [{ type: 'suggested', key: 'suggested' }] : [];
+
+    if (mode === 'posts') {
+      const toItem = (post: Post): FeedItem => ({ type: 'post', key: post.id, post });
+      return { filters: groups.filters, items: [...a.map(toItem), ...suggested, ...b.map(toItem)] };
+    }
+
+    // 요약: 사람마다 한 줄. 팔로잉(나 포함)은 오늘 한 사람이 위에 최근 순, 추천은 반응 많은 순
+    const byAuthor = (posts: Post[]) => {
+      const map = new Map<string, Post[]>();
+      for (const p of posts) map.set(p.author.id, [...(map.get(p.author.id) ?? []), p]);
+      return map;
+    };
+    const friendRows: FollowingRow[] = [];
+    for (const [id, posts] of byAuthor(a)) {
+      const sorted = [...posts].sort((x, y) => y.at.localeCompare(x.at));
+      const row = toRow(id === me.id ? me : sorted[0].author, sorted, findPerson(id));
+      if (row) friendRows.push(row);
+    }
+    friendRows.sort((x, y) => (x.doneToday !== y.doneToday ? (x.doneToday ? -1 : 1) : y.latest.at.localeCompare(x.latest.at)));
+    const strangerRows: FollowingRow[] = [];
+    for (const [id, posts] of byAuthor(b)) {
+      const sorted = [...posts].sort((x, y) => y.at.localeCompare(x.at));
+      const row = toRow(sorted[0].author, sorted, findPerson(id));
+      if (row) strangerRows.push(row);
+    }
+    const toItem = (row: FollowingRow): FeedItem => ({ type: 'row', key: row.id, row });
+    return { filters: groups.filters, items: [...friendRows.map(toItem), ...suggested, ...strangerRows.map(toItem)] };
+  }, [groups, filter, mode, me]);
 }
 
 type RankInput = {
-  following: string[];
-  myHabits: { preset?: Post['habit']['preset']; customTitle?: string; category?: CategoryId }[];
+  candidates: Post[];
   likes: string[];
-  mine: Post[];
   activity: ReturnType<typeof useSampleActivity>;
 };
 
-/** 둘러보기 순위 (지금 시각 기준이라 훅 밖의 함수로 둬요) */
-function rankPopular({ following, myHabits, likes, mine, activity }: RankInput): {
-  filters: PopularFilter[];
-  posts: Map<PopularFilter, Post[]>;
-} {
+/**
+ * 추천 순위 (지금 시각 기준이라 훅 밖의 함수로 둬요): 최근 3일 공개 게시물.
+ * 점수 = 반응(좋아요 + 댓글×3) ÷ 지난 시간, 사진 있는 인증과 달성 게시물은 조금 더.
+ * 날마다 바뀌는 무작위를 살짝 섞어서 매번 같은 사람만 위에 있지 않게.
+ */
+function rankPopular({ candidates, likes, activity }: RankInput): Post[] {
   const now = Date.now();
   const day = toDateKey();
-  const others = SAMPLE_PEOPLE.flatMap((p) => visiblePostsOf(p, following.includes(p.id)));
-  const candidates = [...others, ...mine.filter((p) => p.visibility === 'public')].filter(
-    (p) => now - new Date(p.at).getTime() < POPULAR_WINDOW,
-  );
   const comments = sampleComments();
   const score = (p: Post) => {
     const likeCount =
@@ -74,21 +131,11 @@ function rankPopular({ following, myHabits, likes, mine, activity }: RankInput):
     const jitter = 0.7 + (hash(`${day}:${p.id}`) % 600) / 1000;
     return ((likeCount + commentCount * 3 + 2) * boost * jitter) / Math.pow(hours + 2, 1.1);
   };
-  const ranked = candidates
+  return candidates
+    .filter((p) => p.visibility === 'public' && now - new Date(p.at).getTime() < POPULAR_WINDOW)
     .map((p) => ({ p, s: score(p) }))
     .sort((a, b) => b.s - a.s)
     .map((x) => x.p);
-
-  const posts = new Map<PopularFilter, Post[]>([['all', ranked.slice(0, POPULAR_MAX)]]);
-  for (const p of ranked) {
-    const category = habitCategory(p.habit);
-    posts.set(category, [...(posts.get(category) ?? []), p]);
-  }
-  const myCategories = [...new Set(myHabits.map((h) => habitCategory(h)))].filter((c) => posts.has(c));
-  const rest = [...posts.keys()]
-    .filter((k): k is CategoryId => k !== 'all' && !myCategories.includes(k as CategoryId))
-    .sort((a, b) => (posts.get(b)?.length ?? 0) - (posts.get(a)?.length ?? 0));
-  return { filters: ['all', ...myCategories, ...rest], posts };
 }
 
 /** 팔로잉 한 줄: 사람 하나 (나도 포함) */
@@ -117,29 +164,4 @@ function toRow(author: PostAuthor, posts: Post[], person?: Person): FollowingRow
     others.push({ habit: p.habit, days: p.days });
   }
   return { id: author.id, author, person, latest, others, doneToday: toDateKey(new Date(latest.at)) === toDateKey() };
-}
-
-/**
- * 팔로잉: 사람마다 한 줄 (나도 같이 섞여요). 오늘 한 사람이 위에 최근 순으로, 아직인 사람은 그 아래.
- * 반복이 많은 사람이 화면을 다 차지하지 않고, 누가 오늘 했는지 한눈에 보여요.
- */
-export function useFollowingList(): FollowingRow[] {
-  const following = useAppStore((s) => s.social.following);
-  const me = useMe();
-  const mine = useMyPosts();
-
-  return useMemo(() => {
-    const rows: FollowingRow[] = [];
-    const myRow = toRow(me, mine);
-    if (myRow) rows.push(myRow);
-    for (const person of SAMPLE_PEOPLE) {
-      if (!following.includes(person.id)) continue;
-      const author = { id: person.id, username: person.username, displayName: person.displayName, isMe: false };
-      const row = toRow(author, visiblePostsOf(person, true), person);
-      if (row) rows.push(row);
-    }
-    return rows.sort((a, b) =>
-      a.doneToday !== b.doneToday ? (a.doneToday ? -1 : 1) : b.latest.at.localeCompare(a.latest.at),
-    );
-  }, [following, me, mine]);
 }

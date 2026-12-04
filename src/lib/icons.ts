@@ -3,6 +3,7 @@
  * 패키지 루트('lucide-react-native')에서 가져오면 아이콘 4,900개가 전부 묶여서 앱이 무거워져요.
  * 그래서 아이콘마다 개별 경로로 가져옵니다. 새 아이콘이 필요하면 여기에 한 줄 추가하세요.
  */
+export { default as BadgeCheck } from 'lucide-react-native/icons/badge-check';
 export { default as Camera } from 'lucide-react-native/icons/camera';
 export { default as Check } from 'lucide-react-native/icons/check';
 export { default as ChevronDown } from 'lucide-react-native/icons/chevron-down';

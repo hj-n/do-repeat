@@ -20,6 +20,8 @@ type ProfileHeaderProps = {
   stats: Stat[];
   /** 이름 줄 오른쪽 버튼 (팔로우, 편집) */
   action?: ReactNode;
+  /** 이름 옆 인증 뱃지 */
+  badge?: ReactNode;
   /** 숫자 아래 (펼친 반복 목록, 요청 등) */
   children?: ReactNode;
 };
@@ -28,7 +30,7 @@ type ProfileHeaderProps = {
  * 프로필 위쪽: [동그라미 · 이름/@아이디 · 오른쪽 버튼] 한 줄, 소개, 숫자들 한 줄.
  * 버튼을 이름 옆에 두어 위아래로 늘어놓지 않아요.
  */
-export function ProfileHeader({ displayName, username, avatarUri, bio, isPrivate, privateLabel, stats, action, children }: ProfileHeaderProps) {
+export function ProfileHeader({ displayName, username, avatarUri, bio, isPrivate, privateLabel, stats, action, badge, children }: ProfileHeaderProps) {
   return (
     <View className="gap-4">
       <View className="flex-row items-center gap-4">
@@ -38,6 +40,7 @@ export function ProfileHeader({ displayName, username, avatarUri, bio, isPrivate
             <Text className="shrink text-2xl font-bold tracking-tight" numberOfLines={1}>
               {displayName}
             </Text>
+            {badge}
             {isPrivate ? (
               <View accessible accessibilityLabel={privateLabel}>
                 <Icon as={Lock} className="text-muted-foreground size-4" />

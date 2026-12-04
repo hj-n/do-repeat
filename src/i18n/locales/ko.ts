@@ -35,6 +35,9 @@ const ko: Translation = {
       examples: '예시',
       trySample: '예시로 둘러보기',
     },
+    profile: {
+      title: '프로필',
+    },
     place: {
       locating: '위치 찾는 중…',
       defaultName: '내 장소',
@@ -166,10 +169,10 @@ const ko: Translation = {
   },
   feed: {
     title: '피드',
-    following: '팔로잉',
-    explore: '둘러보기',
+    summary: '요약',
+    posts: '게시물',
+    suggested: '추천',
     findPeople: '사람 찾기',
-    emptyFollowing: '팔로잉 없음',
     emptyExplore: '게시물 없음',
     streakCaption: '{{habit}} · {{days}}일 연속',
     /** 끊겼다 다시 시작한 날: 0이 아니라 쌓인 횟수로 */
@@ -340,6 +343,10 @@ const ko: Translation = {
     trend_down: '하락',
     trend_flat: '유지',
     noAnswer: '답 없음',
+  },
+  badge: {
+    label: '인증 {{days}}일 뱃지',
+    tier: '{{days}}일',
   },
   language: {
     en: 'English',

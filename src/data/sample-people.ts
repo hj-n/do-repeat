@@ -40,6 +40,24 @@ export type Person = {
   habits: SampleHabit[];
 };
 
+/** 예시 사람들이 지금까지 인증한 날 수 (인증 뱃지). 없으면 가장 긴 연속으로 */
+const SAMPLE_CHECK_IN_DAYS: Record<string, number> = {
+  u_mina: 412,
+  u_jun: 58,
+  u_alex: 180,
+  u_sora: 40,
+  u_leo: 95,
+  u_hana: 15,
+  u_daniel: 33,
+  u_yuna: 240,
+  u_minho: 25,
+  u_jiwoo: 6,
+};
+
+export function personCheckInDays(person: Person): number {
+  return SAMPLE_CHECK_IN_DAYS[person.id] ?? Math.max(0, ...person.habits.map((h) => h.streak));
+}
+
 export const SAMPLE_PEOPLE: Person[] = [
   {
     id: 'u_mina', username: 'mina.runs', displayName: 'Mina',

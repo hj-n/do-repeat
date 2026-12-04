@@ -11,6 +11,7 @@ import { Text } from '@/components/ui/text';
 import { canSeeAccount, findPerson } from '@/data/sample-people';
 import { PostCard } from '@/features/feed/post-card';
 import { visiblePostsOf } from '@/features/feed/use-feed';
+import { CheckInBadge } from '@/features/social/check-in-badge';
 import { FollowButton } from '@/features/social/follow-button';
 import { ProfileHeader } from '@/features/social/profile-header';
 import { PersonRepeatList } from '@/features/social/repeat-list';
@@ -57,6 +58,7 @@ export default function UserScreen() {
             isPrivate={person.isPrivate}
             privateLabel={t('profile.privateAccount')}
             action={<FollowButton person={person} />}
+            badge={<CheckInBadge authorId={person.id} isMe={false} />}
             stats={[
               {
                 label: t('profile.repeats'),

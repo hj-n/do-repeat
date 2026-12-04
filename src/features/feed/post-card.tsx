@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
 import { findPerson } from '@/data/sample-people';
+import { CheckInBadge } from '@/features/social/check-in-badge';
 import { FollowButton } from '@/features/social/follow-button';
 import { UserAvatar } from '@/features/social/user-avatar';
 import { useTheme } from '@/hooks/use-theme';
@@ -48,6 +49,7 @@ export function PostCard({ post, linkComments = true, showFollow = false }: { po
         <Text className="shrink text-sm font-semibold" numberOfLines={1}>
           {post.author.displayName}
         </Text>
+        <CheckInBadge authorId={post.author.id} isMe={post.author.isMe} compact />
         <Text className="text-muted-foreground text-xs">{timeAgo(post.at, t, i18n.language)}</Text>
         {post.author.isMe && post.visibility === 'private' ? (
           <View accessible accessibilityLabel={t('feed.onlyMe')}>
