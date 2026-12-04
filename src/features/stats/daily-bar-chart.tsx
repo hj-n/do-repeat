@@ -12,8 +12,10 @@ import type { ThemeColors } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 const HEIGHT = 150;
-/** ggaction이 축 이름표를 넣을 자리까지 계산한 최소 여백 (x 이름표 처음·끝, y 눈금 3개). 위는 별 자리, 오른쪽은 "평균" 자리 */
-const MARGIN = { top: 22, right: 34, bottom: 30 } as const;
+/** ggaction이 축 이름표를 넣을 자리까지 계산한 최소 여백 (x 이름표 처음·끝, y 눈금 3개). 위는 "★ 최고 65분" 자리, 오른쪽은 "평균 / 51.7분" 자리 */
+const MARGIN = { top: 24, right: 46, bottom: 30 } as const;
+/** "★ 최고 65분" 칸 너비 (가장 높은 막대 위 가운데) */
+const BEST_BOX = 88;
 /**
  * 왼쪽 여백은 y 눈금 글자 길이에 따라 달라요 ("5"는 20px, "60"은 26px, "1000"은 38px).
  * 좁은 것부터 그려 보고, ggaction이 "이름표가 안 들어가요"라고 하면 넓혀요.
@@ -32,6 +34,10 @@ type DailyBarChartProps = {
   describe: (index: number) => string;
   /** 평균 점선 이름표 ("평균") */
   averageLabel: string;
+  /** 가장 높은 막대 위 이름표 ("최고") */
+  bestLabel: string;
+  /** 값을 단위와 함께 ("51.7분") */
+  formatValue: (value: number) => string;
 };
 
 /** 위로 넉넉한 깔끔한 최댓값 (1, 2, 2.5, 5, 10 단위): 가장 높은 막대 위에 별이 들어갈 자리 */
@@ -109,10 +115,10 @@ function fitChart(width: number, labels: string[], values: (number | undefined)[
 
 /**
  * 날짜별 막대 그래프. 그래프는 ggaction으로 그려 SVG로 받고, react-native-svg로 보여줘요.
- * 위에 가볍게 얹어요: 가장 높은 막대 위 금색 별, 평균 점선 (응원 한마디는 그래프 바로 위 줄에, question-stats.tsx).
+ * 위에 가볍게 얹어요: 가장 높은 막대 위 "★ 최고 65분", 평균 점선과 오른쪽 "평균 51.7분" (응원 한마디는 그래프 바로 위 줄에, question-stats.tsx).
  * 고른 날은 막대 뒤에 옅은 기둥으로 표시하고, 칸마다 누를 수 있어요.
  */
-export function DailyBarChart({ labels, values, selected, onSelect, describe, averageLabel }: DailyBarChartProps) {
+export function DailyBarChart({ labels, values, selected, onSelect, describe, averageLabel, bestLabel, formatValue }: DailyBarChartProps) {
   const theme = useTheme();
   const [width, setWidth] = useState(0);
 
@@ -151,15 +157,29 @@ export function DailyBarChart({ labels, values, selected, onSelect, describe, av
           {logged.length >= 2 ? (
             <>
               <View className="border-primary/40 absolute border-t border-dashed" style={{ left, width: plotWidth, top: yOf(average) }} />
-              <Text className="text-primary/70 absolute text-[10px] font-semibold leading-3" style={{ left: left + plotWidth + 4, top: yOf(average) - 6 }}>
-                {averageLabel}
-              </Text>
+              <View className="absolute" style={{ left: left + plotWidth + 4, right: 0, top: yOf(average) - 12 }}>
+                <Text className="text-primary/70 text-[10px] font-semibold leading-3" numberOfLines={1}>
+                  {averageLabel}
+                </Text>
+                <Text className="text-primary text-[10px] font-semibold leading-3" numberOfLines={1}>
+                  {formatValue(Math.round(average * 10) / 10)}
+                </Text>
+              </View>
             </>
           ) : null}
-          {/* 가장 높은 막대 위 금색 별 */}
+          {/* 가장 높은 막대 위 "★ 최고 65분" */}
           {bestIndex >= 0 ? (
-            <View className="absolute" style={{ left: xOf(bestIndex) - 7, top: yOf(max) - 17 }}>
-              <Icon as={Star} fill={theme.badgeYear} color={theme.badgeYear} className="size-3.5" />
+            <View
+              className="absolute flex-row items-center justify-center gap-0.5"
+              style={{
+                left: Math.min(Math.max(xOf(bestIndex) - BEST_BOX / 2, 0), Math.max(0, width - BEST_BOX)),
+                width: BEST_BOX,
+                top: yOf(max) - 18,
+              }}>
+              <Icon as={Star} fill={theme.badgeYear} color={theme.badgeYear} className="size-3" />
+              <Text className="text-foreground text-[10px] font-semibold leading-3" numberOfLines={1}>
+                {`${bestLabel} ${formatValue(max)}`}
+              </Text>
             </View>
           ) : null}
         </View>

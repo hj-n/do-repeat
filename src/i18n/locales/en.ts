@@ -335,8 +335,6 @@ const en = {
   stats: {
     title: 'Stats',
     range: 'Last 14 days',
-    average: 'Average',
-    best: 'Best',
     loggedDays_one: '{{count}} day',
     loggedDays_other: '{{count}} days',
     yesOf: '{{yes}} of {{total}} days',
@@ -457,6 +455,7 @@ const en = {
     yesLow14: 'Small wins first!',
     yesLow15: 'Let’s try again',
     average: 'avg',
+    best: 'best',
   },
   badge: {
     label: '{{tier}} check-in badge',

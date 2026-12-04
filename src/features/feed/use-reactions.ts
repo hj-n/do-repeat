@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 
-import { sampleComments, sampleLikeCount } from '@/data/sample-people';
+import { sampleCommentLikeCount, sampleComments, sampleLikeCount } from '@/data/sample-people';
 import { useAppStore, type Comment } from '@/store/app-store';
 import { timeOf } from '@/lib/dates';
 
@@ -19,6 +19,17 @@ export function useComments(postId: string): Comment[] {
       ].sort((a, b) => timeOf(a.at) - timeOf(b.at)),
     [mine, activity, postId],
   );
+}
+
+/** 댓글 좋아요: 예시 사람들이 누른 수 + 내 것 */
+export function useCommentLike(commentId: string): { liked: boolean; count: number; toggle: () => void } {
+  const liked = useAppStore((s) => s.commentLikes.includes(commentId));
+  const toggleCommentLike = useAppStore((s) => s.toggleCommentLike);
+  return {
+    liked,
+    count: sampleCommentLikeCount(commentId) + (liked ? 1 : 0),
+    toggle: () => toggleCommentLike(commentId),
+  };
 }
 
 /** 좋아요 수와 내가 눌렀는지 */

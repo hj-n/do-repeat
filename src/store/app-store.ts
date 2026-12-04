@@ -131,6 +131,8 @@ type AppState = {
   comments: Comment[];
   /** 내가 좋아요한 게시물 id */
   likes: string[];
+  /** 내가 좋아요를 누른 댓글 id */
+  commentLikes: string[];
   reminders: ReminderSettings;
   /** 알림 화면을 마지막으로 본 때 (새 알림 점) */
   activitySeenAt?: string;
@@ -166,6 +168,7 @@ type AppState = {
   addComment: (postId: string, text: string, parentId?: string) => void;
   deleteComment: (commentId: string) => void;
   toggleLike: (postId: string) => void;
+  toggleCommentLike: (commentId: string) => void;
   setLanguage: (language: LanguageSetting) => void;
   /** 공개로 바꾸면 대기 중인 요청은 모두 수락됩니다 */
   updateProfile: (patch: Partial<MyProfile>) => void;
@@ -229,6 +232,7 @@ export const useAppStore = create<AppState>()(
       social: { following: [], outgoing: [], followers: [], incoming: [] },
       comments: [],
       likes: [],
+      commentLikes: [],
       reminders: { daily: true, arrival: false },
 
       addHabit: (input) => {
@@ -361,7 +365,15 @@ export const useAppStore = create<AppState>()(
 
       // 댓글을 지우면 거기 단 내 답글도 같이 지워요
       deleteComment: (commentId) =>
-        set((s) => ({ comments: s.comments.filter((c) => c.id !== commentId && c.parentId !== commentId) })),
+        set((s) => ({
+          comments: s.comments.filter((c) => c.id !== commentId && c.parentId !== commentId),
+          commentLikes: without(s.commentLikes, commentId),
+        })),
+
+      toggleCommentLike: (commentId) =>
+        set((s) => ({
+          commentLikes: s.commentLikes.includes(commentId) ? without(s.commentLikes, commentId) : [...s.commentLikes, commentId],
+        })),
 
       toggleLike: (postId) =>
         set((s) => ({ likes: s.likes.includes(postId) ? without(s.likes, postId) : [...s.likes, postId] })),
@@ -465,6 +477,7 @@ export const useAppStore = create<AppState>()(
           checkIns: [],
           comments: [],
           likes: [],
+          commentLikes: [],
           social: { following: [], outgoing: [], followers: [], incoming: [] },
         }),
     }),
@@ -508,6 +521,7 @@ export const useAppStore = create<AppState>()(
         social: s.social,
         comments: s.comments,
         likes: s.likes,
+        commentLikes: s.commentLikes,
         reminders: s.reminders,
         activitySeenAt: s.activitySeenAt,
         checkIns: keepablePhotos(s.checkIns),

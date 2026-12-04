@@ -61,8 +61,6 @@ function NumberStat({ question, days, values }: { question: Question; days: Date
   // "평균 51.7분": 한글 단위는 숫자에 붙여요
   const format = (n: number) =>
     withUnit(new Intl.NumberFormat(localeTag(i18n.language), { maximumFractionDigits: 1 }).format(n), question.unit);
-  const best = logged.length ? Math.max(...logged) : 0;
-  const average = logged.length ? logged.reduce((a, b) => a + b, 0) / logged.length : 0;
   const selectedValue = selected >= 0 ? numbers[selected] : undefined;
   // 상승/하락 대신 응원 한마디 (종류마다 15개, 날마다 바뀌어요)
   const kind = cheerKind(numbers);
@@ -75,17 +73,14 @@ function NumberStat({ question, days, values }: { question: Question; days: Date
         <Text className="text-muted-foreground text-sm">{t('stats.noAnswer')}</Text>
       ) : (
         <>
+          {/* 평균·최고 값은 그래프 위에. 이 줄은 누른 날의 값(왼쪽)과 응원 한마디(오른쪽) */}
           <SummaryRow cheer={cheer}>
             {selected >= 0 ? (
               <>
                 {formatShortDay(days[selected], i18n.language)} ·{' '}
                 <Value>{selectedValue === undefined ? t('stats.noAnswer') : format(selectedValue)}</Value>
               </>
-            ) : (
-              <>
-                {t('stats.average')} <Value>{format(average)}</Value> · {t('stats.best')} <Value>{format(best)}</Value>
-              </>
-            )}
+            ) : null}
           </SummaryRow>
           <DailyBarChart
             labels={days.map((d) => `${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))}`)}
@@ -93,6 +88,8 @@ function NumberStat({ question, days, values }: { question: Question; days: Date
             selected={selected}
             onSelect={(i) => setSelected((current) => (current === i ? -1 : i))}
             averageLabel={t('cheer.average')}
+            bestLabel={t('cheer.best')}
+            formatValue={format}
             describe={(i) =>
               `${formatShortDay(days[i], i18n.language)}, ${numbers[i] === undefined ? t('stats.noAnswer') : format(numbers[i]!)}`
             }
@@ -133,10 +130,11 @@ function YesNoStat({ question, values }: { question: Question; values: (AnswerVa
 }
 
 /** 요약 한 줄 (작은 회색 글자, 값만 검정) + 오른쪽 응원 한마디. 좁으면 응원은 아래 줄로 */
-function SummaryRow({ cheer, children }: { cheer: string | null; children: ReactNode }) {
+function SummaryRow({ cheer, children }: { cheer: string | null; children?: ReactNode }) {
+  if (!children && !cheer) return null;
   return (
     <View className="flex-row flex-wrap items-center justify-between gap-x-3 gap-y-1">
-      <Text className="text-muted-foreground text-sm">{children}</Text>
+      {children ? <Text className="text-muted-foreground text-sm">{children}</Text> : <View />}
       {cheer ? (
         <View className="flex-row items-center gap-1">
           <Icon as={Sparkles} className="text-primary size-3" />

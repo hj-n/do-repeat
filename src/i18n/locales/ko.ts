@@ -334,8 +334,6 @@ const ko: Translation = {
   stats: {
     title: '통계',
     range: '최근 14일',
-    average: '평균',
-    best: '최고',
     loggedDays_one: '{{count}}일',
     loggedDays_other: '{{count}}일',
     yesOf: '{{total}}일 중 {{yes}}일',
@@ -456,6 +454,7 @@ const ko: Translation = {
     yesLow14: '작은 성공부터!',
     yesLow15: '같이 다시 해봐요',
     average: '평균',
+    best: '최고',
   },
   badge: {
     label: '인증 {{tier}} 뱃지',

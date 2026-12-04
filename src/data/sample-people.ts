@@ -229,6 +229,14 @@ export function sampleComments(now = Date.now()): SampleComment[] {
   });
 }
 
+/** Likes from other people on a sample comment: 0–8, about a third have none (my own like is added on top). */
+export function sampleCommentLikeCount(commentId: string): number {
+  if (!commentId.startsWith('sc-') && !commentId.startsWith('sa-')) return 0;
+  let hash = 0;
+  for (const ch of commentId) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
+  return Math.max(0, (hash % 12) - 3);
+}
+
 /** Likes from other people on a sample post (my own like is added on top). */
 export function sampleLikeCount(postId: string): number {
   if (!postId.startsWith('u_')) return 0;
