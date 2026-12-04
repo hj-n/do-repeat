@@ -346,15 +346,9 @@ const ko: Translation = {
     noAnswer: '답 없음',
   },
   records: {
-    dayUnit: '일째',
     dayLabel: '{{days}}일째',
-    milestone: '{{days}}일 달성',
-    best: '최고',
-    next: '오늘 하면 {{days}}일째',
-    nextBridge: '이어가면 {{days}}일째',
-    rest_one: '{{count}}일 쉼',
-    rest_other: '{{count}}일 쉼',
-    more: '더 보기',
+    prevMonth: '이전 달',
+    nextMonth: '다음 달',
   },
   badge: {
     label: '인증 {{tier}} 뱃지',

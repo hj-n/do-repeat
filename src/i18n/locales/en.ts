@@ -347,15 +347,9 @@ const en = {
     noAnswer: 'No answer',
   },
   records: {
-    dayUnit: 'DAY',
     dayLabel: 'Day {{days}}',
-    milestone: '{{days}}-day mark',
-    best: 'Best',
-    next: 'Check in today for day {{days}}',
-    nextBridge: 'Keep it going for day {{days}}',
-    rest_one: '{{count}} day off',
-    rest_other: '{{count}} days off',
-    more: 'Show more',
+    prevMonth: 'Previous month',
+    nextMonth: 'Next month',
   },
   badge: {
     label: '{{tier}} check-in badge',

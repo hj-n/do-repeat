@@ -12,7 +12,7 @@ import { CoverPicker } from '@/features/habits/cover-picker';
 import { coverOf } from '@/features/habits/habit-cover';
 import { HabitTitleInput } from '@/features/habits/name-editor';
 import { PlaceChanger } from '@/features/habits/place-changer';
-import { RecordTimeline } from '@/features/habits/record-timeline';
+import { RecordCalendar } from '@/features/habits/record-calendar';
 import { QuestionEditor } from '@/features/questions/question-editor';
 import { Figure } from '@/features/stats/figure';
 import { QuestionStats } from '@/features/stats/question-stats';
@@ -24,7 +24,7 @@ type View_ = 'records' | 'settings';
 
 /**
  * 반복 자세히: 제목(바로 수정) 아래 알약 스위치 [기록 | 설정]으로 화면을 바꿔요.
- * 기록: 연속 · 최고 · 총, 통계, 최근 기록(도장 타임라인) / 설정: 장소, 대표 사진, 기록 항목.
+ * 기록: 연속 · 최고 · 총, 통계, 최근 기록(도장 달력) / 설정: 장소, 대표 사진, 기록 항목.
  * ?tab=settings로 열면 설정부터 (인증 화면의 "기록 항목 추가").
  */
 export default function HabitScreen() {
@@ -81,7 +81,7 @@ export default function HabitScreen() {
             ) : null}
 
             <Section title={t('habit.recent')}>
-              <RecordTimeline habit={habit} />
+              <RecordCalendar habit={habit} />
             </Section>
           </View>
         </SlideIn>
