@@ -21,6 +21,11 @@ const BEST_BOX = 88;
  * 좁은 것부터 그려 보고, ggaction이 "이름표가 안 들어가요"라고 하면 넓혀요.
  */
 const LEFT_MARGINS = [20, 26, 32, 38, 44, 50, 56, 62];
+/** 오른쪽 "평균 / 40.6 min" 자리: 10px 글자 너비 어림값 (한글 10, 나머지 6) + 4. 기본 46보다 길면 넓혀요 */
+function rightMargin(text: string): number {
+  const width = [...text].reduce((sum, ch) => sum + (/[가-힣]/.test(ch) ? 10 : 6), 0);
+  return Math.max(MARGIN.right, Math.ceil(width) + 4);
+}
 const BAR_BAND = 0.5;
 
 type DailyBarChartProps = {
@@ -54,6 +59,7 @@ function niceMax(max: number): number {
 function drawChart(
   width: number,
   left: number,
+  right: number,
   labels: string[],
   values: (number | undefined)[],
   yMax: number,
@@ -61,7 +67,7 @@ function drawChart(
 ): string | null {
   try {
     const program = chart()
-      .createCanvas({ width, height: HEIGHT, background: 'transparent', margin: { ...MARGIN, left } })
+      .createCanvas({ width, height: HEIGHT, background: 'transparent', margin: { ...MARGIN, left, right } })
       .applyTheme({
         theme: {
           base: 'light',
@@ -105,10 +111,17 @@ function drawChart(
 }
 
 /** 눈금 글자가 들어가는 가장 좁은 왼쪽 여백으로 그려요 */
-function fitChart(width: number, labels: string[], values: (number | undefined)[], yMax: number, theme: ThemeColors) {
+function fitChart(
+  width: number,
+  right: number,
+  labels: string[],
+  values: (number | undefined)[],
+  yMax: number,
+  theme: ThemeColors,
+) {
   for (const left of LEFT_MARGINS) {
-    if (width <= left + MARGIN.right) break;
-    const svg = drawChart(width, left, labels, values, yMax, theme);
+    if (width <= left + right) break;
+    const svg = drawChart(width, left, right, labels, values, yMax, theme);
     if (svg) return { svg, left };
   }
   // 너무 좁은 화면 등 ggaction이 그릴 수 없을 때는 그래프만 빼요 (위의 숫자 요약과 기록은 그대로)
@@ -137,16 +150,18 @@ export function DailyBarChart({
   const logged = values.filter((v): v is number => v !== undefined);
   const max = logged.length ? Math.max(...logged) : 0;
   const yMax = niceMax(max);
-  const drawn = useMemo(() => fitChart(width, labels, values, yMax, theme), [width, labels, values, yMax, theme]);
+  const average = givenAverage ?? (logged.length ? logged.reduce((a, b) => a + b, 0) / logged.length : 0);
+  const averageText = formatValue(Math.round(average * 10) / 10);
+  const right = logged.length >= 2 ? rightMargin(averageText) : MARGIN.right;
+  const drawn = useMemo(() => fitChart(width, right, labels, values, yMax, theme), [width, right, labels, values, yMax, theme]);
 
   const left = drawn?.left ?? LEFT_MARGINS[0];
-  const plotWidth = width - left - MARGIN.right;
+  const plotWidth = width - left - right;
   const slot = plotWidth / labels.length;
   const plotHeight = HEIGHT - MARGIN.top - MARGIN.bottom;
   const yOf = (v: number) => MARGIN.top + plotHeight * (1 - v / yMax);
   const xOf = (i: number) => left + slot * (i + 0.5);
 
-  const average = givenAverage ?? (logged.length ? logged.reduce((a, b) => a + b, 0) / logged.length : 0);
   const bestIndex = logged.length >= 2 ? values.lastIndexOf(max) : -1;
 
   return (
@@ -174,7 +189,7 @@ export function DailyBarChart({
                   {averageLabel}
                 </Text>
                 <Text className="text-primary text-[10px] font-semibold leading-3" numberOfLines={1}>
-                  {formatValue(Math.round(average * 10) / 10)}
+                  {averageText}
                 </Text>
               </View>
             </>
@@ -197,7 +212,7 @@ export function DailyBarChart({
         </View>
       ) : null}
 
-      <View className="absolute flex-row" style={{ left, right: MARGIN.right, top: 0, bottom: MARGIN.bottom }}>
+      <View className="absolute flex-row" style={{ left, right, top: 0, bottom: MARGIN.bottom }}>
         {labels.map((label, i) => (
           <Pressable
             key={label}
