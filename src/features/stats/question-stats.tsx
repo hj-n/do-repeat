@@ -13,7 +13,7 @@ import { formatDayRange, formatMonth, formatMonthDay, formatMonthShort, formatSh
 import { Sparkles } from '@/lib/icons';
 import { withUnit } from '@/lib/questions';
 import { availablePeriods, mean, statsBuckets, statsUnit, type StatsBucket, type StatsPeriod } from '@/lib/stats-period';
-import type { DateKey } from '@/lib/streak';
+import { toDateKey, type DateKey } from '@/lib/streak';
 import { useAppStore, type AnswerValue, type Habit, type Question } from '@/store/app-store';
 
 import { DailyBarChart } from './daily-bar-chart';
@@ -33,8 +33,11 @@ export function QuestionStats({ habit }: { habit: Habit }) {
   const questions = habit.questions ?? [];
   const mine = checkIns.filter((c) => c.habitId === habit.id);
   const byDay = new Map(mine.map((c) => [c.day, c.answers]));
-  // 광고로 이어간 날: 그래프에 양옆 평균으로 연한 회색 막대
+  // 광고로 이어간 날(쉬는 날): 그래프에 양옆 평균으로 연한 회색 막대
   const bridged = new Set(mine.filter((c) => c.bridged).map((c) => c.day));
+  // 인증한 날, 시작한 날: 빈 막대를 누르면 "답 없음"(인증은 함) / "놓침"(연속이 끊김) / "시작 전"을 나눠 보여줘요
+  const done = new Set(mine.filter((c) => !c.bridged).map((c) => c.day));
+  const start = toDateKey(new Date(habit.createdAt));
   const answerOn = (q: Question, day: DateKey) => byDay.get(day)?.[q.id];
   // 가장 오래된 답한 날로 고를 수 있는 기간을 정해요 (고른 기간이 없어지면 14일로)
   const earliest = mine
@@ -62,6 +65,8 @@ export function QuestionStats({ habit }: { habit: Habit }) {
                 period={period}
                 buckets={buckets}
                 bridged={bridged}
+                done={done}
+                start={start}
                 valueOn={(day) => {
                   const v = answerOn(q, day);
                   return typeof v === 'number' ? v : undefined;
@@ -125,12 +130,16 @@ function NumberStat({
   period,
   buckets,
   bridged,
+  done,
+  start,
   valueOn,
 }: {
   question: Question;
   period: StatsPeriod;
   buckets: StatsBucket[];
   bridged: Set<DateKey>;
+  done: Set<DateKey>;
+  start: DateKey;
   valueOn: (day: DateKey) => number | undefined;
 }) {
   const { t, i18n } = useTranslation();
@@ -170,9 +179,17 @@ function NumberStat({
     if (unit === 'week') return formatDayRange(days[0], days[days.length - 1], i18n.language);
     return formatMonth(days[0], i18n.language);
   };
+  // 값이 없는 막대: 쉬는 날 / 인증했지만 답 없음 / 시작 전 / 오늘 아직 / 놓침 (주·달은 기록 없음)
+  const emptyText = (days: DateKey[]) => {
+    if (unit === 'day' && bridged.has(days[0])) return t('bridge.record');
+    if (days.some((d) => done.has(d))) return t('stats.noAnswer');
+    if (days[days.length - 1] < start) return t('stats.beforeStart');
+    if (unit !== 'day') return t('stats.empty');
+    return days[0] === toDateKey() ? t('stats.notYet') : t('records.missed');
+  };
   const valueText = (i: number) => {
     const v = values[i];
-    if (v === undefined) return filled[i] !== undefined ? t('bridge.record') : t('stats.noAnswer');
+    if (v === undefined) return emptyText(buckets[i].days);
     return unit === 'day' ? format(v) : `${t('cheer.average')} ${format(Math.round(v * 10) / 10)}`;
   };
   // 상승/하락 대신 응원 한마디 (종류마다 15개, 날마다 바뀌어요)

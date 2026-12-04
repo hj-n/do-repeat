@@ -132,7 +132,7 @@ const en = {
     done: 'Done',
     missed_one: '{{count}} missed',
     missed_other: '{{count}} missed',
-    record: 'Kept with an ad',
+    record: 'Day off',
   },
   activity: {
     title: 'Activity',
@@ -331,6 +331,8 @@ const en = {
     yesOf: '{{yes}} of {{total}} days',
     empty: 'No data',
     noAnswer: 'No answer',
+    notYet: 'Not yet',
+    beforeStart: 'Before start',
   },
   records: {
     dayLabel: 'Day {{days}}',

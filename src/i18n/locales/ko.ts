@@ -131,7 +131,7 @@ const ko: Translation = {
     done: '완료',
     missed_one: '{{count}}일 놓침',
     missed_other: '{{count}}일 놓침',
-    record: '광고로 이어감',
+    record: '쉬는 날',
   },
   activity: {
     title: '알림',
@@ -330,6 +330,8 @@ const ko: Translation = {
     yesOf: '{{total}}일 중 {{yes}}일',
     empty: '기록 없음',
     noAnswer: '답 없음',
+    notYet: '아직',
+    beforeStart: '시작 전',
   },
   records: {
     dayLabel: '{{days}}일째',
