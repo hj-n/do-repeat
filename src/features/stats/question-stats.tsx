@@ -6,7 +6,7 @@ import { Progress } from '@/components/ui/progress';
 import { Text } from '@/components/ui/text';
 import { localeTag } from '@/i18n';
 import { formatShortDay } from '@/lib/dates';
-import { trendDirection } from '@/lib/stats';
+import { cheerIndex, cheerKind, yesCheerKind } from '@/lib/cheer';
 import { lastDays, type DateKey } from '@/lib/streak';
 import { useAppStore, type AnswerValue, type Habit, type Question } from '@/store/app-store';
 
@@ -59,7 +59,9 @@ function NumberStat({ question, days, values }: { question: Question; days: Date
   const best = logged.length ? Math.max(...logged) : 0;
   const average = logged.length ? logged.reduce((a, b) => a + b, 0) / logged.length : 0;
   const selectedValue = selected >= 0 ? numbers[selected] : undefined;
-  const direction = trendDirection(numbers);
+  // 상승/하락 대신 응원 문구 (종류마다 5개, 날마다 바뀌어요)
+  const kind = cheerKind(numbers);
+  const cheer = kind ? t(`cheer.${kind}${cheerIndex(question.id)}` as 'cheer.up1') : null;
 
   return (
     <View className="gap-3">
@@ -72,7 +74,6 @@ function NumberStat({ question, days, values }: { question: Question; days: Date
             <Figure label={t('stats.average')} value={format(average)} />
             <Figure label={t('stats.best')} value={format(best)} />
             <Figure label={t('stats.logged')} value={t('stats.loggedDays', { count: logged.length })} />
-            {direction ? <Figure label={t('stats.trend')} value={t(`stats.trend_${direction}`)} /> : null}
           </View>
 
           {/* 고른 날의 값 (막대를 누르면 바뀌어요) */}
@@ -89,6 +90,8 @@ function NumberStat({ question, days, values }: { question: Question; days: Date
             values={numbers}
             selected={selected}
             onSelect={setSelected}
+            cheer={cheer}
+            averageLabel={t('cheer.average')}
             describe={(i) =>
               `${formatShortDay(days[i], i18n.language)}, ${numbers[i] === undefined ? t('stats.noAnswer') : format(numbers[i]!)}`
             }
@@ -104,6 +107,7 @@ function YesNoStat({ question, values }: { question: Question; values: (AnswerVa
   const answered = values.filter((v) => typeof v === 'boolean');
   const yes = answered.filter(Boolean).length;
   const share = answered.length ? (yes / answered.length) * 100 : 0;
+  const cheer = answered.length ? t(`cheer.${yesCheerKind(share / 100)}${cheerIndex(question.id)}` as 'cheer.yesHigh1') : null;
 
   return (
     <View className="gap-2">
@@ -112,7 +116,10 @@ function YesNoStat({ question, values }: { question: Question; values: (AnswerVa
         <Text className="text-muted-foreground text-sm">{t('stats.noAnswer')}</Text>
       ) : (
         <>
-          <Text className="text-lg font-semibold">{t('stats.yesOf', { yes, total: answered.length })}</Text>
+          <View className="flex-row flex-wrap items-baseline gap-x-2">
+            <Text className="text-lg font-semibold">{t('stats.yesOf', { yes, total: answered.length })}</Text>
+            {cheer ? <Text className="text-primary text-sm font-semibold">{cheer}</Text> : null}
+          </View>
           <Progress
             value={share}
             accessibilityLabel={`${question.text}: ${t('stats.yesOf', { yes, total: answered.length })}`}

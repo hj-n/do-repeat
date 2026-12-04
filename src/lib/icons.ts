@@ -23,4 +23,6 @@ export { default as Rows3 } from 'lucide-react-native/icons/rows-3';
 export { default as Search } from 'lucide-react-native/icons/search';
 export { default as Settings } from 'lucide-react-native/icons/settings';
 export { default as Share } from 'lucide-react-native/icons/share';
+export { default as Sparkles } from 'lucide-react-native/icons/sparkles';
+export { default as Star } from 'lucide-react-native/icons/star';
 export { default as User } from 'lucide-react-native/icons/user';
