@@ -335,7 +335,6 @@ const en = {
     range: 'Last 14 days',
     average: 'Average',
     best: 'Best',
-    logged: 'Logged',
     loggedDays_one: '{{count}} day',
     loggedDays_other: '{{count}} days',
     yesOf: '{{yes}} of {{total}} days',

@@ -334,7 +334,6 @@ const ko: Translation = {
     range: '최근 14일',
     average: '평균',
     best: '최고',
-    logged: '기록',
     loggedDays_one: '{{count}}일',
     loggedDays_other: '{{count}}일',
     yesOf: '{{total}}일 중 {{yes}}일',
