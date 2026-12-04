@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Image, Pressable, View } from 'react-native';
@@ -6,24 +7,19 @@ import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
 import { photoSource } from '@/data/sample-photos';
+import { BridgeOffer } from '@/features/check-in/bridge-offer';
 import { localeTag } from '@/i18n';
 import { formatClock, formatShortDay, weekdayInitial } from '@/lib/dates';
 import { ChevronLeft, ChevronRight } from '@/lib/icons';
+import { bridgeableGap } from '@/lib/bridge';
 import { isMilestone } from '@/lib/posts';
 import { formatAnswer } from '@/lib/questions';
 import { addDays, thisWeek, toDateKey, type DateKey } from '@/lib/streak';
 import { cn } from '@/lib/utils';
-import { useAppStore, type CheckIn, type Habit } from '@/store/app-store';
+import { useAppStore, useCheckInDays, type CheckIn, type Habit } from '@/store/app-store';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 const keyOf = (year: number, month: number, day: number): DateKey => `${year}-${pad(month + 1)}-${pad(day)}`;
-
-/** 날짜마다 조금씩 다르게 기울인 도장 (-8° ~ 8°) */
-function tilt(day: DateKey): number {
-  let h = 0;
-  for (const ch of day) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-  return (h % 17) - 8;
-}
 
 /** 날짜마다 그날의 인증과, 그날이 연속 며칠째였는지 */
 function useRecords(habitId: string): Map<DateKey, { checkIn: CheckIn; run: number }> {
@@ -43,14 +39,20 @@ function useRecords(habitId: string): Map<DateKey, { checkIn: CheckIn; run: numb
 }
 
 /**
- * 최근 기록: 달력. 인증한 날짜 위에 도장(날짜마다 조금씩 기울어요).
- * 7·30·50…일 달성한 날은 채운 도장, 광고로 이어간 날은 점선 도장. 오늘은 굵게.
- * 도장을 누르면 아래에 그날의 질문 답·한마디·사진. 처음엔 가장 최근 기록이 골라져 있어요.
- * 위 화살표로 지난달을 볼 수 있어요.
+ * 최근 기록: 달력. 날짜에 색으로만 표시해요 (테두리·기울기 없이 작은 동그라미).
+ * - 인증한 날: 옅은 파랑, 7·30·50…일 달성한 날: 진한 파랑
+ * - 광고로 이어간 날(놓쳐서 패널티로 광고를 본 날): 회색
+ * - 아직 이을 수 있는 놓친 날(최근 1~7일): 점선. 누르면 아래에서 바로 광고 보고 이어가기
+ * - 오늘은 굵게 밑줄
+ * 날짜를 누르면 아래에 그날이 며칠째인지와 질문 답·한마디·사진. 사진을 누르면 그 게시물로 (뒤로 가면 여기).
+ * 처음엔 가장 최근 기록이 골라져 있어요. 위 화살표로 지난달을 볼 수 있어요.
  */
 export function RecordCalendar({ habit }: { habit: Habit }) {
   const { t, i18n } = useTranslation();
   const records = useRecords(habit.id);
+  const days = useCheckInDays(habit.id);
+  const gap = useMemo(() => bridgeableGap(days), [days]);
+  const missed = useMemo(() => new Set(gap?.missed ?? []), [gap]);
   const today = toDateKey();
   const latest = useMemo(() => [...records.keys()].sort().pop() ?? null, [records]);
   const [selected, setSelected] = useState<DateKey | null>(latest);
@@ -113,7 +115,9 @@ export function RecordCalendar({ habit }: { habit: Habit }) {
               const record = records.get(day);
               const date = Number(day.slice(8));
               const future = day > today;
-              if (!record) {
+              const isMissed = !record && missed.has(day);
+              const isSelected = day === selected;
+              if (!record && !isMissed) {
                 return (
                   <View key={day} className="aspect-square flex-1 items-center justify-center">
                     <Text
@@ -126,30 +130,37 @@ export function RecordCalendar({ habit }: { habit: Habit }) {
                   </View>
                 );
               }
-              const bridged = !!record.checkIn.bridged;
-              const milestone = !bridged && isMilestone(record.run);
-              const isSelected = day === selected;
+              const bridged = !!record?.checkIn.bridged;
+              const milestone = !!record && !bridged && isMilestone(record.run);
               return (
                 <Pressable
                   key={day}
                   accessibilityRole="button"
                   accessibilityState={{ selected: isSelected }}
-                  accessibilityLabel={`${formatShortDay(day, i18n.language)}, ${t('records.dayLabel', { days: record.run })}`}
+                  accessibilityLabel={`${formatShortDay(day, i18n.language)}, ${
+                    record
+                      ? bridged
+                        ? `${t('bridge.record')}, ${t('records.dayLabel', { days: record.run })}`
+                        : t('records.dayLabel', { days: record.run })
+                      : t('records.missed')
+                  }`}
                   onPress={() => setSelected(day)}
                   className="aspect-square flex-1 items-center justify-center">
-                  {/* 고른 날은 바깥에 검정 테두리 */}
-                  <View className={cn('rounded-full border-2 p-0.5', isSelected ? 'border-foreground' : 'border-transparent')}>
+                  {/* 고른 날은 가는 검정 테두리 */}
+                  <View className={cn('rounded-full border p-0.5', isSelected ? 'border-foreground' : 'border-transparent')}>
                     <View
-                      style={{ transform: [{ rotate: `${tilt(day)}deg` }] }}
                       className={cn(
-                        'size-9 items-center justify-center rounded-full border-2',
-                        bridged ? 'border-muted-foreground border-dashed' : 'border-primary',
-                        milestone && 'bg-primary',
+                        'size-8 items-center justify-center rounded-full',
+                        milestone ? 'bg-primary' : bridged ? 'bg-foreground/10' : record ? 'bg-primary/15' : 'border-muted-foreground/50 border border-dashed',
                       )}>
                       <Text
                         className={cn(
-                          'text-sm font-bold tabular-nums',
-                          bridged ? 'text-muted-foreground' : milestone ? 'text-primary-foreground' : 'text-primary',
+                          'text-sm tabular-nums',
+                          milestone
+                            ? 'text-primary-foreground font-bold'
+                            : record && !bridged
+                              ? 'text-primary font-bold'
+                              : 'text-muted-foreground font-semibold',
                         )}>
                         {date}
                       </Text>
@@ -160,6 +171,24 @@ export function RecordCalendar({ habit }: { habit: Habit }) {
             })}
           </View>
         ))}
+      </View>
+
+      {/* 색 설명 */}
+      <View className="flex-row flex-wrap items-center gap-x-4 gap-y-1">
+        <View className="flex-row items-center gap-1.5">
+          <View className="bg-primary/15 size-3 rounded-full" />
+          <Text className="text-muted-foreground text-xs">{t('records.legendDone')}</Text>
+        </View>
+        <View className="flex-row items-center gap-1.5">
+          <View className="bg-foreground/10 size-3 rounded-full" />
+          <Text className="text-muted-foreground text-xs">{t('bridge.record')}</Text>
+        </View>
+        {missed.size > 0 ? (
+          <View className="flex-row items-center gap-1.5">
+            <View className="border-muted-foreground/50 size-3 rounded-full border border-dashed" />
+            <Text className="text-muted-foreground text-xs">{t('records.missed')}</Text>
+          </View>
+        ) : null}
       </View>
 
       {/* 고른 날의 기록 */}
@@ -184,13 +213,23 @@ export function RecordCalendar({ habit }: { habit: Habit }) {
             {picked.checkIn.note ? <Text className="text-sm">“{picked.checkIn.note}”</Text> : null}
           </View>
           {picked.checkIn.photoUri ? (
-            <Image
-              source={photoSource(picked.checkIn.photoUri)}
-              className="size-20 rounded-xl"
-              resizeMode="cover"
-              accessibilityLabel={t('method.photo')}
-            />
+            // 사진을 누르면 그날의 게시물로 (뒤로 가면 이 화면)
+            <Pressable
+              accessibilityRole="link"
+              accessibilityLabel={t('records.openPost')}
+              onPress={() => router.push({ pathname: '/post/[id]', params: { id: `c-${picked.checkIn.id}` } })}>
+              <Image source={photoSource(picked.checkIn.photoUri)} className="size-20 rounded-xl" resizeMode="cover" />
+            </Pressable>
           ) : null}
+        </View>
+      ) : selected && missed.has(selected) ? (
+        // 놓친 날: 광고를 보면 이어져요 (패널티)
+        <View className="gap-3">
+          <View className="flex-row items-baseline gap-2">
+            <Text className="text-sm font-semibold">{formatShortDay(selected, i18n.language)}</Text>
+            <Text className="text-muted-foreground text-sm">{t('records.missed')}</Text>
+          </View>
+          <BridgeOffer habitId={habit.id} />
         </View>
       ) : records.size === 0 ? (
         <Text className="text-muted-foreground text-sm">{t('habit.noRecords')}</Text>

@@ -347,6 +347,9 @@ const ko: Translation = {
   },
   records: {
     dayLabel: '{{days}}일째',
+    legendDone: '인증',
+    missed: '놓침',
+    openPost: '게시물 보기',
     prevMonth: '이전 달',
     nextMonth: '다음 달',
   },

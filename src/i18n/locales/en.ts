@@ -348,6 +348,9 @@ const en = {
   },
   records: {
     dayLabel: 'Day {{days}}',
+    legendDone: 'Checked in',
+    missed: 'Missed',
+    openPost: 'Open post',
     prevMonth: 'Previous month',
     nextMonth: 'Next month',
   },
