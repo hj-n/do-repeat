@@ -12,7 +12,7 @@ import { Text } from '@/components/ui/text';
 import { Toggle } from '@/components/ui/toggle';
 import { CategoryPicker } from '@/features/habits/category-picker';
 import { resolveLanguage } from '@/i18n';
-import { guessCategory, type CategoryId } from '@/lib/categories';
+import { habitCategory, type CategoryId } from '@/lib/categories';
 import { PRESETS, type PresetId } from '@/lib/habits';
 import { cn } from '@/lib/utils';
 import { useAppStore } from '@/store/app-store';
@@ -26,7 +26,7 @@ export default function WhatDoYouRepeat() {
   // 예시를 누르면 그 예시(id)를 기억해요. 언어를 바꿔도 이름이 같이 바뀌게요
   const [preset, setPreset] = useState<PresetId | null>(null);
   const [text, setText] = useState('');
-  // 직접 쓴 반복의 분류: 고르지 않으면 이름으로 추천해요
+  // 분류: 고르지 않으면 예시는 정해진 분류, 직접 쓴 이름은 추천 분류
   const [pickedCategory, setPickedCategory] = useState<CategoryId | null>(null);
   const hasHabits = useAppStore((s) => s.habits.length > 0);
   const language = useAppStore((s) => s.language);
@@ -34,14 +34,13 @@ export default function WhatDoYouRepeat() {
 
   const value = preset ? t(`presets.${preset}`) : text;
   const ready = value.trim().length > 0;
-  const isCustom = !preset && ready && !PRESETS.some((id) => t(`presets.${id}`) === text.trim());
-  const category = pickedCategory ?? guessCategory(text);
+  // 직접 쓴 글이 예시 이름과 같으면 예시로 봐요
+  const matched = preset ?? PRESETS.find((id) => t(`presets.${id}`) === text.trim());
+  const category = pickedCategory ?? habitCategory({ preset: matched, customTitle: text });
 
   const next = () => {
     if (!ready) return;
-    // 직접 쓴 글이 예시 이름과 같으면 예시로 저장
-    const matched = preset ?? PRESETS.find((id) => t(`presets.${id}`) === text.trim());
-    const params = matched ? { preset: matched } : { custom: text.trim(), category };
+    const params = matched ? { preset: matched, category } : { custom: text.trim(), category };
     router.push({ pathname: '/onboarding/ready', params });
   };
 
@@ -77,7 +76,7 @@ export default function WhatDoYouRepeat() {
         className="h-12 text-lg sm:h-12"
       />
 
-      {isCustom ? <CategoryPicker value={category} onChange={setPickedCategory} /> : null}
+      {ready ? <CategoryPicker value={category} onChange={setPickedCategory} /> : null}
 
       <View className="gap-2">
         <Text variant="muted">{t('onboarding.what.examples')}</Text>
