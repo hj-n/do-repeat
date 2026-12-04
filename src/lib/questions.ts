@@ -2,10 +2,18 @@ import type { TFunction } from 'i18next';
 
 import type { AnswerValue, Question } from '@/store/app-store';
 
-/** "7 시간", "예" */
+/**
+ * 숫자 뒤에 단위: 한글 단위는 붙여 쓰고("51분", "6잔"), 영어 단위는 띄어 써요("51 min", "5 km").
+ */
+export function withUnit(value: string, unit?: string): string {
+  if (!unit) return value;
+  return /^[가-힣]/.test(unit) ? `${value}${unit}` : `${value} ${unit}`;
+}
+
+/** "7시간", "예" */
 export function formatAnswer(question: Pick<Question, 'type' | 'unit'>, value: AnswerValue, t: TFunction): string {
   if (question.type === 'yesno') return value ? t('answers.yes') : t('answers.no');
-  return question.unit ? `${value} ${question.unit}` : String(value);
+  return withUnit(String(value), question.unit);
 }
 
 /** "몇 시간", "how many pages" 뒤에 오면 단위로 써요 (긴 것부터 맞춰요) */

@@ -9,6 +9,7 @@ import { localeTag } from '@/i18n';
 import { formatShortDay } from '@/lib/dates';
 import { cheerIndex, cheerKind, yesCheerKind } from '@/lib/cheer';
 import { Sparkles } from '@/lib/icons';
+import { withUnit } from '@/lib/questions';
 import { lastDays, type DateKey } from '@/lib/streak';
 import { useAppStore, type AnswerValue, type Habit, type Question } from '@/store/app-store';
 
@@ -57,9 +58,9 @@ function NumberStat({ question, days, values }: { question: Question; days: Date
   // 처음엔 아무 날도 안 골라서 요약이 보여요. 막대를 누르면 그날 값, 같은 막대를 다시 누르면 요약으로
   const [selected, setSelected] = useState(-1);
 
+  // "평균 51.7분": 한글 단위는 숫자에 붙여요
   const format = (n: number) =>
-    new Intl.NumberFormat(localeTag(i18n.language), { maximumFractionDigits: 1 }).format(n) +
-    (question.unit ? ` ${question.unit}` : '');
+    withUnit(new Intl.NumberFormat(localeTag(i18n.language), { maximumFractionDigits: 1 }).format(n), question.unit);
   const best = logged.length ? Math.max(...logged) : 0;
   const average = logged.length ? logged.reduce((a, b) => a + b, 0) / logged.length : 0;
   const selectedValue = selected >= 0 ? numbers[selected] : undefined;
