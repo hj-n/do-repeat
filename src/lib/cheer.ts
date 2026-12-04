@@ -8,8 +8,8 @@ import { toDateKey } from './streak';
  */
 export type CheerKind = 'best' | 'up' | 'down' | 'flat';
 
-/** 종류마다 문구 수 (i18n의 cheer.up1 … cheer.up5) */
-export const CHEER_COUNT = 5;
+/** 종류마다 문구 수 (i18n의 cheer.up1 … cheer.up15) */
+export const CHEER_COUNT = 15;
 
 export function cheerKind(values: (number | undefined)[]): CheerKind | null {
   const logged = values.filter((v): v is number => v !== undefined);

@@ -118,7 +118,7 @@ function YesNoStat({ question, values }: { question: Question; values: (AnswerVa
         <>
           <View className="flex-row flex-wrap items-baseline gap-x-2">
             <Text className="text-lg font-semibold">{t('stats.yesOf', { yes, total: answered.length })}</Text>
-            {cheer ? <Text className="text-primary text-sm font-semibold">{cheer}</Text> : null}
+            {cheer ? <Text className="text-primary text-xs font-medium">{cheer}</Text> : null}
           </View>
           <Progress
             value={share}

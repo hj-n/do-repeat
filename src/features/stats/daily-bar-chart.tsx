@@ -16,8 +16,8 @@ const HEIGHT = 178;
 /** ggaction이 축 이름표를 넣을 자리까지 계산한 최소 여백 (x 이름표 처음·끝, y 눈금 3개). 위는 응원 말풍선 자리 */
 const MARGIN = { top: 50, right: 34, bottom: 30 } as const;
 /** 말풍선 줄 (그래프 위 띠) */
-const BUBBLE_TOP = 6;
-const BUBBLE_HEIGHT = 28;
+const BUBBLE_TOP = 10;
+const BUBBLE_HEIGHT = 22;
 /**
  * 왼쪽 여백은 y 눈금 글자 길이에 따라 달라요 ("5"는 20px, "60"은 26px, "1000"은 38px).
  * 좁은 것부터 그려 보고, ggaction이 "이름표가 안 들어가요"라고 하면 넓혀요.
@@ -200,18 +200,18 @@ export function DailyBarChart({ labels, values, selected, onSelect, describe, ch
               className="absolute items-center"
               style={{ left: bubbleLeft, top: BUBBLE_TOP, height: BUBBLE_HEIGHT, opacity: bubbleWidth ? 1 : 0 }}
               onLayout={(e) => setBubbleWidth(Math.round(e.nativeEvent.layout.width))}>
-              <View className="bg-primary flex-row items-center gap-1 rounded-full px-3 py-1.5">
-                <Icon as={Sparkles} className="text-primary-foreground size-3.5" />
-                <Text className="text-primary-foreground text-xs font-bold" numberOfLines={1}>
+              <View className="bg-primary h-full flex-row items-center gap-1 rounded-full px-2.5">
+                <Icon as={Sparkles} className="text-primary-foreground size-3" />
+                <Text className="text-primary-foreground text-[11px] font-medium leading-4" numberOfLines={1}>
                   {cheer}
                 </Text>
               </View>
               {/* 꼬리: 말풍선 아래에서 막대를 가리켜요 */}
               <View
-                className="bg-primary absolute size-2.5 rounded-[2px]"
+                className="bg-primary absolute size-2 rounded-[2px]"
                 style={{
-                  bottom: -4,
-                  left: Math.min(Math.max(xOf(lastIndex) - bubbleLeft - 5, 10), Math.max(10, bubbleWidth - 20)),
+                  bottom: -3,
+                  left: Math.min(Math.max(xOf(lastIndex) - bubbleLeft - 4, 10), Math.max(10, bubbleWidth - 18)),
                   transform: [{ rotate: '45deg' }],
                 }}
               />

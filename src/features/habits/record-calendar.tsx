@@ -44,6 +44,7 @@ function useRecords(habitId: string): Map<DateKey, { checkIn: CheckIn; run: numb
  * - 광고로 이어간 날(놓쳐서 패널티로 광고를 본 날): 회색
  * - 아직 이을 수 있는 놓친 날(최근 1~7일): 점선. 누르면 아래에서 바로 광고 보고 이어가기
  * - 오늘은 굵게 밑줄
+ * 색 설명(범례)은 두지 않아요. 날짜를 누르면 아래에 그날이 어땠는지 나와요.
  * 날짜를 누르면 아래에 그날이 며칠째인지와 질문 답·한마디·사진. 사진을 누르면 그 게시물로 (뒤로 가면 여기).
  * 처음엔 가장 최근 기록이 골라져 있어요. 위 화살표로 지난달을 볼 수 있어요.
  */
@@ -173,23 +174,6 @@ export function RecordCalendar({ habit }: { habit: Habit }) {
         ))}
       </View>
 
-      {/* 색 설명 */}
-      <View className="flex-row flex-wrap items-center gap-x-4 gap-y-1">
-        <View className="flex-row items-center gap-1.5">
-          <View className="bg-primary/15 size-3 rounded-full" />
-          <Text className="text-muted-foreground text-xs">{t('records.legendDone')}</Text>
-        </View>
-        <View className="flex-row items-center gap-1.5">
-          <View className="bg-foreground/10 size-3 rounded-full" />
-          <Text className="text-muted-foreground text-xs">{t('bridge.record')}</Text>
-        </View>
-        {missed.size > 0 ? (
-          <View className="flex-row items-center gap-1.5">
-            <View className="border-muted-foreground/50 size-3 rounded-full border border-dashed" />
-            <Text className="text-muted-foreground text-xs">{t('records.missed')}</Text>
-          </View>
-        ) : null}
-      </View>
 
       {/* 고른 날의 기록 */}
       {picked ? (
