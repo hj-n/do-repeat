@@ -47,9 +47,12 @@ export function ProfileHeader({ displayName, username, avatarUri, bio, isPrivate
               </View>
             ) : null}
           </View>
-          <Text className="text-muted-foreground" numberOfLines={1}>
-            @{username}
-          </Text>
+          {/* 이름을 아직 안 정했으면(이름 자리에 아이디) 아이디를 두 번 쓰지 않아요 */}
+          {displayName !== username ? (
+            <Text className="text-muted-foreground" numberOfLines={1}>
+              @{username}
+            </Text>
+          ) : null}
         </View>
         {action}
       </View>

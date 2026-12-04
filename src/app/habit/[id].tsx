@@ -1,52 +1,41 @@
 import { Redirect, useLocalSearchParams } from 'expo-router';
-import { Fragment, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Image, View } from 'react-native';
+import { View } from 'react-native';
 
 import { PillTabs } from '@/components/pill-tabs';
 import { Screen } from '@/components/screen';
 import { SectionHeader } from '@/components/section-header';
 import { SlideIn } from '@/components/slide-in';
 import { TopBar } from '@/components/top-bar';
-import { Separator } from '@/components/ui/separator';
-import { Text } from '@/components/ui/text';
-import { photoSource } from '@/data/sample-photos';
 import { CoverPicker } from '@/features/habits/cover-picker';
 import { coverOf } from '@/features/habits/habit-cover';
 import { HabitTitleInput } from '@/features/habits/name-editor';
 import { PlaceChanger } from '@/features/habits/place-changer';
+import { RecordTimeline } from '@/features/habits/record-timeline';
 import { QuestionEditor } from '@/features/questions/question-editor';
 import { Figure } from '@/features/stats/figure';
 import { QuestionStats } from '@/features/stats/question-stats';
-import { formatClock, formatShortDay } from '@/lib/dates';
 import { habitCategory } from '@/lib/categories';
 import { habitTitle } from '@/lib/habits';
-import { formatAnswer } from '@/lib/questions';
 import { useAppStore, useHabit, useStreak } from '@/store/app-store';
-
-const RECENT_COUNT = 7;
 
 type View_ = 'records' | 'settings';
 
 /**
  * 반복 자세히: 제목(바로 수정) 아래 알약 스위치 [기록 | 설정]으로 화면을 바꿔요.
- * 기록: 연속 · 최고 · 총, 통계, 최근 기록 / 설정: 장소, 대표 사진, 기록 항목.
+ * 기록: 연속 · 최고 · 총, 통계, 최근 기록(도장 타임라인) / 설정: 장소, 대표 사진, 기록 항목.
  * ?tab=settings로 열면 설정부터 (인증 화면의 "기록 항목 추가").
  */
 export default function HabitScreen() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { id, tab } = useLocalSearchParams<{ id: string; tab?: string }>();
   const habit = useHabit(id);
-  const checkIns = useAppStore((s) => s.checkIns);
   const setHabitCover = useAppStore((s) => s.setHabitCover);
   const streak = useStreak(id ?? '');
   const [view, setView] = useState<View_>(tab === 'settings' ? 'settings' : 'records');
   if (!habit) return <Redirect href="/home" />;
 
-  const recent = checkIns
-    .filter((c) => c.habitId === habit.id)
-    .sort((a, b) => b.day.localeCompare(a.day))
-    .slice(0, RECENT_COUNT);
   const questions = habit.questions ?? [];
   // 제목 아래: 분류 · 장소 이름 (장소가 있을 때만). 분류가 제목과 같으면(예: 운동) 장소만
   const category = t(`categories.${habitCategory(habit)}`);
@@ -92,50 +81,7 @@ export default function HabitScreen() {
             ) : null}
 
             <Section title={t('habit.recent')}>
-              {recent.length === 0 ? <Text className="text-muted-foreground text-sm">{t('habit.noRecords')}</Text> : null}
-              {recent.map((c, i) => {
-                const answered = questions.filter((q) => c.answers?.[q.id] !== undefined);
-                if (c.bridged) {
-                  // 광고로 이어간 날: 날짜와 한 줄만
-                  return (
-                    <Fragment key={c.id}>
-                      {i > 0 ? <Separator /> : null}
-                      <View className="flex-row items-baseline gap-2 py-3">
-                        <Text className="text-muted-foreground text-sm font-semibold">{formatShortDay(c.day, i18n.language)}</Text>
-                        <Text className="text-muted-foreground text-sm">{t('bridge.record')}</Text>
-                      </View>
-                    </Fragment>
-                  );
-                }
-                return (
-                  <Fragment key={c.id}>
-                    {i > 0 ? <Separator /> : null}
-                    <View className="flex-row gap-3 py-3">
-                      <View className="flex-1 gap-1">
-                        <View className="flex-row items-baseline gap-2">
-                          <Text className="text-sm font-semibold">{formatShortDay(c.day, i18n.language)}</Text>
-                          <Text className="text-muted-foreground text-sm tabular-nums">{formatClock(c.at, i18n.language)}</Text>
-                        </View>
-                        {answered.map((q) => (
-                          <View key={q.id} className="flex-row gap-2">
-                            <Text className="text-muted-foreground flex-1 text-sm">{q.text}</Text>
-                            <Text className="text-sm font-semibold">{formatAnswer(q, c.answers![q.id], t)}</Text>
-                          </View>
-                        ))}
-                        {c.note ? <Text className="text-sm">{c.note}</Text> : null}
-                      </View>
-                      {c.photoUri ? (
-                        <Image
-                          source={photoSource(c.photoUri)}
-                          className="size-14 rounded-md"
-                          resizeMode="cover"
-                          accessibilityLabel={t('method.photo')}
-                        />
-                      ) : null}
-                    </View>
-                  </Fragment>
-                );
-              })}
+              <RecordTimeline habit={habit} />
             </Section>
           </View>
         </SlideIn>

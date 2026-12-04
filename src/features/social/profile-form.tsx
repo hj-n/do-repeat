@@ -16,7 +16,13 @@ import { UserAvatar } from './user-avatar';
 
 const USERNAME = /^[a-z0-9._]{3,20}$/;
 
-/** 프로필 고치기 상태: 사진, 이름, @아이디, 소개. save()는 아이디가 올바를 때만 저장하고 true */
+/**
+ * 프로필 고치기 상태: 사진, 이름, @아이디, 소개. 이름과 아이디는 따로 정해요.
+ * - 이름: 꼭 써야 하고, 다른 사람과 같아도 돼요
+ * - 아이디: 영문 소문자·숫자·._ 3~20자, 모든 사용자 중에 하나뿐이어야 해요
+ *   (지금은 예시 사람들과만 비교해요. 서버가 생기면 서버에서 겹치는지 확인해요)
+ * save()는 둘 다 올바를 때만 저장하고 true
+ */
 export function useProfileForm() {
   const { t } = useTranslation();
   const profile = useAppStore((s) => s.profile);
@@ -28,11 +34,13 @@ export function useProfileForm() {
   const [photoError, setPhotoError] = useState(false);
 
   const clean = username.trim().toLowerCase();
-  const error = !USERNAME.test(clean)
+  const usernameError = !USERNAME.test(clean)
     ? t('editProfile.usernameInvalid')
     : SAMPLE_PEOPLE.some((p) => p.username === clean)
       ? t('editProfile.usernameTaken')
       : null;
+  const nameError = displayName.trim() ? null : t('editProfile.nameRequired');
+  const error = nameError ?? usernameError;
 
   const choosePhoto = async () => {
     const result = await pickProfilePhoto();
@@ -63,6 +71,8 @@ export function useProfileForm() {
     photoError,
     choosePhoto,
     error,
+    nameError,
+    usernameError,
     save,
   };
 }
@@ -93,24 +103,25 @@ export function ProfileFields({ form }: { form: ReturnType<typeof useProfileForm
           accessibilityLabel={t('editProfile.displayName')}
           value={form.displayName}
           onChangeText={form.setDisplayName}
-          placeholder={form.fallbackName}
+          placeholder={t('editProfile.displayName')}
           maxLength={30}
         />
+        <Text className="text-muted-foreground text-xs">{form.nameError ?? t('editProfile.nameHint')}</Text>
       </View>
       <View className="gap-2">
         <Label nativeID="username">{t('editProfile.username')}</Label>
         <Input
           aria-labelledby="username"
           accessibilityLabel={t('editProfile.username')}
-          aria-invalid={!!form.error}
+          aria-invalid={!!form.usernameError}
           value={form.username}
           onChangeText={form.setUsername}
           autoCapitalize="none"
           autoCorrect={false}
           maxLength={20}
         />
-        <Text className={cn('text-xs', form.error ? 'text-foreground font-medium' : 'text-muted-foreground')}>
-          {form.error ?? t('editProfile.usernameHint')}
+        <Text className={cn('text-xs', form.usernameError ? 'text-foreground font-medium' : 'text-muted-foreground')}>
+          {form.usernameError ?? t('editProfile.usernameHint')}
         </Text>
       </View>
       <NoteInput
