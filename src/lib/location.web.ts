@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 
+import { isPreviewBuild } from './build';
 import { offsetNorth, type Coordinates } from './geo';
 import i18n from '@/i18n';
 
@@ -9,10 +10,10 @@ import type { LocationPurpose, LocationResult, PlaceInfo } from './location-type
  * 웹 위치
  * - claude.ai 미리보기 페이지(EXPO_PUBLIC_PREVIEW=1로 빌드): 브라우저가 GPS를 막아서 흉내 내요.
  *   등록한 장소는 예시 지점(서울시청)이고, 인증은 설정 > 개발용 > 미리보기 위치(안/밖)에 따라 돼요.
- * - 실제 웹 주소(EAS Hosting): 브라우저 GPS를 써요 (HTTPS에서 위치 권한을 물어봐요).
+ * - 실제 웹 주소(GitHub Pages): 브라우저 GPS를 써요 (https 주소에서만 위치 권한을 물어봐요. http면 브라우저가 바로 막아요).
  *   주소 찾기(역지오코딩)는 브라우저에 없어서 장소 이름은 "내 장소"로 저장돼요.
  */
-export const isWebPreview = process.env.EXPO_PUBLIC_PREVIEW === '1';
+export const isWebPreview = isPreviewBuild;
 export const isSimulatedLocation = isWebPreview;
 
 const SAMPLE_SPOT: Coordinates = { latitude: 37.5665, longitude: 126.978 };

@@ -18,6 +18,7 @@ import { SAMPLE_FOLLOWER_IDS } from '@/data/sample-people';
 import { PreviewPositionControl } from '@/features/check-in/preview-position-control';
 import { ReminderSettings } from '@/features/reminders/reminder-settings';
 import { deviceLanguage, resolveLanguage, type LanguageSetting } from '@/i18n';
+import { showSamples } from '@/lib/build';
 import { cn } from '@/lib/utils';
 import { useAppStore, type Visibility } from '@/store/app-store';
 
@@ -26,7 +27,7 @@ const SAMPLE_DAYS = 12;
 const ROW = 'min-h-12 flex-row items-center gap-4 py-2';
 
 /**
- * 설정: 공개, 알림, 언어, 개발용. 색 없이 굵기와 체크로만 표시해요.
+ * 설정: 공개, 알림, 언어, (미리보기·개발 중에만) 개발용. 색 없이 굵기와 체크로만 표시해요.
  * 줄은 모두 같은 높이(48)와 같은 글자(shadcn Label: 14 medium), 오른쪽에 스위치·토글·라디오.
  */
 export default function SettingsScreen() {
@@ -140,39 +141,42 @@ export default function SettingsScreen() {
         </RadioGroup>
       </Section>
 
-      <Section title={t('settings.devTools')}>
-        <PreviewPositionControl />
-        <View className="items-start gap-1 pt-3">
-          {tools.map((tool) => (
-            <Button
-              key={tool.label}
-              variant="link"
-              className="h-auto px-0 py-2"
-              disabled={tool.disabled}
-              onPress={() => {
-                tool.run();
-                setDone(tool.label);
+      {/* 개발용: 미리보기와 개발 중에만 (실제 배포에는 없어요) */}
+      {showSamples ? (
+        <Section title={t('settings.devTools')}>
+          <PreviewPositionControl />
+          <View className="items-start gap-1 pt-3">
+            {tools.map((tool) => (
+              <Button
+                key={tool.label}
+                variant="link"
+                className="h-auto px-0 py-2"
+                disabled={tool.disabled}
+                onPress={() => {
+                  tool.run();
+                  setDone(tool.label);
+                }}>
+                <Text className="text-foreground text-sm font-medium">{tool.label}</Text>
+              </Button>
+            ))}
+            <ConfirmDelete
+              title={t('settings.resetConfirm')}
+              onConfirm={() => {
+                resetAll();
+                router.replace('/onboarding');
               }}>
-              <Text className="text-foreground text-sm font-medium">{tool.label}</Text>
-            </Button>
-          ))}
-          <ConfirmDelete
-            title={t('settings.resetConfirm')}
-            onConfirm={() => {
-              resetAll();
-              router.replace('/onboarding');
-            }}>
-            <Button variant="link" className="h-auto self-start px-0 py-2">
-              <Text className="text-foreground text-sm font-medium">{t('settings.reset')}</Text>
-            </Button>
-          </ConfirmDelete>
-          {done ? (
-            <Text variant="muted" className="text-xs">
-              {t('settings.toolDone', { tool: done })}
-            </Text>
-          ) : null}
-        </View>
-      </Section>
+              <Button variant="link" className="h-auto self-start px-0 py-2">
+                <Text className="text-foreground text-sm font-medium">{t('settings.reset')}</Text>
+              </Button>
+            </ConfirmDelete>
+            {done ? (
+              <Text variant="muted" className="text-xs">
+                {t('settings.toolDone', { tool: done })}
+              </Text>
+            ) : null}
+          </View>
+        </Section>
+      ) : null}
 
       <Text variant="muted" className="pt-4 text-center text-xs">
         {t('settings.version', { version: Constants.expoConfig?.version ?? '' })}

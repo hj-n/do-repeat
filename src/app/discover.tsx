@@ -35,7 +35,8 @@ export default function DiscoverScreen() {
           />
         </>
       }
-      empty={<EmptyState body={t('discover.noResults', { query: query.trim() })} />}
+      // 검색어가 없으면 빈 칸 ("“” 결과 없음"이 뜨지 않게)
+      empty={q ? <EmptyState body={t('discover.noResults', { query: query.trim() })} /> : undefined}
     />
   );
 }

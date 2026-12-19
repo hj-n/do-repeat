@@ -9,8 +9,10 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
 import { buildSampleData } from '@/data/sample-history';
+import { isSampleCommentId, isSamplePersonId } from '@/data/sample-people';
 import { samplePhotoFor, samplePhotoUri } from '@/data/sample-photos';
 import type { AppLanguage, LanguageSetting } from '@/i18n';
+import { showSamples } from '@/lib/build';
 import { habitCategory, type CategoryId } from '@/lib/categories';
 import type { PresetId, VerifyMethod } from '@/lib/habits';
 import type { Visibility } from '@/lib/posts';
@@ -190,6 +192,35 @@ type AppState = {
 };
 
 const without = (list: string[], id: string) => list.filter((x) => x !== id);
+
+/**
+ * 예시 데이터 빼기: 예시 반복(sample-…)과 그 인증, 예시 사람(u_…)과의 팔로우,
+ * 예시 게시물(u_…)에 단 내 댓글·좋아요, 예시 댓글(sc-…, sa-…)에 단 답글·좋아요
+ */
+export function withoutSamples(state: Partial<AppState>): Partial<AppState> {
+  const sampleHabit = (id: string) => id.startsWith('sample-');
+  const people = (list: string[] | undefined) => (list ?? []).filter((id) => !isSamplePersonId(id));
+  return {
+    ...state,
+    ...(state.habits && { habits: state.habits.filter((h) => !sampleHabit(h.id)) }),
+    ...(state.checkIns && { checkIns: state.checkIns.filter((c) => !sampleHabit(c.habitId)) }),
+    ...(state.social && {
+      social: {
+        following: people(state.social.following),
+        outgoing: people(state.social.outgoing),
+        followers: people(state.social.followers),
+        incoming: people(state.social.incoming),
+      },
+    }),
+    ...(state.comments && {
+      comments: state.comments.filter(
+        (c) => !isSamplePersonId(c.postId) && !(c.parentId && isSampleCommentId(c.parentId)),
+      ),
+    }),
+    ...(state.likes && { likes: state.likes.filter((id) => !isSamplePersonId(id)) }),
+    ...(state.commentLikes && { commentLikes: state.commentLikes.filter((id) => !isSampleCommentId(id)) }),
+  };
+}
 const withId = (list: string[], id: string) => (list.includes(id) ? list : [...list, id]);
 
 /**
@@ -509,6 +540,12 @@ export const useAppStore = create<AppState>()(
           });
         }
         return state as AppState;
+      },
+      // 실제 배포에서는 예전에 넣은 예시 데이터를 지워요 (예시 반복과 인증, 예시 사람 팔로우·댓글·좋아요)
+      // 처음 열 때는 저장된 게 없어서 persisted가 undefined예요
+      merge: (persisted, current) => {
+        const saved = (persisted ?? {}) as Partial<AppState>;
+        return { ...current, ...(showSamples ? saved : withoutSamples(saved)) };
       },
       partialize: (s) => ({
         habits: s.habits,

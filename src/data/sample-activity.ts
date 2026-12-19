@@ -3,6 +3,7 @@
  * 내 인증 id로 정해지는 "무작위"라 화면을 다시 열어도 똑같아요.
  * 서버가 생기면 이 파일 대신 서버에서 받은 반응을 쓰면 돼요.
  */
+import { showSamples } from '@/lib/build';
 import type { CheckIn } from '@/store/app-store';
 
 import type { SampleComment } from './sample-people';
@@ -28,7 +29,8 @@ export function sampleActivity(
 ): { likes: SampleLike[]; comments: SampleComment[] } {
   const likes: SampleLike[] = [];
   const comments: SampleComment[] = [];
-  if (peopleIds.length === 0) return { likes, comments };
+  // 실제 배포에는 예시 반응이 없어요
+  if (!showSamples || peopleIds.length === 0) return { likes, comments };
   for (const c of checkIns) {
     if (c.bridged) continue;
     const posted = new Date(c.at).getTime();

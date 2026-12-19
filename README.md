@@ -36,7 +36,7 @@ src/
     follows.tsx           내 팔로워 / 팔로잉 목록
     requests.tsx          받은 팔로우 요청
     profile-edit.tsx      이름, @아이디 바꾸기
-    settings.tsx          공개 범위, 언어, 개발용 도구
+    settings.tsx          공개 범위, 언어, 개발용 도구(미리보기·개발 중에만)
   features/               화면을 이루는 큰 부품 (반복 카드, 인증 흐름, 피드 카드, 댓글, 팔로우)
   components/ui/          shadcn(React Native Reusables) 컴포넌트: Button, Text, Input, Tabs, Switch, Select …
   components/             화면 틀 (Screen, ListScreen, TopBar 등)
@@ -105,13 +105,15 @@ scripts/
 
 ## 화면 보기
 
-### 웹 버전: https://hj-n.github.io/do-repeat/
+### 웹 버전: https://hyeonword.com/do-repeat/
 
 휴대폰 브라우저로 열어 바로 쓸 수 있는 웹 버전이에요(홈 화면에 추가하면 앱처럼 열려요). 미리보기와 달리 **브라우저의 실제 GPS**로 장소를 저장하고 확인해요(위치 권한을 허용해야 해요. 주소는 못 찾아서 이름을 비워 두면 "내 장소"가 돼요).
 
 - 기록은 그 기기, 그 브라우저에만 저장돼요. 브라우저 데이터를 지우면 사라지고 다른 기기와 이어지지 않아요(서버가 생기면 해결).
 - 알림은 오지 않고, 광고 이어가기는 카운트다운이에요.
-- 설정 > 개발용(예시 데이터, 초기화)도 그대로 있어요.
+- 실제 사용자용이라 **예시 사람·게시물·반응, "예시로 둘러보기", 설정 > 개발용(예시 데이터, 초기화 등)이 없어요.** 예전에 넣은 예시 데이터(예시 반복, 예시 사람 팔로우·댓글·좋아요)는 열 때 지워요(`src/lib/build.ts`의 `showSamples`, `src/store/app-store.ts`의 `withoutSamples`). 미리보기와 `npx expo start` 개발 중에는 그대로 있어요.
+- 서버가 없어서 다른 사람은 보이지 않아요. 피드에는 내 게시물만, 사람 찾기와 알림은 비어 있어요. 아이디도 그 브라우저 안에서만 쓰는 이름이라 다른 사람과 겹칠 수 있어요.
+- **위치는 https 주소에서만 돼요.** http로 열리면 브라우저가 위치 권한을 묻지도 않고 막아요("위치 권한 꺼짐"). 저장소 Settings → Pages에서 **Enforce HTTPS**를 켜 두세요.
 
 새 버전 올리기:
 

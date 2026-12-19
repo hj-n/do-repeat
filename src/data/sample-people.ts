@@ -4,6 +4,7 @@
  */
 import type { ImageSourcePropType } from 'react-native';
 
+import { showSamples } from '@/lib/build';
 import type { PresetId, VerifyMethod } from '@/lib/habits';
 import { isMilestone, type Post, type Visibility } from '@/lib/posts';
 
@@ -61,7 +62,7 @@ export function personCheckInDays(person: Person): number {
   return SAMPLE_CHECK_IN_DAYS[person.id] ?? Math.max(0, ...person.habits.map((h) => h.streak));
 }
 
-export const SAMPLE_PEOPLE: Person[] = [
+const PEOPLE: Person[] = [
   {
     id: 'u_mina', username: 'mina.runs', displayName: 'Mina', avatar: sampleAvatarUri('girl'),
     isPrivate: false, checkInVisibility: 'public', milestoneVisibility: 'public',
@@ -142,6 +143,13 @@ export const SAMPLE_PEOPLE: Person[] = [
     ],
   },
 ];
+
+/** 예시 사람들. 실제 배포에는 없어요 (lib/build.ts) */
+export const SAMPLE_PEOPLE: Person[] = showSamples ? PEOPLE : [];
+
+/** 예시 사람 id는 모두 u_로 시작해요 (예시 게시물 id도 u_…, 예시 댓글은 sc-…, sa-…) */
+export const isSamplePersonId = (id: string) => id.startsWith('u_');
+export const isSampleCommentId = (id: string) => id.startsWith('sc-') || id.startsWith('sa-');
 
 /** People who follow me / ask to, from the developer tool in Settings */
 export const SAMPLE_FOLLOWER_IDS = ['u_sora', 'u_leo', 'u_hana'];

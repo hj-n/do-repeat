@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Platform, View } from 'react-native';
+import { View } from 'react-native';
 
 import { LanguageSwitch } from '@/components/language-switch';
 import { Screen } from '@/components/screen';
@@ -12,13 +12,12 @@ import { Text } from '@/components/ui/text';
 import { Toggle } from '@/components/ui/toggle';
 import { CategoryPicker } from '@/features/habits/category-picker';
 import { resolveLanguage } from '@/i18n';
+import { showSamples } from '@/lib/build';
 import { habitCategory, type CategoryId } from '@/lib/categories';
 import { PRESETS, type PresetId } from '@/lib/habits';
 import { cn } from '@/lib/utils';
 import { useAppStore } from '@/store/app-store';
 
-/** 예시 데이터 링크는 웹 미리보기와 개발 빌드에서만 보여요 (출시 앱에는 없어요) */
-const CAN_TRY_SAMPLE = __DEV__ || Platform.OS === 'web';
 
 /** 온보딩 1단계: 무엇을 반복할지 쓰거나 예시에서 고르기 */
 export default function WhatDoYouRepeat() {
@@ -115,7 +114,8 @@ export default function WhatDoYouRepeat() {
         </View>
       </View>
 
-      {CAN_TRY_SAMPLE && !hasHabits ? (
+      {/* 예시 데이터 링크는 미리보기와 개발 중에만 (실제 배포에는 없어요) */}
+      {showSamples && !hasHabits ? (
         <Button
           variant="link"
           className="h-auto self-start px-0 py-1.5"

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * 웹 버전을 GitHub Pages에 올려요: https://hj-n.github.io/do-repeat/
+ * 웹 버전을 GitHub Pages에 올려요: https://hyeonword.com/do-repeat/ (hj-n.github.io/do-repeat 도 여기로 와요)
  *
  * 1. EXPO_BASE_URL=/do-repeat 로 웹 빌드 (주소 끝 /do-repeat에 맞게, app.config.js)
  * 2. 404.html = index.html (새로고침하거나 /do-repeat/home 같은 주소로 바로 들어와도 앱이 열리게)
@@ -74,4 +74,4 @@ const message = [`웹 배포: ${source}`, ...(extraLines.length ? ['', ...extraL
 const commit = git(['commit-tree', tree, ...(parent ? ['-p', parent] : []), '-m', message]);
 git(['push', 'origin', `${commit}:refs/heads/${BRANCH}`]);
 console.log(`\n${BRANCH} ← ${commit.slice(0, 7)} (소스 ${source})`);
-console.log('주소: https://hj-n.github.io/do-repeat/');
+console.log('주소: https://hyeonword.com/do-repeat/');

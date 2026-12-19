@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { Text } from '@/components/ui/text';
 import { bridgeableGap, bridgeAds } from '@/lib/bridge';
+import { showSamples } from '@/lib/build';
 import { useAppStore, useCheckInDays, useStreak } from '@/store/app-store';
 
 /**
@@ -72,7 +73,8 @@ export default function BridgeScreen() {
       <View className="flex-1 justify-center gap-6">
         {/* 실제 광고가 들어갈 자리 */}
         <View className="bg-muted aspect-video items-center justify-center rounded-xl">
-          <Text className="text-muted-foreground text-sm">{t('bridge.placeholder')}</Text>
+          {/* 미리보기·개발 중에만 "광고 자리" 글씨 */}
+          {showSamples ? <Text className="text-muted-foreground text-sm">{t('bridge.placeholder')}</Text> : null}
         </View>
         <View className="items-center gap-1">
           <Text className="text-5xl font-extrabold tabular-nums" accessibilityLabel={t('bridge.secondsLeft', { count: left })}>
