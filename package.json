@@ -73,7 +73,8 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "lint": "expo lint",
-    "preview:build": "node scripts/build-preview.mjs"
+    "preview:build": "node scripts/build-preview.mjs",
+    "deploy:pages": "node scripts/deploy-pages.mjs"
   },
   "private": true
 }

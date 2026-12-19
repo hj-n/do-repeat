@@ -52,6 +52,7 @@ locales/                  iOS/Android 시스템 문구 (권한 안내 등) 번�
 assets/sample/            예시 사용자의 사진 인증 그림
 scripts/
   build-preview.mjs       웹 미리보기 빌드
+  deploy-pages.mjs        웹 버전을 GitHub Pages(gh-pages 브랜치)에 올리기
 ```
 
 - **디자인:** 색은 `src/global.css`에서 바꿔요(`src/constants/theme.ts`도 같은 값으로). 글자 크기·간격은 각 화면의 Tailwind 클래스로 정합니다.
@@ -103,6 +104,24 @@ scripts/
 - **공개 범위:** 비공개 계정은 승인한 팔로워만 볼 수 있어요. 인증 게시물과 달성 게시물은 각각 공개/비공개를 정할 수 있고, 비공개 게시물은 나만 봅니다. 비공개 계정을 공개로 바꾸면 대기 중인 요청은 모두 수락돼요.
 
 ## 화면 보기
+
+### 웹 버전: https://hj-n.github.io/do-repeat/
+
+휴대폰 브라우저로 열어 바로 쓸 수 있는 웹 버전이에요(홈 화면에 추가하면 앱처럼 열려요). 미리보기와 달리 **브라우저의 실제 GPS**로 장소를 저장하고 확인해요(위치 권한을 허용해야 해요. 주소는 못 찾아서 이름을 비워 두면 "내 장소"가 돼요).
+
+- 기록은 그 기기, 그 브라우저에만 저장돼요. 브라우저 데이터를 지우면 사라지고 다른 기기와 이어지지 않아요(서버가 생기면 해결).
+- 알림은 오지 않고, 광고 이어가기는 카운트다운이에요.
+- 설정 > 개발용(예시 데이터, 초기화)도 그대로 있어요.
+
+새 버전 올리기:
+
+```bash
+npm run deploy:pages   # 웹 빌드(.pages-build/) → gh-pages 브랜치에 커밋·푸시
+```
+
+- 빌드할 때만 주소 끝 `/do-repeat`를 붙여요(`app.config.js`의 `EXPO_BASE_URL`). 다른 빌드는 그대로예요.
+- `404.html`(= `index.html`) 덕분에 `/do-repeat/home` 같은 주소에서 새로고침해도 앱이 열려요.
+- 처음 한 번은 저장소 **Settings → Pages → Build and deployment**에서 Source를 "Deploy from a branch", Branch를 `gh-pages` / `(root)`로 저장해야 해요. 반영까지 1~2분 걸려요(Actions 탭에서 진행 상황).
 
 ### 1. claude.ai 미리보기 페이지 (설치 없이)
 
