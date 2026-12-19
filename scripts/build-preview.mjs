@@ -24,7 +24,8 @@ fs.rmSync(outDir, { recursive: true, force: true });
 execFileSync('npx', ['expo', 'export', '--platform', 'web', '--output-dir', buildDir], {
   cwd: root,
   stdio: 'inherit',
-  env: { ...process.env, CI: '1' },
+  // EXPO_PUBLIC_PREVIEW=1: 미리보기 페이지는 GPS를 못 써서 위치를 흉내 내요 (실제 웹 주소 빌드는 이 값 없이)
+  env: { ...process.env, CI: '1', EXPO_PUBLIC_PREVIEW: '1' },
 });
 
 const exported = fs.readFileSync(path.join(buildDir, 'index.html'), 'utf8');
