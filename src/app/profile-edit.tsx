@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
+import { View } from 'react-native';
 
 import { Screen } from '@/components/screen';
 import { TopBar } from '@/components/top-bar';
@@ -12,8 +13,8 @@ export default function ProfileEditScreen() {
   const { t } = useTranslation();
   const form = useProfileForm();
 
-  const save = () => {
-    if (!form.save()) return;
+  const save = async () => {
+    if (!(await form.save())) return;
     if (router.canGoBack()) router.back();
     else router.replace('/profile');
   };
@@ -21,9 +22,12 @@ export default function ProfileEditScreen() {
   return (
     <Screen
       footer={
-        <Button size="lg" disabled={!!form.error} onPress={save}>
-          <Text>{t('editProfile.save')}</Text>
-        </Button>
+        <View className="gap-2">
+          {form.saveError ? <Text className="text-muted-foreground text-center text-sm">{form.saveError}</Text> : null}
+          <Button size="lg" disabled={!!form.error || form.saving} onPress={save}>
+            <Text>{t('editProfile.save')}</Text>
+          </Button>
+        </View>
       }>
       <TopBar title={t('editProfile.title')} fallback="/profile" />
       <ProfileFields form={form} />

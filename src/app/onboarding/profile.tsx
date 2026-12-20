@@ -16,16 +16,19 @@ export default function OnboardingProfileScreen() {
   const { t } = useTranslation();
   const form = useProfileForm();
 
-  const start = () => {
-    if (form.save()) finishOnboarding();
+  const start = async () => {
+    if (await form.save()) finishOnboarding();
   };
 
   return (
     <Screen
       footer={
-        <Button size="lg" disabled={!!form.error} onPress={start}>
-          <Text>{t('common.start')}</Text>
-        </Button>
+        <View className="gap-2">
+          {form.saveError ? <Text className="text-muted-foreground text-center text-sm">{form.saveError}</Text> : null}
+          <Button size="lg" disabled={!!form.error || form.saving} onPress={start}>
+            <Text>{t('common.start')}</Text>
+          </Button>
+        </View>
       }>
       <StepHeader step={3} total={3} canGoBack={false} />
       <View className="pt-4">

@@ -124,6 +124,8 @@ export type FollowStatus = 'following' | 'requested' | 'none';
 export type ReminderSettings = { daily: boolean; arrival: boolean };
 
 type AppState = {
+  /** 이 기기의 기록이 누구 계정 것인지 (로그인한 계정 id, 서버를 쓸 때만). 다른 계정으로 로그인하면 비워요 */
+  ownerId?: string;
   habits: Habit[];
   checkIns: CheckIn[];
   language: LanguageSetting;
@@ -189,6 +191,10 @@ type AppState = {
   /** Developer tool: replace my habits and check-ins with sample ones (streaks, answers, photos) */
   loadSampleData: (language: AppLanguage) => void;
   resetAll: () => void;
+  /** 서버에서 받은 내 프로필·반복·인증으로 바꿔요 (이 기기에만 있던 반복·인증은 남겨서 서버로 올려요) */
+  applyServerData: (data: { ownerId: string; profile?: MyProfile; habits: Habit[]; checkIns: CheckIn[] }) => void;
+  /** 로그아웃: 이 기기의 기록을 모두 지워요 (언어와 알림 설정은 남겨요) */
+  resetForSignOut: () => void;
 };
 
 const without = (list: string[], id: string) => list.filter((x) => x !== id);
@@ -247,19 +253,22 @@ function keepablePhotos(checkIns: CheckIn[]): CheckIn[] {
 
 const newId = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
 
+/** 처음 프로필: 아이디는 임시로 repeater0000 (처음 시작 3단계에서 바꿔요) */
+const newProfile = (): MyProfile => ({
+  username: `repeater${Math.floor(1000 + Math.random() * 9000)}`,
+  displayName: '',
+  isPrivate: false,
+  checkInVisibility: 'public',
+  milestoneVisibility: 'public',
+});
+
 export const useAppStore = create<AppState>()(
   persist(
     (set, get) => ({
       habits: [],
       checkIns: [],
       language: 'system',
-      profile: {
-        username: `repeater${Math.floor(1000 + Math.random() * 9000)}`,
-        displayName: '',
-        isPrivate: false,
-        checkInVisibility: 'public',
-        milestoneVisibility: 'public',
-      },
+      profile: newProfile(),
       social: { following: [], outgoing: [], followers: [], incoming: [] },
       comments: [],
       likes: [],
@@ -502,6 +511,31 @@ export const useAppStore = create<AppState>()(
           return { habits, checkIns, social };
         }),
 
+      applyServerData: ({ ownerId, profile, habits, checkIns }) =>
+        set((s) => {
+          const habitIds = new Set(habits.map((h) => h.id));
+          const checkInIds = new Set(checkIns.map((c) => c.id));
+          return {
+            ownerId,
+            profile: profile ?? s.profile,
+            habits: [...habits, ...s.habits.filter((h) => !habitIds.has(h.id))],
+            checkIns: [...checkIns, ...s.checkIns.filter((c) => !checkInIds.has(c.id))],
+          };
+        }),
+
+      resetForSignOut: () =>
+        set({
+          ownerId: undefined,
+          habits: [],
+          checkIns: [],
+          comments: [],
+          likes: [],
+          commentLikes: [],
+          activitySeenAt: undefined,
+          social: { following: [], outgoing: [], followers: [], incoming: [] },
+          profile: newProfile(),
+        }),
+
       resetAll: () =>
         set({
           habits: [],
@@ -548,6 +582,7 @@ export const useAppStore = create<AppState>()(
         return { ...current, ...(showSamples ? saved : withoutSamples(saved)) };
       },
       partialize: (s) => ({
+        ownerId: s.ownerId,
         habits: s.habits,
         language: s.language,
         // A huge web data URL would fill browser storage; keep the photo only when it is reasonably small

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
@@ -7,7 +7,9 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Text } from '@/components/ui/text';
 import { SAMPLE_PEOPLE } from '@/data/sample-people';
+import { isUsernameTaken, saveProfileToServer } from '@/features/account/account';
 import { NoteInput } from '@/features/check-in/note-input';
+import { serverEnabled } from '@/lib/build';
 import { pickProfilePhoto } from '@/lib/photo';
 import { BIO_MAX, useAppStore } from '@/store/app-store';
 
@@ -19,9 +21,9 @@ const USERNAME = /^[a-z0-9._]{3,20}$/;
  * 프로필 고치기 상태: 사진, 이름, @아이디, 소개. 이름과 아이디는 따로 정해요.
  * - 이름: 꼭 써야 해요 (다른 사람과 같아도 돼요)
  * - 아이디: 영문 소문자·숫자·._ 3~20자, 모든 사용자 중에 하나뿐이어야 해요
- *   (지금은 예시 사람들과만 비교해요. 서버가 생기면 서버에서 겹치는지 확인해요)
+ *   (서버에서 쓰면서 확인하고, 저장할 때 한 번 더 확인해요. 미리보기는 예시 사람들과만 비교)
  * 칸 아래 설명은 두지 않고, 틀렸을 때만 짧게 알려줘요 (이름은 한 번 고친 뒤부터).
- * save()는 둘 다 올바를 때만 저장하고 true
+ * save()는 둘 다 올바를 때만 저장하고 true (서버를 쓰면 서버에 저장한 뒤)
  */
 export function useProfileForm() {
   const { t } = useTranslation();
@@ -34,15 +36,33 @@ export function useProfileForm() {
   const [photoError, setPhotoError] = useState(false);
   // 처음부터 "이름 필요"를 띄우지 않게, 이름 칸을 한 번 고친 뒤부터 알려줘요 (버튼은 그전에도 꺼져 있어요)
   const [nameTouched, setNameTouched] = useState(false);
+  // 서버에서 이미 쓰는 아이디 (확인한 아이디들)
+  const [taken, setTaken] = useState<string[]>([]);
+  const [saving, setSaving] = useState(false);
+  const [saveFailed, setSaveFailed] = useState(false);
 
   const clean = username.trim().toLowerCase();
-  const usernameError = !USERNAME.test(clean)
+  const validFormat = USERNAME.test(clean);
+  const usernameError = !validFormat
     ? t('editProfile.usernameInvalid')
-    : SAMPLE_PEOPLE.some((p) => p.username === clean)
+    : SAMPLE_PEOPLE.some((p) => p.username === clean) || taken.includes(clean)
       ? t('editProfile.usernameTaken')
       : null;
   const nameError = displayName.trim() ? null : t('editProfile.nameRequired');
   const error = nameError ?? usernameError;
+
+  // 쓰는 동안 서버에서 겹치는지 확인 (잠깐 멈추면)
+  useEffect(() => {
+    if (!serverEnabled || !validFormat || clean === profile.username) return;
+    let live = true;
+    const timer = setTimeout(async () => {
+      if (live && (await isUsernameTaken(clean))) setTaken((list) => (list.includes(clean) ? list : [...list, clean]));
+    }, 400);
+    return () => {
+      live = false;
+      clearTimeout(timer);
+    };
+  }, [clean, validFormat, profile.username]);
 
   const choosePhoto = async () => {
     const result = await pickProfilePhoto();
@@ -54,10 +74,20 @@ export function useProfileForm() {
     }
   };
 
-  const save = () => {
-    if (error) return false;
-    updateProfile({ displayName: displayName.trim(), username: clean, avatarUri, bio: bio.trim() || undefined });
-    return true;
+  const save = async (): Promise<boolean> => {
+    if (error || saving) return false;
+    const next = { displayName: displayName.trim(), username: clean, avatarUri, bio: bio.trim() || undefined };
+    if (!serverEnabled) {
+      updateProfile(next);
+      return true;
+    }
+    setSaving(true);
+    setSaveFailed(false);
+    const result = await saveProfileToServer({ ...useAppStore.getState().profile, ...next });
+    setSaving(false);
+    if (result === 'taken') setTaken((list) => [...list, clean]);
+    if (result === 'failed') setSaveFailed(true);
+    return result === 'ok';
   };
 
   return {
@@ -78,6 +108,9 @@ export function useProfileForm() {
     error,
     nameError: nameTouched ? nameError : null,
     usernameError,
+    saving,
+    /** 서버 저장 실패 (연결 등) */
+    saveError: saveFailed ? t('account.saveFailed') : null,
     save,
   };
 }

@@ -8,6 +8,7 @@ import { StepHeader } from '@/components/step-header';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { defaultCover } from '@/data/sample-photos';
+import { useAccount } from '@/features/account/account';
 import { CoverPicker } from '@/features/habits/cover-picker';
 import { HabitCover } from '@/features/habits/habit-cover';
 import { PlacePicker } from '@/features/habits/place-changer';
@@ -26,7 +27,10 @@ export default function ReadyScreen() {
   const { preset, custom, category } = useLocalSearchParams<{ preset?: string; custom?: string; category?: string }>();
   const addHabit = useAppStore((s) => s.addHabit);
   // 처음 시작이면 다음 단계에서 프로필을 정해요 (홈에서 "추가"로 들어오면 여기서 끝)
-  const [firstTime] = useState(() => useAppStore.getState().habits.length === 0);
+  // (로그인했는데 서버에 프로필이 없을 때도)
+  const [firstTime] = useState(
+    () => useAppStore.getState().habits.length === 0 || useAccount.getState().status === 'needsProfile',
+  );
   const draft = {
     preset: isPresetId(preset) ? preset : undefined,
     customTitle: custom,

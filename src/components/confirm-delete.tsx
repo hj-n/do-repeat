@@ -22,11 +22,14 @@ import { Text } from '@/components/ui/text';
 export function ConfirmDelete({
   title,
   description,
+  confirmLabel,
   onConfirm,
   children,
 }: {
   title?: string;
   description?: string;
+  /** 확인 버튼 글자 (기본: 삭제) */
+  confirmLabel?: string;
   onConfirm: () => void;
   children: ReactElement;
 }) {
@@ -53,7 +56,7 @@ export function ConfirmDelete({
           <View className="flex-1">
             {/* 색 없이: 검정 버튼 (빨간색, 강조색 안 써요) */}
             <AlertDialogAction className="bg-foreground" onPress={onConfirm}>
-              <Text className="text-background">{t('common.delete')}</Text>
+              <Text className="text-background">{confirmLabel ?? t('common.delete')}</Text>
             </AlertDialogAction>
           </View>
         </AlertDialogFooter>

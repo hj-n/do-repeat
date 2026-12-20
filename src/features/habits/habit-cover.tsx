@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils';
 
 /** 반복의 대표 사진 주소: 고른 사진, 없으면 분류의 기본 그림 */
 export function coverOf(habit: { cover?: string } & Parameters<typeof habitCategory>[0]): string {
-  return habit.cover ?? defaultCover(habitCategory(habit));
+  return habit.cover || defaultCover(habitCategory(habit));
 }
 
 /** 대표 사진 동그란 네모 (홈, 프로필 목록, 시작 화면) */

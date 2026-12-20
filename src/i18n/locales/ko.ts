@@ -29,6 +29,22 @@ const ko: Translation = {
     location: '위치',
     photo: '사진',
   },
+  account: {
+    kakao: '카카오로 계속하기',
+    google: 'Google로 계속하기',
+    signInFailed: '로그인 실패',
+    title: '계정',
+    provider: {
+      kakao: '카카오',
+      google: 'Google',
+      email: '이메일',
+    },
+    signOut: '로그아웃',
+    signOutConfirm: '로그아웃할까요?',
+    offline: '연결 실패',
+    retry: '다시 시도',
+    saveFailed: '저장 실패',
+  },
   onboarding: {
     what: {
       title: '무엇을 반복할까요?',

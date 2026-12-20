@@ -30,6 +30,22 @@ const en = {
     location: 'Location',
     photo: 'Photo',
   },
+  account: {
+    kakao: 'Continue with Kakao',
+    google: 'Continue with Google',
+    signInFailed: 'Sign-in failed',
+    title: 'Account',
+    provider: {
+      kakao: 'Kakao',
+      google: 'Google',
+      email: 'Email',
+    },
+    signOut: 'Sign out',
+    signOutConfirm: 'Sign out?',
+    offline: "Can't connect",
+    retry: 'Try again',
+    saveFailed: "Couldn't save",
+  },
   onboarding: {
     what: {
       title: 'What do you repeat?',
